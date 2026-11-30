@@ -1,0 +1,1410 @@
+{
+ "verification": [
+  {
+   "run": "ours/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 299,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 299,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 299,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table1_h100/seed_0/hoverBench_HoverMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_0/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_0/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_0/hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 299,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_1/hoverBench_HoverMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_1/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_1/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_1/hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 299,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 294,
+   "fail": [],
+   "n_unique": 294,
+   "n_verified_bad": 0,
+   "warn": "6 test examples without a record"
+  },
+  {
+   "run": "ours/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 294,
+   "fail": [],
+   "n_unique": 294,
+   "n_verified_bad": 0,
+   "warn": "6 test examples without a record"
+  },
+  {
+   "run": "ours/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 299,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table1_h100/seed_2/hoverBench_HoverMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_2/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 302,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_2/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table1_h100/seed_2/hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table3/seed_0/HotpotQABench_HotpotMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table3/seed_0/HotpotQABench_HotpotMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 298,
+   "fail": [],
+   "n_unique": 298,
+   "n_verified_bad": 0,
+   "warn": "2 test examples without a record"
+  },
+  {
+   "run": "ours/table3/seed_0/hoverBench_HoverMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table3/seed_0/hoverBench_HoverMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 299,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table3/seed_1/HotpotQABench_HotpotMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table3/seed_1/HotpotQABench_HotpotMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 299,
+   "fail": [],
+   "n_unique": 299,
+   "n_verified_bad": 0,
+   "warn": "1 test examples without a record"
+  },
+  {
+   "run": "ours/table3/seed_1/hoverBench_HoverMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table3/seed_1/hoverBench_HoverMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table3/seed_2/HotpotQABench_HotpotMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 298,
+   "fail": [],
+   "n_unique": 298,
+   "n_verified_bad": 0,
+   "warn": "2 test examples without a record"
+  },
+  {
+   "run": "ours/table3/seed_2/HotpotQABench_HotpotMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 298,
+   "fail": [],
+   "n_unique": 298,
+   "n_verified_bad": 0,
+   "warn": "2 test examples without a record"
+  },
+  {
+   "run": "ours/table3/seed_2/hoverBench_HoverMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 300,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "ours/table3/seed_2/hoverBench_HoverMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n_records": 302,
+   "fail": [],
+   "n_unique": 300,
+   "n_verified_bad": 0
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_Abl-SelectBestCandidate_gpt-41-mini",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "SelectBest",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_Baseline_gpt-41-mini",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "Baseline",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_Baseline_qwen3-8b",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_GEPA-MERGE_gpt-41-mini",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "GEPA+Merge",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 299,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_GEPA_gpt-41-mini",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "GEPA",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 294,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_gpt-41-mini",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "MIPROv2",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "authors",
+   "task": "HotpotQA",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 299,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_Abl-SelectBestCandidate_gpt-41-mini",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "SelectBest",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 299,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_Baseline_gpt-41-mini",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "Baseline",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_Baseline_qwen3-8b",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_GEPA-MERGE_gpt-41-mini",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "GEPA+Merge",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_GEPA_gpt-41-mini",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "GEPA",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_MIPROv2-Heavy_gpt-41-mini",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "MIPROv2",
+   "model": "GPT-4.1 mini",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  },
+  {
+   "run": "authors/authors/seed_0/hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "authors",
+   "task": "HoVer",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n_records": 300,
+   "fail": [
+    "no predictions in the test log"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "run": "ours/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 300,
+   "recall": [
+    0.625,
+    0.73
+   ],
+   "all_found": 0.5433333333333333,
+   "score": 0.3933333333333333,
+   "p_correct_given_found": 0.5030674846625767,
+   "p_correct_given_not_found": 0.26277372262773724,
+   "n_found_correct": 82,
+   "n_found_wrong": 81,
+   "n_notfound_correct": 36,
+   "n_notfound_wrong": 101
+  },
+  {
+   "run": "ours/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 299,
+   "recall": [
+    0.6254180602006689,
+    0.7859531772575251
+   ],
+   "all_found": 0.6622073578595318,
+   "score": 0.6086956521739131,
+   "p_correct_given_found": 0.7828282828282829,
+   "p_correct_given_not_found": 0.26732673267326734,
+   "n_found_correct": 155,
+   "n_found_wrong": 43,
+   "n_notfound_correct": 27,
+   "n_notfound_wrong": 74
+  },
+  {
+   "run": "ours/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 299,
+   "recall": [
+    0.6254180602006689,
+    0.8043478260869565
+   ],
+   "all_found": 0.68561872909699,
+   "score": 0.6254180602006689,
+   "p_correct_given_found": 0.775609756097561,
+   "p_correct_given_not_found": 0.2978723404255319,
+   "n_found_correct": 159,
+   "n_found_wrong": 46,
+   "n_notfound_correct": 28,
+   "n_notfound_wrong": 66
+  },
+  {
+   "run": "ours/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 299,
+   "recall": [
+    0.6237458193979933,
+    0.7474916387959866
+   ],
+   "all_found": 0.5752508361204013,
+   "score": 0.5652173913043478,
+   "p_correct_given_found": 0.7674418604651163,
+   "p_correct_given_not_found": 0.29133858267716534,
+   "n_found_correct": 132,
+   "n_found_wrong": 40,
+   "n_notfound_correct": 37,
+   "n_notfound_wrong": 90
+  },
+  {
+   "run": "ours/table1_h100/seed_0/hoverBench_HoverMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.6577777777777777,
+    0.7088888888888888
+   ],
+   "all_found": 0.38333333333333336,
+   "score": 0.38333333333333336
+  },
+  {
+   "run": "ours/table1_h100/seed_0/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.6955555555555555,
+    0.7655555555555557
+   ],
+   "all_found": 0.4866666666666667,
+   "score": 0.4866666666666667
+  },
+  {
+   "run": "ours/table1_h100/seed_0/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 300,
+   "recall": [
+    0.5555555555555556,
+    0.6944444444444444,
+    0.7522222222222222
+   ],
+   "all_found": 0.4866666666666667,
+   "score": 0.4866666666666667
+  },
+  {
+   "run": "ours/table1_h100/seed_0/hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.6733333333333333,
+    0.7266666666666667
+   ],
+   "all_found": 0.42333333333333334,
+   "score": 0.42333333333333334
+  },
+  {
+   "run": "ours/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.625,
+    0.735
+   ],
+   "all_found": 0.55,
+   "score": 0.38,
+   "p_correct_given_found": 0.509090909090909,
+   "p_correct_given_not_found": 0.2222222222222222,
+   "n_found_correct": 84,
+   "n_found_wrong": 81,
+   "n_notfound_correct": 30,
+   "n_notfound_wrong": 105
+  },
+  {
+   "run": "ours/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 299,
+   "recall": [
+    0.6254180602006689,
+    0.7558528428093646
+   ],
+   "all_found": 0.5919732441471572,
+   "score": 0.5518394648829431,
+   "p_correct_given_found": 0.6892655367231638,
+   "p_correct_given_not_found": 0.3524590163934426,
+   "n_found_correct": 122,
+   "n_found_wrong": 55,
+   "n_notfound_correct": 43,
+   "n_notfound_wrong": 79
+  },
+  {
+   "run": "ours/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.625,
+    0.785
+   ],
+   "all_found": 0.65,
+   "score": 0.5733333333333334,
+   "p_correct_given_found": 0.7333333333333333,
+   "p_correct_given_not_found": 0.2761904761904762,
+   "n_found_correct": 143,
+   "n_found_wrong": 52,
+   "n_notfound_correct": 29,
+   "n_notfound_wrong": 76
+  },
+  {
+   "run": "ours/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.625,
+    0.755
+   ],
+   "all_found": 0.5933333333333334,
+   "score": 0.6033333333333334,
+   "p_correct_given_found": 0.7696629213483146,
+   "p_correct_given_not_found": 0.36065573770491804,
+   "n_found_correct": 137,
+   "n_found_wrong": 41,
+   "n_notfound_correct": 44,
+   "n_notfound_wrong": 78
+  },
+  {
+   "run": "ours/table1_h100/seed_1/hoverBench_HoverMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.6555555555555556,
+    0.7
+   ],
+   "all_found": 0.35333333333333333,
+   "score": 0.35333333333333333
+  },
+  {
+   "run": "ours/table1_h100/seed_1/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.7222222222222222,
+    0.7766666666666666
+   ],
+   "all_found": 0.51,
+   "score": 0.51
+  },
+  {
+   "run": "ours/table1_h100/seed_1/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.5555555555555556,
+    0.6944444444444444,
+    0.77
+   ],
+   "all_found": 0.51,
+   "score": 0.51
+  },
+  {
+   "run": "ours/table1_h100/seed_1/hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.6922222222222222,
+    0.76
+   ],
+   "all_found": 0.4866666666666667,
+   "score": 0.4866666666666667
+  },
+  {
+   "run": "ours/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 299,
+   "recall": [
+    0.6254180602006689,
+    0.7324414715719063
+   ],
+   "all_found": 0.5618729096989966,
+   "score": 0.391304347826087,
+   "p_correct_given_found": 0.4880952380952381,
+   "p_correct_given_not_found": 0.26717557251908397,
+   "n_found_correct": 82,
+   "n_found_wrong": 86,
+   "n_notfound_correct": 35,
+   "n_notfound_wrong": 96
+  },
+  {
+   "run": "ours/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 294,
+   "recall": [
+    0.6258503401360545,
+    0.7670068027210885
+   ],
+   "all_found": 0.6190476190476191,
+   "score": 0.5816326530612245,
+   "p_correct_given_found": 0.7472527472527473,
+   "p_correct_given_not_found": 0.3125,
+   "n_found_correct": 136,
+   "n_found_wrong": 46,
+   "n_notfound_correct": 35,
+   "n_notfound_wrong": 77
+  },
+  {
+   "run": "ours/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 294,
+   "recall": [
+    0.6309523809523809,
+    0.8044217687074829
+   ],
+   "all_found": 0.6904761904761905,
+   "score": 0.6292517006802721,
+   "p_correct_given_found": 0.7635467980295566,
+   "p_correct_given_not_found": 0.32967032967032966,
+   "n_found_correct": 155,
+   "n_found_wrong": 48,
+   "n_notfound_correct": 30,
+   "n_notfound_wrong": 61
+  },
+  {
+   "run": "ours/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 299,
+   "recall": [
+    0.6254180602006689,
+    0.7575250836120402
+   ],
+   "all_found": 0.6020066889632107,
+   "score": 0.5852842809364549,
+   "p_correct_given_found": 0.7777777777777778,
+   "p_correct_given_not_found": 0.29411764705882354,
+   "n_found_correct": 140,
+   "n_found_wrong": 40,
+   "n_notfound_correct": 35,
+   "n_notfound_wrong": 84
+  },
+  {
+   "run": "ours/table1_h100/seed_2/hoverBench_HoverMultiHop_Baseline_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Baseline",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.65,
+    0.7
+   ],
+   "all_found": 0.37666666666666665,
+   "score": 0.37666666666666665
+  },
+  {
+   "run": "ours/table1_h100/seed_2/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA+Merge",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.7077777777777777,
+    0.77
+   ],
+   "all_found": 0.5133333333333333,
+   "score": 0.5133333333333333
+  },
+  {
+   "run": "ours/table1_h100/seed_2/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "GEPA",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.7055555555555555,
+    0.7777777777777777
+   ],
+   "all_found": 0.5333333333333333,
+   "score": 0.5333333333333333
+  },
+  {
+   "run": "ours/table1_h100/seed_2/hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "MIPROv2",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.6866666666666665,
+    0.7544444444444444
+   ],
+   "all_found": 0.4633333333333333,
+   "score": 0.4633333333333333
+  },
+  {
+   "run": "ours/table3/seed_0/HotpotQABench_HotpotMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 299,
+   "recall": [
+    0.6254180602006689,
+    0.7809364548494984
+   ],
+   "all_found": 0.6555183946488294,
+   "score": 0.5317725752508361,
+   "p_correct_given_found": 0.7142857142857143,
+   "p_correct_given_not_found": 0.18446601941747573,
+   "n_found_correct": 140,
+   "n_found_wrong": 56,
+   "n_notfound_correct": 19,
+   "n_notfound_wrong": 84
+  },
+  {
+   "run": "ours/table3/seed_0/HotpotQABench_HotpotMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 298,
+   "recall": [
+    0.6258389261744967,
+    0.8070469798657718
+   ],
+   "all_found": 0.6946308724832215,
+   "score": 0.5771812080536913,
+   "p_correct_given_found": 0.7342995169082126,
+   "p_correct_given_not_found": 0.21978021978021978,
+   "n_found_correct": 152,
+   "n_found_wrong": 55,
+   "n_notfound_correct": 20,
+   "n_notfound_wrong": 71
+  },
+  {
+   "run": "ours/table3/seed_0/hoverBench_HoverMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 300,
+   "recall": [
+    0.5555555555555556,
+    0.67,
+    0.7688888888888888
+   ],
+   "all_found": 0.5133333333333333,
+   "score": 0.5133333333333333
+  },
+  {
+   "run": "ours/table3/seed_0/hoverBench_HoverMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_0",
+   "n": 299,
+   "recall": [
+    0.5551839464882943,
+    0.7068004459308806,
+    0.7636566332218505
+   ],
+   "all_found": 0.5050167224080268,
+   "score": 0.5050167224080268
+  },
+  {
+   "run": "ours/table3/seed_1/HotpotQABench_HotpotMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.625,
+    0.765
+   ],
+   "all_found": 0.6166666666666667,
+   "score": 0.48333333333333334,
+   "p_correct_given_found": 0.6270270270270271,
+   "p_correct_given_not_found": 0.25217391304347825,
+   "n_found_correct": 116,
+   "n_found_wrong": 69,
+   "n_notfound_correct": 29,
+   "n_notfound_wrong": 86
+  },
+  {
+   "run": "ours/table3/seed_1/HotpotQABench_HotpotMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 299,
+   "recall": [
+    0.6254180602006689,
+    0.7775919732441472
+   ],
+   "all_found": 0.6421404682274248,
+   "score": 0.5518394648829431,
+   "p_correct_given_found": 0.7291666666666666,
+   "p_correct_given_not_found": 0.2336448598130841,
+   "n_found_correct": 140,
+   "n_found_wrong": 52,
+   "n_notfound_correct": 25,
+   "n_notfound_wrong": 82
+  },
+  {
+   "run": "ours/table3/seed_1/hoverBench_HoverMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.7144444444444443,
+    0.7811111111111111
+   ],
+   "all_found": 0.5366666666666666,
+   "score": 0.5366666666666666
+  },
+  {
+   "run": "ours/table3/seed_1/hoverBench_HoverMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_1",
+   "n": 300,
+   "recall": [
+    0.5555555555555556,
+    0.69,
+    0.7466666666666667
+   ],
+   "all_found": 0.47,
+   "score": 0.47
+  },
+  {
+   "run": "ours/table3/seed_2/HotpotQABench_HotpotMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 298,
+   "recall": [
+    0.6258389261744967,
+    0.7634228187919463
+   ],
+   "all_found": 0.6073825503355704,
+   "score": 0.6241610738255033,
+   "p_correct_given_found": 0.8011049723756906,
+   "p_correct_given_not_found": 0.3504273504273504,
+   "n_found_correct": 145,
+   "n_found_wrong": 36,
+   "n_notfound_correct": 41,
+   "n_notfound_wrong": 76
+  },
+  {
+   "run": "ours/table3/seed_2/HotpotQABench_HotpotMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HotpotQA",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 298,
+   "recall": [
+    0.6258389261744967,
+    0.7684563758389261
+   ],
+   "all_found": 0.6174496644295302,
+   "score": 0.5838926174496645,
+   "p_correct_given_found": 0.7391304347826086,
+   "p_correct_given_not_found": 0.3333333333333333,
+   "n_found_correct": 136,
+   "n_found_wrong": 48,
+   "n_notfound_correct": 38,
+   "n_notfound_wrong": 76
+  },
+  {
+   "run": "ours/table3/seed_2/hoverBench_HoverMultiHop_Abl-BeamSearch_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "Beam",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.69,
+    0.7666666666666667
+   ],
+   "all_found": 0.5066666666666667,
+   "score": 0.5066666666666667
+  },
+  {
+   "run": "ours/table3/seed_2/hoverBench_HoverMultiHop_Abl-SelectBestCandidate_qwen3-8b",
+   "group": "ours",
+   "task": "HoVer",
+   "opt": "SelectBest",
+   "model": "Qwen3-8B",
+   "seed": "seed_2",
+   "n": 300,
+   "recall": [
+    0.5555555555555555,
+    0.7033333333333334,
+    0.7777777777777777
+   ],
+   "all_found": 0.5333333333333333,
+   "score": 0.5333333333333333
+  }
+ ],
+ "tests": {
+  "H5a": {
+   "task": "HotpotQA",
+   "per_seed": [
+    0.07357859531772576,
+    0.05,
+    0.07167235494880546
+   ],
+   "mean": 0.06502242152466367,
+   "ci": [
+    0.05044843049327354,
+    0.08015695067264574
+   ],
+   "t": 8.60681498856707,
+   "p_one_sided": 0.006616037729329359,
+   "delta_all_found": [
+    0.14046822742474915,
+    0.1,
+    0.1296928327645051
+   ],
+   "delta_score": [
+    0.23411371237458195,
+    0.19333333333333333,
+    0.23208191126279865
+   ]
+  },
+  "H5b": {
+   "task": "HoVer",
+   "per_seed": [
+    0.043333333333333335,
+    0.07,
+    0.07777777777777778
+   ],
+   "mean": 0.0637037037037037,
+   "ci": [
+    0.050740740740740746,
+    0.07666666666666666
+   ],
+   "t": 6.10789908836454,
+   "p_one_sided": 0.012886629875028437,
+   "delta_all_found": [
+    0.10333333333333333,
+    0.15666666666666668,
+    0.15666666666666668
+   ],
+   "delta_score": [
+    0.10333333333333333,
+    0.15666666666666668,
+    0.15666666666666668
+   ]
+  }
+ }
+}
