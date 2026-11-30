@@ -2,8 +2,9 @@
 
 Reproduction of *GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning*
 ([arXiv 2507.19457](https://arxiv.org/abs/2507.19457), v2) with the authors' artifact, on Snellius.
-Status of 2026-11-27: all runs are finished and analysed (Table 1 on 2026-11-16; Table 3 on 2026-11-22, and again on
-2026-11-27 with PUPA seeds 0 and 2), and no job is queued. Each number points to its source: a section (§) or finding
+Status of 2026-11-30: all runs are finished and analysed (Table 1 on 2026-11-16; Table 3 on 2026-11-22, and again on
+2026-11-27 with PUPA seeds 0 and 2), and no job is queued. An extension that replays the logged runs without new
+compute (plan §2.15) was run on 2026-11-30 (§5b). Each number points to its source: a section (§) or finding
 (F) of `REPRODUCTION_PLAN.md`, or a file under `results/`.
 
 ## 1. Summary
@@ -38,6 +39,15 @@ Status of 2026-11-27: all runs are finished and analysed (Table 1 on 2026-11-16;
     41.00), while our GEPA is close to the paper's.
   - On PUPA (gpt-oss judge, not comparable) GEPA is ahead of SelectBestCandidate (+2.65, which also passes Holm), but
     per seed the difference is +1.75 / −1.91 / +8.12. GEPA and BeamSearch do not differ there (−0.34).
+- **Where the budget goes and where the gain comes from (extension, §5b).** Replayed on the logs of 87 GEPA-family
+  runs (ours and the authors'), with no new run. Full validation passes take 65 to 97 % of GEPA's rollout budget. Of
+  the candidates that pass the 3-example test, only 43 % (95 % interval 39 to 48 %) are better than their parent on
+  the full validation set. The two cheapest fixes fail the criteria fixed in advance: stopping a validation pass after
+  50 examples would save a third of the validation rollouts but discard a fifth of the real improvements and cut the
+  lineage of the returned program in 40 of our 54 runs; searching on 100 validation examples flips a fifth of the
+  accept/reject decisions. So no GPU confirmation run. On the retrieval tasks GEPA's gain sits after hop 1: on HoVer
+  in the hop-2 and hop-3 queries (recall after hop 3 0.703 → 0.767), on HotpotQA mostly in the answer module (with
+  both gold passages retrieved, the Baseline answers 50 % correctly, GEPA 76 %; recall after hop 2 0.732 → 0.798).
 - **Seeds matter.** The same method moves 10–19 points between seeds (AIME MIPROv2 44.67 / 26.00 / 32.00,
   LiveBench-Math GEPA+Merge 52.94 / 42.63 / 55.23). Single runs, as in the paper, cannot separate the methods on IFBench,
   AIME and LiveBench-Math.
@@ -455,6 +465,59 @@ mean over HotpotQA, IFBench and HoVer, with its 95 % interval.
   2 (2026-11-24). 3,084 SBU went to the two void PUPA jobs, and 532 to the test job and the two PUPA seed-0 jobs that
   never started their runs.
 
+## 5b. Extension: a replay of the logged runs (plan §2.15)
+
+Method fixed on 2026-11-30 20:05, approved by the user at 19:58, run once at 20:23 (Q1 to Q4) and 20:24 (Q5). No
+new run: the data are the plain-text run logs and metric logs of our 60 GEPA-family runs (Table 1, PUPA block,
+Table 3) and of the authors' 27 released seed-0 runs (GPT-4.1 mini and Qwen3-8B). Every accepted candidate's score
+on every validation example is in the run log; the base program's scores are in the per-task output files; the
+retrieved passages of each hop are in our test logs. Scripts and outputs: `analysis/replay/`, `analysis/outputs/replay_*`.
+The parser's checks pass on all 87 runs (list length, list mean against the logged score, base scores against the
+Pareto-front lines). Three confirmatory tests were fixed (H2, H5a, H5b; Holm, α = 0.05); everything else is
+descriptive with bootstrap intervals over runs. Deviations are listed in plan §2.15 (the metric-log cross-check became
+a warning because examples in two splits are logged under the other split; the authors' test logs hold no
+predictions, so the per-hop analysis uses our runs only).
+
+- **Q1, budget.** Full validation passes take 65 to 97 % of the rollout budget (mean 0.891 over 87 runs; AIME 0.65 to
+  0.79 with its 45-example validation set, the other tasks 0.84 to 0.97). The paper says "the majority"; others report
+  85 to 98 % of tokens on other tasks (arXiv 2610.41157).
+- **Q2, the 3-example gate (H2 supported).** On the 51 runs nobody had looked at for this (Table 3 and the authors'),
+  862 candidates passed the gate; 371 were better than their parent on the full validation set, 31 equal, 460 worse:
+  43.0 % [38.5, 48.2], bootstrap p < 0.0001 against the pre-set 75 %, Holm 0.0003. The minibatch gain and the
+  validation gain are uncorrelated (Spearman 0.03). The rate depends on the parent rule: GEPA 0.56, GEPA+Merge 0.59,
+  BeamSearch 0.44, SelectBestCandidate 0.30 (children of the best candidate rarely beat it). Merged programs beat the
+  better parent in 24 of 94 cases. AdaGEPA (arXiv 2609.39927) reports 50.9 % and Spearman 0.11 with GPT-4.1 mini on
+  other tasks; our numbers are the same picture on the original benchmarks, both models, with seeds.
+- **Q3, early stopping (rule b).** Stopping a candidate's pass after the first 50 validation examples when it trails
+  its parent would stop 595 of 1,380 candidates (80 runs) and save 32 % [29, 35] of the candidates' validation
+  rollouts, but 141 of the 633 candidates that really improve (22 % [19, 26]) would be stopped, and in 55 of 80 runs
+  the returned program or one of its ancestors is among them. Random 50-subsets give the same. The rule fails two of
+  the three pre-set criteria.
+- **Q4, smaller validation set (rule a).** With 100 validation examples the sign of child − parent flips for 21 %
+  [18, 24] of the candidates; re-scoring the five best on the other 200 picks a different final program in 33 of 80
+  runs, with a full-set validation score 1.2 points lower on average. On our runs the flip rate is 0.203 (criterion
+  at most 0.20) and the pick stays in at least two of three seeds for 12 of the 18 task-optimizer pairs, not for all
+  (LiveBench, PUPA GEPA and the two SelectBestCandidate pairs of HotpotQA and HoVer fail). Both criteria fail; on the
+  three 300-example tasks alone 10 of 12 pairs would pass, noted after the fact without changing the decision.
+- **Q5, per hop (H5a, H5b supported).** HotpotQA, Qwen3-8B, 3 seeds: recall after hop 1 is 0.625 for every optimizer
+  (the first query is the question). After hop 2: Baseline 0.732, MIPROv2 0.753, GEPA 0.798, GEPA+Merge 0.770,
+  SelectBestCandidate 0.784, BeamSearch 0.770. With both gold passages retrieved, the Baseline answers 50 %
+  correctly, MIPROv2 77 %, GEPA 76 %, GEPA+Merge 74 %; without them 25 to 32 %. A rough split: GEPA's retrieval with the
+  Baseline's answering would give 41.9 (+3.1 of GEPA's +22.1 points), the Baseline's retrieval with GEPA's answering
+  55.3 (+16.5). H5a: GEPA − Baseline in hop-2 recall +0.065 [+0.050, +0.080], per seed +0.074 / +0.050 / +0.072,
+  paired t over seeds p = 0.0066, Holm 0.0132. HoVer: hop 1 0.556 for all; hop 3 Baseline 0.703, MIPROv2 0.747, GEPA
+  0.767, GEPA+Merge 0.771, SelectBestCandidate 0.763, BeamSearch 0.772. H5b: +0.064 [+0.051, +0.077], per seed
+  +0.043 / +0.070 / +0.078, p = 0.0129, Holm 0.0132. All four optimizers raise HoVer's later hops by similar amounts.
+- **What this means for the paper.** The paper's future-work line (a smaller or dynamic validation set) is the right
+  target, as the budget shares show, but the simplest versions of it cost real improvements: the candidates that
+  matter are often behind their parent on a 50-example prefix and ahead on the full set. GEPA's edge on the
+  retrieval tasks is not better first-hop queries; on HotpotQA it is mostly the answer module, on HoVer the later
+  hops. The authors' released logs allow Q1 to Q4 but not Q5 (no predictions).
+- **Limits.** A replay judges only the candidates GEPA produced; it cannot show how a cheaper validation would change
+  the search, nor what the saved rollouts would buy. The exploratory/confirmatory split for Q2 is by run set, not by
+  time; the exploratory set (our Table 1 and PUPA block, 36 runs) gives 0.476 [0.411, 0.544]. Q3 and Q4 skip AIME
+  (45 validation examples). The HotpotQA split is a product of seed-mean rates, not a per-example counterfactual.
+
 ## 6. GRPO (analysis of the authors' runs)
 
 We ran no GRPO training: a faithful run needs 24,000 rollouts per benchmark. At the authors' speed (12.0–24.1 h on 3
@@ -675,6 +738,12 @@ Decisions taken after seeing a result:
 - PUPA seed 0 was resubmitted twice (2026-11-27, user): unchanged after Slurm cancelled it, then with Arbor's worker
   wait raised (F115). The user had seen PUPA seed 2's scores. A running job is not cancelled for the cap; a few hundred
   SBU over it were allowed (not needed).
+- Extension §2.15 (2026-11-30): the method, the three tests and the go/no-go criteria for a GPU confirmation run were
+  written before any number was computed; the analysis ran once per question. Six deviations are logged in the plan,
+  two of them after a first run (the authors' test logs have no predictions, found when Q5 crashed; the parser's
+  metric-log check became a warning before Q1 to Q4 ran). The deck's two numbers of 2026-11-19 came from our Table 1
+  runs, so Q2's confirmatory test used the other 51 runs. Both rules failed the criteria; no confirmation run is
+  proposed.
 
 The full decisions log is §7 of the plan.
 
@@ -690,4 +759,6 @@ The full decisions log is §7 of the plan.
 | `results/checks/` | the check report of every job; `LOST_REQUESTS_2026-11-13.md` |
 | `analysis/` | `table1_verdict.py`, `table1_paired.py`, `table3_paired.py`, `pupa_analysis.py`, `pupa_split_overlap.py`, `hardware_check_all.py`, `lost_request_impact.py` and `grpo/`, with their checks where they have them |
 | `scripts/check_beam_selection.py` | the check of our BeamSearch parent selection and of which optimizers get GEPA's arguments (F110) |
+| `analysis/replay/` | the extension of §5b: `parse_runs.py` (run-log parser with checks), `replay_rules.py` (Q1 to Q4), `build_test_splits.py` (test splits with the artifact's loaders, run in WSL), `hop_recall.py` (Q5) |
+| `analysis/outputs/replay_*` | its outputs: `replay_checks.md`, `replay_parsed.json.gz`, `replay_results.{md,json}`, `replay_runs.csv`, `replay_hop_recall.{md,json,csv}`, `replay_splits/` (gold titles of the 300 test examples of HotpotQA and HoVer) |
 | Snellius `~/repro_archive/` (course account), `gepa-table3/archive/` (B's own account) | the server logs, too large for git |
