@@ -209,13 +209,19 @@ def main():
         same = sum(1 for i, s in enumerate(v["per_example"]) if i in logged and logged[i] == s)
         not_logged = sorted(i for i in range(len(v["per_example"])) if i not in logged)
         raised = sorted(int(k) for k in v["errors"])
+        # plan 2.16 (fixed 2026-12-01 17:10, see the deviation there): reported score, every logged
+        # per-example score, and no request outside the cache. A parse error (ValueError) of a cached
+        # answer is not a request outside the cache; such examples are listed.
+        request_errors = sorted(int(k) for k, e in v["errors"].items() if e != "ValueError")
         out["checks"].append({
             "check": f"{vname} reproduces the reported score and the logged per-example scores",
             "reported": reported_score(run_dir), "rebuilt": v["score"],
             "logged_examples": len(logged), "same_as_logged": same,
             "examples_not_logged": not_logged, "examples_that_raised": raised,
-            # an example the original run did not log raised there; it must raise here too, and nothing else may
-            "ok": abs(reported_score(run_dir) - v["score"]) < 1e-6 and same == len(logged) and raised == not_logged,
+            "request_errors": request_errors,
+            "parse_errors_on_logged_examples": [i for i in raised if i in logged and i not in request_errors],
+            "ok": abs(reported_score(run_dir) - v["score"]) < 1e-6 and same == len(logged)
+                  and (args.mode == "server" or not request_errors),
         })
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

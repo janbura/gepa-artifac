@@ -121,16 +121,43 @@ def recall_rows(task, run, vname, split):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("files", nargs="+")
+    ap.add_argument("--cache-files", nargs="+", required=True, help="step 1 outputs (B and G are taken from these)")
+    ap.add_argument("--server-files", nargs="*", default=[], help="step 2 outputs (swap programs)")
+    ap.add_argument("--step1", required=True, help="output json of check_step1.py; must say all_ok")
     ap.add_argument("--splits", required=True)
     ap.add_argument("--out-md", required=True)
     ap.add_argument("--out-json", required=True)
     args = ap.parse_args()
 
+    if not json.load(open(args.step1, encoding="utf-8"))["all_ok"]:
+        sys.exit("step 1 rebuild check did not pass")
     runs = {}
-    for f in args.files:
+    for f in args.cache_files:
         r = json.load(open(f, encoding="utf-8"))
+        r["variants"] = {k: v for k, v in r["variants"].items() if k in ("B", "G")}
+        r["checks"] = []          # checked by check_step1.py
+        r["lost"] = {}
         runs.setdefault(r["task"], {})[r["seed"]] = r
+    for f in args.server_files:
+        r = json.load(open(f, encoding="utf-8"))
+        base = runs[r["task"]][r["seed"]]
+        for k, v in r["variants"].items():
+            if k in ("B", "G"):
+                continue
+            if k in base["variants"]:
+                sys.exit(f"{r['task']} seed {r['seed']}: {k} given twice")
+            base["variants"][k] = v
+            # a request error in server mode is a lost request (counts as wrong, marked with a dagger)
+            lost = sorted(int(i) for i, e in v["errors"].items() if e != "ValueError")
+            if lost:
+                base["lost"][k] = lost
+    for task in runs:
+        for s, r in runs[task].items():
+            for mod in r["modules_changed"]:
+                short = mod.replace(".predict", "")
+                for k in (f"B+{short}", f"G-{short}"):
+                    if k not in r["variants"]:
+                        sys.exit(f"{task} seed {s}: {k} has no server result")
     splits = {
         "hotpot": json.load(open(os.path.join(args.splits, "hotpot_test.json"), encoding="utf-8")),
         "hover": json.load(open(os.path.join(args.splits, "hover_test.json"), encoding="utf-8")),
@@ -186,6 +213,9 @@ def main():
         for k in names:
             md.append(f"| {k} | " + " | ".join(f"{t['per_seed'][s][k]:.2f}" if k in t["per_seed"][s] else "=" + ("B" if k.startswith("B") else "G") for s in seeds) + " |")
         md.append("")
+        lost = {f"seed {s} {k}": len(v) for s in seeds for k, v in runs[task][s]["lost"].items()}
+        t["lost_requests"] = lost
+        md += ["Lost requests in step 2 (examples counted as wrong, †): " + (", ".join(f"{k}: {n}" for k, n in lost.items()) or "none"), ""]
 
         # per-hop recall
         md += ["Per-hop recall (mean over the examples with a prediction, then over seeds):", ""]
