@@ -25,6 +25,7 @@ Deferred, because together they cost far more than 1,000 SBU:
 - the multi-retriever GEPA variant
 
 The full extension would cost about 21–23k SBU (feasibility study of 2026-11-27).
+The deferred parts can run later on the account `begyed`, which will have about 15k SBU. What to run there is decided after stage 2 (§6).
 
 ## 1. Stages and instructions
 
@@ -35,21 +36,27 @@ cd ~/gepa-artifac && git switch feat/retriever-transfer && git pull --ff-only
 bash scripts/snellius/apply_arbor_timeouts.sh                                     # F85, once per checkout
 git -C gepa_artifact/utils/arbor apply scripts/snellius/arbor_startup_wait.patch  # F111
 git -C gepa_artifact/utils/arbor apply scripts/snellius/arbor_worker_wait.patch   # F115
-uv sync --locked --extra retrieval            # the default install plus faiss-cpu only (check C2)
-.venv/bin/python -m scripts.retrievers.build_dense_index --download_only    # E5 at a pinned revision; jobs run offline
+uv sync --locked --extra retrieval --inexact  # adds faiss-cpu only; --inexact keeps the spaCy model, which is not in uv.lock (C2)
+.venv/bin/python -m scripts.retrievers.build_dense_index --download_only    # E5 at a pinned revision, plus an offline load test (jobs run offline)
+.venv/bin/python -m scripts.retrievers.check_switch --mode bm25             # C1, about 4 min
 mkdir -p /scratch-shared/$USER/retrievers
 ```
 
-**Stage 1: dense index, one job on `gpu_a100` with a 1 h 30 limit (at most 192 SBU)**
+The login node allows 8 GB of memory per user. Anything that loads the dense index (16 GB) therefore runs inside a job.
+Code tests without the real index: `build_dense_index --smoke 20000 --out_dir <tmp>` builds a test index over the first 20,000 passages. `check_switch --mode e5 --index_dir <tmp> --report <tmp>/report.json --allow_smoke` then tests the dense search path on it. Retrieval refuses such an index unless `GEPA_DENSE_ALLOW_SMOKE=1` is set.
+
+**Stage 1: dense index, one job on `gpu_a100` with a 2 h limit (at most 256 SBU)**
 
 ```sh
-SBU_SINCE=2026-12-01 SBU_CAP=1000 bash scripts/snellius/sbu_guard.sh 192 && \
-  sbatch -p gpu_a100 -t 01:30:00 scripts/retrievers/index_job.sh
+SBU_SINCE=2026-12-01 SBU_CAP=1000 bash scripts/snellius/sbu_guard.sh 256 && \
+  sbatch -p gpu_a100 -t 02:00:00 scripts/retrievers/index_job.sh
 ```
 
 - Encodes every passage as `"passage: Title | text"` (max 256 tokens, fp16, normalized embeddings).
-- Writes `emb.f16.npy` (8.0 GB), a FAISS IVF-Flat inner-product index `ivf.faiss` (16.1 GB, built on the CPU) and `manifest.json` to `/scratch-shared/$USER/retrievers/e5-base-v2/`.
+- Writes `emb.f16.npy` (8.0 GB) to `/scratch-shared/$USER/retrievers/e5-base-v2/`, plus a FAISS IVF-Flat inner-product index `ivf8192_flat_ip.faiss` (16.1 GB, built on the CPU) and `manifest.json`.
 - Then measures checks C4–C7 and writes the results to `results/retriever_transfer/index_report.json`.
+- Last, it runs `check_switch --mode e5` (C3 and part of C8) and writes `results/retriever_transfer/check_switch_e5.txt`.
+- A resubmitted job continues where the last one stopped. Expected run time is about 1 h (about 130 SBU).
 
 **Stage 1b: replay of the logged queries, on CPU (login node, or `genoa` with at most 32 SBU); needs the access of C13**
 
@@ -95,10 +102,11 @@ Everything is opt-in. With `GEPA_RETRIEVER` unset, every script behaves as befor
 
 | File | What | Status |
 |---|---|---|
-| `gepa_artifact/benchmarks/hover/hover_program.py` | `search` reads `GEPA_RETRIEVER` (default `bm25`), and the disk cache key includes the retriever's name. An opt-in `GEPA_SEARCH_LOG=<file>` writes one JSON line per call: retriever, query, k, returned titles | to write |
-| `gepa_artifact/benchmarks/hover/dense_retriever.py` | Loads E5 and the FAISS index once per process, with the same lock pattern as BM25, and returns the same `"Title \| text"` strings in score order | to write |
-| `pyproject.toml`, `uv.lock` | Extra `retrieval = ["faiss-cpu==1.11.0.post1"]` | to write |
-| `scripts/retrievers/build_dense_index.py`, `scripts/retrievers/index_job.sh` | Stage 1, including checks C4–C7 | to write |
+| `gepa_artifact/benchmarks/hover/hover_program.py` | `search` reads `GEPA_RETRIEVER` (default `bm25`). The dense search is cached under its own name. An opt-in `GEPA_SEARCH_LOG=<file>` writes one JSON line per call: retriever, tag, query, k, returned titles. The BM25 function itself is unchanged | written; C1 pass |
+| `gepa_artifact/benchmarks/hover/retrievers.py` | Loads E5 and the FAISS index once per process, with the same lock pattern as BM25, and returns the same `"Title \| text"` strings in score order. Also holds the search log and the corpus reader | written |
+| `pyproject.toml`, `uv.lock` | Extra `retrieval = ["faiss-cpu==1.11.0.post1"]` | written; C2 pass |
+| `scripts/retrievers/build_dense_index.py`, `scripts/retrievers/index_job.sh` | Stage 1: model download, encoding, IVF index, checks C4–C7, manifest | written |
+| `scripts/retrievers/check_switch.py` | C1 (`--mode bm25`); C3 and part of C8 (`--mode e5`, run at the end of the index job) | written; bm25 mode passes |
 | `scripts/retrievers/eval_program.py` | Loads a saved program (or the Baseline) and evaluates the test split on a live server with the chosen retriever. Uses a fresh DSPy cache, writes scores per example and the search log, and refuses existing output folders | to write |
 | `scripts/retrievers/cmds_stage2_hover.txt` | The stage 2 commands | to write |
 | `scripts/retrievers/replay_queries.py` | Stage 1b | to write |
@@ -119,9 +127,9 @@ Status is open, pass or fail. When an item is done, fill in Result, Date and Who
 | A6 | faiss-cpu installs without changing any pinned package | uv dry-run of 2026-11-27; runtime check in C2 | no pin changes | pass (desk) | `faiss-cpu==1.11.0.post1` only; faiss-gpu conflicts with numpy 2.3.1 | 2026-11-27 | A |
 | A7 | The BM25 cells can come from Table 1 | same test split, H100, vLLM 0.9.1, scores per example in `metric_logs/test.jsonl.gz` | no BM25 rerun needed | pass (desk) | the calibration eval in C11 checks the effect of server load | 2026-11-27 | A |
 | A8 | A test evaluation costs about 32–45 SBU on an H100 | sacct of the stage 2 job divided by its number of evaluations | as assumed | open | | | |
-| C1 | With `GEPA_RETRIEVER` unset, results are unchanged | `search` on 200 logged queries, old code against new code (CPU) | 200/200 identical | open | | | |
-| C2 | The default install is unchanged | `uv lock` diff adds only faiss-cpu; `uv sync --locked` without the extra removes nothing it should keep | as stated | open | | | |
-| C3 | The disk caches of the retrievers are kept apart | same query with bm25 and e5 gives different cache keys; e5 results never come from a BM25 cache | as stated | open | | | |
+| C1 | With `GEPA_RETRIEVER` unset, results are unchanged | `check_switch --mode bm25`: hop 1 (query = claim or question, k = 7) is deterministic, so `search` must return the passages logged by the Table 1 Baselines (seed 0); the memoize name must be unchanged | all test examples identical | pass | HoVer 300/300, HotpotQA 300/300; memoize name `...hover_program.search` unchanged; programs pickle `search` by reference | 2026-12-01 | A |
+| C2 | The default install is unchanged | `uv lock` diff; `uv sync --dry-run` | only faiss-cpu added | pass | lock adds only `faiss-cpu 1.11.0.post1` (plus one marker line moved by the newer uv); the install added only faiss-cpu; `uv sync --locked --inexact` without the extra makes no changes. A plain `uv sync` (exact) would remove faiss and the spaCy model `en_core_web_sm`, which was never in the lock | 2026-12-01 | A |
+| C3 | The disk caches of the retrievers are kept apart | `check_switch --mode e5`: the dense memoize name differs from BM25's and contains model, revision, index hash and nprobe | as stated | pass on a 300-passage test index; repeat in the stage 1 job | `search[e5\|intfloat/e5-base-v2@f52bf8ec\|<index hash>\|nprobe=8]` against `...hover_program.search`; a saved GEPA program, once loaded, calls the dense search; every call logged; the test index is refused without `GEPA_DENSE_ALLOW_SMOKE=1` | 2026-12-01 | A |
 | C4 | The dense index rows line up with the corpus | `manifest.json`: N = 5,233,330, sha256 of the passage list equal to the corpus `init_retriever` builds | equal | open | | | |
 | C5 | Approximate search loses little recall | IVF recall@10 against exact GPU search, 1,000 queries, nprobe in {32, 64, 128, 256} | ≥ 0.95 at the chosen nprobe, ≤ 50 ms per query on CPU | open | | | |
 | C6 | Dense retrieval is sensible on HoVer | hop-1 recall@7 (query = claim) on the HoVer test set, against BM25's in `analysis/outputs/replay_hop_recall.*` | reported, no threshold; above 0 | open | | | |
@@ -155,4 +163,6 @@ Status is open, pass or fail. When an item is done, fill in Result, Date and Who
 
 | Date | Decision |
 |---|---|
-| 2026-12-01 | Separate branch; at most 1,000 SBU; runs on scur0907; HoVer first; the dense retriever is E5-base-v2 (`intfloat/e5-base-v2`), with the revision pinned in `manifest.json`. SPLADE, full GEPA runs per retriever and the multi-retriever GEPA are deferred. |
+| 2026-12-01 | Separate branch; at most 1,000 SBU; runs on scur0907; HoVer first. SPLADE, full GEPA runs per retriever and the multi-retriever GEPA are deferred. |
+| 2026-12-01 | Dense encoder: **E5-base-v2** (`intfloat/e5-base-v2`, revision `f52bf8ec`, MIT, 768 dimensions), chosen over BGE-base-en-v1.5 for its documented training data. E5 is fine-tuned on "a combination of 3 datasets: NLI, MS-MARCO passage ranking dataset, and NQ" (E5 paper, arXiv 2212.03533, §4.2). Its pre-training pairs come from Reddit, StackExchange, Wikipedia, scientific papers and Common Crawl (§3); none of these is HotpotQA, FEVER or HoVer. BGE's model card, C-Pack paper (arXiv 2309.07597) and repository do not list its English fine-tuning data, so training on HotpotQA or FEVER cannot be ruled out. The model card gives no separate recipe for v2. Caveat from the E5 paper's BEIR tables (nDCG@10; fine-tuned E5-base from Table 2, BM25 from Table 1): HotpotQA 62.2 for E5-base against 60.3 for BM25, but FEVER only 58.2 against BM25's 75.3. Dense retrieval may therefore start lower than BM25 on HoVer, so every gain is measured against the Baseline on the same retriever. |
+| 2026-12-01 | The account `begyed` (about 15k SBU) is for the stages after stage 2. The 1,000 SBU cap still applies to the first stages on scur0907. Before any job runs there, `begyed` needs its own setup: environments, Qwen3-8B, corpus, BM25 index, and the dense index (copied or rebuilt). |
