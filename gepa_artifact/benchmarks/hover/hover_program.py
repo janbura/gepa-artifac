@@ -98,6 +98,22 @@ def search(query: str, k: int) -> list[str]:
     run = {corpus[doc]: float(score) for doc, score in zip(results[0], scores[0])}
     return DotDict({"passages": list(run.keys())[:k]})
 
+# Retriever switch (opt-in, Retriever_Extension_Plan.md). With GEPA_RETRIEVER unset or "bm25" and
+# GEPA_SEARCH_LOG unset, search is the BM25 function above, unchanged. GEPA_RETRIEVER=e5 replaces it
+# by the dense search of retrievers.py (same corpus, same "Title | text" strings, its own memoize
+# name). GEPA_SEARCH_LOG=<file> logs every call. Programs refer to this module's search by name,
+# also when they are unpickled, so the variables decide the retriever of saved programs too.
+RETRIEVER = (os.environ.get("GEPA_RETRIEVER") or "bm25").strip().lower()
+if RETRIEVER != "bm25":
+    from .retrievers import make_dense_search
+    search = make_dense_search(RETRIEVER, cache, DotDict)
+if os.environ.get("GEPA_SEARCH_LOG"):
+    from .retrievers import with_search_log
+    search = with_search_log(search, RETRIEVER, os.environ["GEPA_SEARCH_LOG"])
+if RETRIEVER != "bm25" or os.environ.get("GEPA_SEARCH_LOG"):
+    # cloudpickle then stores programs with a reference to hover_program.search, as for BM25
+    search.__module__, search.__name__, search.__qualname__ = __name__, "search", "search"
+
 def provide_feedback_to_summary_module(
     predictor_output,
     predictor_inputs,

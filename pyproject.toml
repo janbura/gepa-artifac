@@ -57,6 +57,11 @@ dependencies = [
     "datasets==3.6.0"
 ]
 
+[project.optional-dependencies]
+# Opt-in: dense retrieval for the retriever extension (Retriever_Extension_Plan.md).
+# uv sync --locked --extra retrieval --inexact; the default install is unchanged.
+retrieval = ["faiss-cpu==1.11.0.post1"]
+
 [tool.uv.sources]
 arbor-ai = { path = "gepa_artifact/utils/arbor", editable = true }
 dspy = { path = "gepa_artifact/utils/dspy", editable = true }
