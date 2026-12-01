@@ -526,7 +526,7 @@ What the numbers still allow (simple arithmetic, not part of the method): the 32
 *Programs.* Our Table 1 H100 runs (`6ea0b87`), Qwen3-8B, GEPA (not GEPA+Merge), seeds 0, 1, 2, HotpotQA and HoVer. Modules: HotpotQA `create_query_hop2`, `summarize1`, `summarize2`, `final_answer`; HoVer `create_query_hop2`, `create_query_hop3`, `summarize1`, `summarize2`. Per run:
 - B = the Baseline program (the instructions in the program code); G = the program GEPA returned.
 - B+m = B with G's instruction in module m ("only m"); G−m = G with B's instruction back in module m ("all but m").
-- A module whose instruction G never changed gives B+m = B and G−m = G; it is listed, not scored.
+- A module whose instruction G never changed gives B+m = B and G−m = G; it is listed, not scored, and in the seed means below B+m and G−m of that seed take the scores of B and G.
 So at most 8 new programs per run, 48 in all. Nothing else changes (no demos in either program, same adapter, same LM settings: temperature 0.6, top_p 0.95, max_tokens 16384).
 
 *Rebuilding G from text (no pickle is opened).* G's instruction per module is found by following the returned candidate (the first best validation score, as in §2.15) back through its parents in `run_log.txt`; each accepted child changes one predictor of its parent. The exact text is the `new_instruction` of `instruction_proposer_inpouts.jsonl.gz` that matches the logged text after whitespace normalisation; if no unique match exists, the run is stopped and logged.
