@@ -26,7 +26,7 @@ b { font-weight: 600; }
 <li><b>Most of the budget goes to checking.</b> On average 89 % of GEPA's model calls (65 to 97 % per run) are spent scoring new prompts on the full validation set, not on writing new prompts.</li>
 <li><b>The quick 3-example check before that is weak.</b> Of the new prompts that pass it, only 43 % (95 % interval 39 to 48 %) are really better than their parent on the validation set. We tested this on 51 runs we had not looked at before (Table 3 and the authors' runs).</li>
 <li><b>The two cheap fixes do not work.</b> Stopping a validation pass after 50 examples would save 32 % of the checking, but it throws away 22 % of the real improvements and cuts the line that leads to the final prompt in 55 of 80 runs. Searching on 100 instead of 300 validation examples flips 21 % of the keep/drop decisions and changes the final prompt in 33 of 80 runs. Both failed the rules we set in advance.</li>
-<li><b>The GPU runs agree.</b> Balázs ran both fixes for real (E1 and E2, HotpotQA and HoVer, 3 seeds): no clear gain on test (+0.3 and +1.2 points, intervals include 0).</li>
+<li><b>The GPU runs agree.</b> Our team also ran both fixes for real (E1 and E2, HotpotQA and HoVer, 3 seeds): no clear gain on test (+0.3 and +1.2 points, intervals include 0).</li>
 </ul>
 
 <h2>2. Where the gain comes from (swapping one step at a time)</h2>
