@@ -4,6 +4,7 @@
   .venv/bin/python -m scripts.retrievers.build_dense_index --download_only
   # GPU job (scripts/retrievers/index_job.sh): encode, build the IVF index, run checks C4-C7
   .venv/bin/python -m scripts.retrievers.build_dense_index --out_dir /scratch-shared/$USER/retrievers/e5-base-v2
+  # once every chunk is encoded, steps 2-4 also run without a GPU (they are CPU-bound), e.g. on genoa
 
 Steps, each skipped when its output already exists, so a job that hits its time limit can be
 resubmitted and continues:
@@ -11,7 +12,7 @@ resubmitted and continues:
      chunk by chunk (encode_done.json lists the finished chunks);
   2. FAISS IVF-Flat, inner product, trained on a fixed random sample, written to ivf.faiss;
   3. checks: C4 corpus order (n and sha256 in the manifest), C5 recall@10 of the IVF index
-     against exact search on the GPU for 1,000 queries and several nprobe values (the smallest
+     against exact search for 1,000 queries and several nprobe values (the smallest
      nprobe that passes is kept), C6 hop-1 recall@7 on the HoVer test claims against BM25's,
      C7 E5 conventions;
   4. manifest.json, written last: retrievers.py refuses an index without it.
@@ -46,6 +47,25 @@ def load_retrievers_module():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def set_openblas_coretype():
+    """faiss-cpu's wheel carries its own single-threaded OpenBLAS, which does not recognise the Ice Lake
+    CPUs of the gpu_a100 nodes and falls back to its generic kernel: 17 GFLOP/s instead of 111, so k-means
+    and adding took ~41 and ~66 min instead of ~6 and ~10 (job 29955516). OpenBLAS reads this variable
+    when it is loaded, so it must be set before numpy and faiss are imported. A value set by hand wins."""
+    if "OPENBLAS_CORETYPE" in os.environ:
+        return os.environ["OPENBLAS_CORETYPE"]
+    try:
+        with open("/proc/cpuinfo") as f:
+            flags = set(next(line for line in f if line.startswith("flags")).split())
+    except (OSError, StopIteration):
+        return None
+    if {"avx512f", "avx512bw", "avx512dq", "avx512vl"} <= flags:
+        os.environ["OPENBLAS_CORETYPE"] = "SkylakeX"
+    elif {"avx2", "fma"} <= flags:
+        os.environ["OPENBLAS_CORETYPE"] = "Haswell"
+    return os.environ.get("OPENBLAS_CORETYPE")
 
 
 def normalize_text(s):
@@ -111,7 +131,8 @@ def main():
     ap.add_argument("--chunk", type=int, default=262144)
     ap.add_argument("--nlist", type=int, default=8192)
     ap.add_argument("--train_size", type=int, default=8192 * 40)
-    ap.add_argument("--nprobes", default="16,32,64,128,256")
+    # 512 and 1024 since job 29965352: up to 256, recall@10 reached only 0.943 (at 19.9 ms per query)
+    ap.add_argument("--nprobes", default="16,32,64,128,256,512,1024")
     ap.add_argument("--target_recall", type=float, default=0.95)
     ap.add_argument("--max_latency_ms", type=float, default=50.0)
     ap.add_argument("--n_check_queries", type=int, default=1000)
@@ -132,6 +153,7 @@ def main():
         args.chunk = min(args.chunk, max(1000, args.smoke // 4))
         args.n_check_queries = min(args.n_check_queries, 400)
 
+    coretype = set_openblas_coretype()
     import numpy as np
     import faiss
     import torch
@@ -142,13 +164,11 @@ def main():
     faiss.omp_set_num_threads(args.threads)
     torch.set_num_threads(args.threads)
     report = {"out_dir": args.out_dir, "model": args.model, "revision": args.revision,
-              "job": os.environ.get("SLURM_JOB_ID"), "threads": args.threads,
+              "job": os.environ.get("SLURM_JOB_ID"), "threads": args.threads, "openblas_coretype": coretype,
               "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
               "versions": {"faiss": faiss.__version__, "torch": torch.__version__,
                            "sentence_transformers": __import__("sentence_transformers").__version__}}
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    if device == "cpu" and not args.smoke:
-        sys.exit("no GPU: run this in the GPU job (scripts/retrievers/index_job.sh)")
 
     t0 = time.time()
     corpus = R.load_corpus(limit=args.smoke or None)  # the login node allows 8 GB per user: smoke reads only N lines
@@ -169,6 +189,9 @@ def main():
     done_path = os.path.join(args.out_dir, "encode_done.json")
     chunks = [(s, min(s + args.chunk, n)) for s in range(0, n, args.chunk)]
     done = set(json.load(open(done_path))) if os.path.exists(done_path) else set()
+    if device == "cpu" and not args.smoke and len(done) < len(chunks):
+        sys.exit(f"no GPU and {len(chunks) - len(done)} chunks still to encode: run this in a GPU job "
+                 "(scripts/retrievers/index_job.sh)")
     if os.path.exists(emb_path):
         emb = np.lib.format.open_memmap(emb_path, mode="r+")
         assert emb.shape == (n, dim), f"{emb_path} has shape {emb.shape}, expected {(n, dim)}"
@@ -220,6 +243,11 @@ def main():
         os.replace(index_path + ".tmp", index_path)
         log(f"IVF index with {index.ntotal} vectors written in {report['add_s']} s of adding")
     index_sha = sha256_file(index_path)
+    if "train_s" not in report and os.path.exists(args.report):  # index loaded: keep how it was built
+        with open(args.report) as f:
+            prev = json.load(f)
+        if prev.get("manifest", {}).get("index_sha256") == index_sha:
+            report["index_built_by"] = {k: prev.get(k) for k in ("job", "train_s", "add_s", "openblas_coretype", "threads")}
 
     # 3. checks
     checks = {}
@@ -235,7 +263,7 @@ def main():
     q = model.encode([QUERY_PREFIX + x for x in queries], batch_size=256, normalize_embeddings=True,
                      convert_to_numpy=True, show_progress_bar=False).astype(np.float32)
 
-    # exact top-10 on the GPU, in fp32
+    # exact top-10 in fp32 (on the GPU if there is one)
     k = 10
     qt = torch.from_numpy(q).to(device)
     best_s = torch.full((len(q), k), -1e9, device=device)

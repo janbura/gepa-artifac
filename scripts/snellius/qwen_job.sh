@@ -113,11 +113,13 @@ echo "server ready: ${READY:-no} after $UP s"
 VLLM_PORT=$(grep -oE 'vllm_serve --model [^ ]+ --port [0-9]+' "$ALOG" | head -1 | grep -oE '[0-9]+$')
 echo "vllm port: ${VLLM_PORT:-not found, health check off}"
 
-# run_experiments processes started by this job (any depth below this script)
+# run_experiments processes started by this job (any depth below this script), and the test
+# evaluations of the retriever extension (scripts/retrievers/eval_program.py), so the watchdog
+# stops those too when the server dies or stalls
 run_pids() {
   local p
   for p in $(pgrep -P "${1:-$$}"); do
-    grep -qa scripts.run_experiments "/proc/$p/cmdline" 2>/dev/null && echo "$p"
+    grep -qaE 'scripts\.(run_experiments|retrievers\.eval_program)' "/proc/$p/cmdline" 2>/dev/null && echo "$p"
     run_pids "$p"
   done
 }

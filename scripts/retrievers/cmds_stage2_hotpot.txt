@@ -1,0 +1,32 @@
+# Stage 4 of Retriever_Extension_Plan.md: stage 2 on HotpotQA (test evaluations on one Arbor server).
+# Submit from the repo root (Arbor patches of stage 0 applied):
+#   SBU_SINCE=2026-12-01 SBU_CAP=1000 bash scripts/snellius/sbu_guard.sh 432 && \
+#     sbatch -p gpu_h100 -t 02:15:00 --job-name=ret-eval-hotpot scripts/snellius/qwen_job.sh \
+#       scripts/retrievers/cmds_stage2_hotpot.txt $HOME/arbor-envs/vllm091
+# Same design as cmds_stage2_hover.txt: two evaluations at a time (32 threads each), MIPROv2 last.
+# Outputs: results/retriever_transfer/hotpot/<label>/.
+export IDX=/scratch-shared/$USER/retrievers/e5-base-v2 P=results/table1_h100 O=results/retriever_transfer/hotpot
+export EVAL=".venv/bin/python -m scripts.retrievers.eval_program --bench hotpot --port {portnum}"
+
+# smoke test (C9): 5 examples, every search must be e5 and logged; stops the job if anything is off
+$EVAL --retriever e5 --index_dir $IDX --program $P/seed_0/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program --limit 5 --strict --out $O/smoke_GEPA_s0_e5 || exit 1
+
+# 1: GEPA programs optimized on BM25, tested on dense
+$EVAL --retriever e5 --index_dir $IDX --program $P/seed_0/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program --out $O/GEPA_s0_e5 &
+$EVAL --retriever e5 --index_dir $IDX --program $P/seed_1/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program --out $O/GEPA_s1_e5 &
+wait
+$EVAL --retriever e5 --index_dir $IDX --program $P/seed_2/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program --out $O/GEPA_s2_e5 &
+# 2: the unoptimized program on dense, three independent samples (fresh cache each)
+$EVAL --retriever e5 --index_dir $IDX --program baseline --out $O/Baseline_r1_e5 &
+wait
+$EVAL --retriever e5 --index_dir $IDX --program baseline --out $O/Baseline_r2_e5 &
+$EVAL --retriever e5 --index_dir $IDX --program baseline --out $O/Baseline_r3_e5 &
+wait
+# 3: calibration (C11): the unoptimized program on BM25, against Table 1's 39.33 / 38.00 / 39.00
+$EVAL --retriever bm25 --program baseline --out $O/Baseline_r1_bm25 &
+# 4: control: MIPROv2 programs optimized on BM25, tested on dense (the part to cut if time runs short)
+$EVAL --retriever e5 --index_dir $IDX --program $P/seed_0/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b/evaluation_results/optimized_program --out $O/MIPROv2_s0_e5 &
+wait
+$EVAL --retriever e5 --index_dir $IDX --program $P/seed_1/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b/evaluation_results/optimized_program --out $O/MIPROv2_s1_e5 &
+$EVAL --retriever e5 --index_dir $IDX --program $P/seed_2/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b/evaluation_results/optimized_program --out $O/MIPROv2_s2_e5 &
+wait
