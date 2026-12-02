@@ -1,0 +1,70 @@
+{
+ "bench": "hotpot",
+ "program": "results/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "bm25",
+ "index": {},
+ "score": 57.33,
+ "n_examples": 300,
+ "n_failed": 0,
+ "n_correct": 172,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 600,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "f28bf29dd6dcaef6",
+   "instruction_chars": 69,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, produce the fields `query`."
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "cf9707c566e1d77b",
+   "instruction_chars": 3050,
+   "n_demos": 0,
+   "instruction_start": "### Updated Instructions for the Assistant  \n\nGiven the fields `question`, `summary_1`, and `summary_2`, produce the field `answer` by identifying the most accurate and specific information from the s"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "ad6bf8efb9f3a48c",
+   "instruction_chars": 3188,
+   "n_demos": 0,
+   "instruction_start": "You are the first-hop **summarization module** in a multi-hop QA system. Your task is to generate a **summary** field from the `question` and `passages` inputs, which must fulfill two critical roles:\n"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "ac6fb07fafe40d23",
+   "instruction_chars": 81,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `context`, `passages`, produce the fields `summary`."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:9/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 8,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot_replay/GEPA_s1",
+ "replay_cache": "/home/scur0934/repro_h100/experiment_cache_dirs/seed_1/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/.dspy_cache",
+ "retriever_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot_replay/GEPA_s1/retriever_cache",
+ "eval_s": 44,
+ "total_s": 99,
+ "limit": null,
+ "job": "30029973",
+ "host": "tcn594.local.snellius.surf.nl",
+ "commit": "4e25ba5 + uncommitted changes",
+ "finished": "2026-12-02 16:45:28"
+}

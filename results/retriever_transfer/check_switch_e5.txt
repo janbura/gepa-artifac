@@ -1,0 +1,10 @@
+{
+ "pickle_by_reference": true,
+ "C3_memoize_name": "search[e5|intfloat/e5-base-v2@f52bf8ec|5d5d4a5f7673|nprobe=512]",
+ "C8_saved_program_uses_dense": true,
+ "search_log_lines": 300,
+ "results_with_fewer_than_7_passages": 0,
+ "hop1_recall_at_7_via_search": 0.5656,
+ "hop1_recall_at_7_in_index_report": 0.5656
+}
+PASS

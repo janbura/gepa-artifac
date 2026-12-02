@@ -1,0 +1,79 @@
+{
+ "bench": "hover",
+ "program": "results/table1_h100/seed_0/hoverBench_HoverMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 40.0,
+ "n_examples": 5,
+ "n_failed": 0,
+ "n_correct": 2,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 15,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "b28de9f233573708",
+   "instruction_chars": 3390,
+   "n_demos": 0,
+   "instruction_start": "Your task is to generate a query that identifies discrepancies or unsupported claims in the `claim` by cross-referencing it with the `summary_1`. Follow these steps to ensure precision, relevance, and"
+  },
+  {
+   "name": "create_query_hop3.predict",
+   "instruction_sha256": "64b220316df97514",
+   "instruction_chars": 1817,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `summary_1`, and `summary_2`, generate a precise `query` that identifies the **specific evidence** required to validate or refute the claim.  \n\n### Task Details:  \n1. **Analy"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "8eb2b0b9e8068f8b",
+   "instruction_chars": 67,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `passages`, produce the fields `summary`."
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "ee3c55ba7646d0e5",
+   "instruction_chars": 78,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `context`, `passages`, produce the fields `summary`."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:32186/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover/smoke_GEPA_s0_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_29972186/retriever_cache",
+ "eval_s": 70,
+ "total_s": 131,
+ "limit": 5,
+ "job": "29972186",
+ "host": "gcn86.local.snellius.surf.nl",
+ "commit": "4e25ba5 + uncommitted changes",
+ "finished": "2026-12-02 07:12:49"
+}

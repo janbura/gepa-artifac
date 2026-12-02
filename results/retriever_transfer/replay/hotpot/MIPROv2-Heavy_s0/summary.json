@@ -1,0 +1,70 @@
+{
+ "bench": "hotpot",
+ "program": "results/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "bm25",
+ "index": {},
+ "score": 56.33,
+ "n_examples": 300,
+ "n_failed": 1,
+ "n_correct": 169.0,
+ "examples_with_too_few_searches": 1,
+ "search_log_lines": 599,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "01cad8e636a735b7",
+   "instruction_chars": 326,
+   "n_demos": 4,
+   "instruction_start": "Based on the question and the first summary, generate a targeted query that identifies the specific information needed to answer the question, ensuring the query is focused on resolving any gaps in th"
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "402efa954cb606ad",
+   "instruction_chars": 83,
+   "n_demos": 4,
+   "instruction_start": "Given the fields `question`, `summary_1`, `summary_2`, produce the fields `answer`."
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "5225de45b3a21c31",
+   "instruction_chars": 284,
+   "n_demos": 4,
+   "instruction_start": "Given the fields `question` and `passages`, generate a concise summary that captures the key insights and step-by-step reasoning required to answer the question, ensuring the summary directly addresse"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "84784cc54848ab01",
+   "instruction_chars": 165,
+   "n_demos": 4,
+   "instruction_start": "Given the fields `question`, `context`, and `passages`, synthesize the information to produce a concise and coherent summary that directly supports the final answer."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:9/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 8,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot_replay/MIPROv2-Heavy_s0",
+ "replay_cache": "/home/scur0934/repro_h100/experiment_cache_dirs/seed_0/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b/.dspy_cache",
+ "retriever_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot_replay/MIPROv2-Heavy_s0/retriever_cache",
+ "eval_s": 29,
+ "total_s": 88,
+ "limit": null,
+ "job": "30029973",
+ "host": "tcn594.local.snellius.surf.nl",
+ "commit": "4e25ba5 + uncommitted changes",
+ "finished": "2026-12-02 16:42:43"
+}

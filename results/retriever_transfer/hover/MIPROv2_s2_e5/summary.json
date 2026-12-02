@@ -1,0 +1,79 @@
+{
+ "bench": "hover",
+ "program": "results/table1_h100/seed_2/hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 48.67,
+ "n_examples": 300,
+ "n_failed": 1,
+ "n_correct": 146.0,
+ "examples_with_too_few_searches": 1,
+ "search_log_lines": 898,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "141f5dc4c9a6c7d2",
+   "instruction_chars": 455,
+   "n_demos": 4,
+   "instruction_start": "You are a fact-checking assistant tasked with refining queries to uncover unresolved aspects of claims. Given the fields `claim` and `summary_1`, generate a reasoning step that outlines how you will l"
+  },
+  {
+   "name": "create_query_hop3.predict",
+   "instruction_sha256": "32423dcf9148a638",
+   "instruction_chars": 397,
+   "n_demos": 4,
+   "instruction_start": "Given the fields `claim`, `summary_1`, and `summary_2`, first reason step by step to analyze how the summaries corroborate, contradict, or refine the claim. Then generate a focused query that synthesi"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "959446b88af59cc3",
+   "instruction_chars": 467,
+   "n_demos": 4,
+   "instruction_start": "You are a fact-checking expert tasked with evaluating the truthfulness of a claim by analyzing provided passages. Given the fields `claim` and `passages`, generate a concise summary of the retrieved p"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "dd735754d16610df",
+   "instruction_chars": 444,
+   "n_demos": 4,
+   "instruction_start": "Given the fields `claim`, `context`, and `passages`, generate a concise summary that: (1) explicitly states whether the claim is supported or refuted by the evidence, (2) highlights key alignment/disc"
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:32186/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover/MIPROv2_s2_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_29972186/retriever_cache",
+ "eval_s": 1493,
+ "total_s": 1535,
+ "limit": null,
+ "job": "29972186",
+ "host": "gcn86.local.snellius.surf.nl",
+ "commit": "4e25ba5 + uncommitted changes",
+ "finished": "2026-12-02 09:00:16"
+}

@@ -1,0 +1,70 @@
+{
+ "bench": "hover",
+ "program": "baseline",
+ "program_kind": "baseline",
+ "retriever": "bm25",
+ "index": {},
+ "score": 35.33,
+ "n_examples": 300,
+ "n_failed": 0,
+ "n_correct": 106,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 900,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "43b7dfcd595c0d74",
+   "instruction_chars": 66,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `summary_1`, produce the fields `query`."
+  },
+  {
+   "name": "create_query_hop3.predict",
+   "instruction_sha256": "6513bd2f315e6d19",
+   "instruction_chars": 79,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `summary_1`, `summary_2`, produce the fields `query`."
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "8eb2b0b9e8068f8b",
+   "instruction_chars": 67,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `passages`, produce the fields `summary`."
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "ee3c55ba7646d0e5",
+   "instruction_chars": 78,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `context`, `passages`, produce the fields `summary`."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:32186/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover/Baseline_r1_bm25",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_29972186/retriever_cache",
+ "eval_s": 1091,
+ "total_s": 1131,
+ "limit": null,
+ "job": "29972186",
+ "host": "gcn86.local.snellius.surf.nl",
+ "commit": "4e25ba5 + uncommitted changes",
+ "finished": "2026-12-02 08:33:12"
+}

@@ -1,0 +1,70 @@
+{
+ "bench": "hover",
+ "program": "results/table1_h100/seed_1/hoverBench_HoverMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "bm25",
+ "index": {},
+ "score": 51.0,
+ "n_examples": 300,
+ "n_failed": 0,
+ "n_correct": 153,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 900,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "3116f65d02451bfc",
+   "instruction_chars": 1389,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim` and `summary_1`, produce the field `query` that identifies evidence relevant to the claim.  \n\n**Guidelines for crafting the query:**  \n1. **Identify key terms and entities** i"
+  },
+  {
+   "name": "create_query_hop3.predict",
+   "instruction_sha256": "d0fe66d18a9b5190",
+   "instruction_chars": 1981,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `summary_1`, and `summary_2`, generate the field `query` as a precise question that identifies the support level (fully supported, partially supported, or unsupported) of the"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "8eb2b0b9e8068f8b",
+   "instruction_chars": 67,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `passages`, produce the fields `summary`."
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "2c630000ca7f5f60",
+   "instruction_chars": 1722,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `context`, and `passages`, produce the field `summary` that:  \n1. **Evaluates the claim's support**: Clearly states whether the claim is **supported**, **unsupported**, or **"
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:9/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 8,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover_replay/GEPA_s1",
+ "replay_cache": "/home/scur0934/repro_h100/experiment_cache_dirs/seed_1/hoverBench_HoverMultiHop_GEPA_qwen3-8b/.dspy_cache",
+ "retriever_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover_replay/GEPA_s1/retriever_cache",
+ "eval_s": 67,
+ "total_s": 96,
+ "limit": null,
+ "job": "30000245",
+ "host": "tcn595.local.snellius.surf.nl",
+ "commit": "4e25ba5 + uncommitted changes",
+ "finished": "2026-12-02 11:51:42"
+}

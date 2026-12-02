@@ -1,0 +1,79 @@
+{
+ "bench": "hover",
+ "program": "results/table1_h100/seed_2/hoverBench_HoverMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 53.33,
+ "n_examples": 300,
+ "n_failed": 0,
+ "n_correct": 160,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 900,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "c254e0e4bc76d55e",
+   "instruction_chars": 984,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim` and `summary_1`, generate the field `query` by formulating a specific question that:  \n1. **Directly addresses the claim** (e.g., verifies factual accuracy, resolves ambiguiti"
+  },
+  {
+   "name": "create_query_hop3.predict",
+   "instruction_sha256": "315e462832402c1a",
+   "instruction_chars": 2848,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `summary_1`, and `summary_2`, your task is to generate a `query` that identifies evidence relevant to the claim.  \n\n### Key Guidelines:  \n1. **Analyze the claim and summaries"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "966a541feb07e33f",
+   "instruction_chars": 1521,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim` and `passages`, produce the field `summary` by:  \n1. **Analyzing the claim** to identify key assertions (e.g., names, roles, events, numerical details, relationships).  \n2. **"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "3e55c239173389f8",
+   "instruction_chars": 1340,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `context`, and `passages`, produce the field `summary` that:  \n1. **Clearly states whether the claim is supported, unsupported, or false**, based on the provided evidence.  \n"
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:32186/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover/GEPA_s2_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_29972186/retriever_cache",
+ "eval_s": 1317,
+ "total_s": 1398,
+ "limit": null,
+ "job": "29972186",
+ "host": "gcn86.local.snellius.surf.nl",
+ "commit": "4e25ba5 + uncommitted changes",
+ "finished": "2026-12-02 07:57:41"
+}

@@ -1,0 +1,70 @@
+{
+ "bench": "hotpot",
+ "program": "results/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "bm25",
+ "index": {},
+ "score": 60.33,
+ "n_examples": 300,
+ "n_failed": 3,
+ "n_correct": 181.0,
+ "examples_with_too_few_searches": 2,
+ "search_log_lines": 598,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "1c6b2572a63330c9",
+   "instruction_chars": 1911,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question` and `summary_1`, your task is to generate a query for the **second hop** of a multi-hop retrieval system. The goal is to help the system retrieve additional relevant docume"
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "78fd2d73bfa63896",
+   "instruction_chars": 1713,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, and `summary_2`, produce the field `answer` by extracting the **most precise and concise answer** that directly addresses the question.  \n\n### Key Requirement"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "78ac972188b7c539",
+   "instruction_chars": 70,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `passages`, produce the fields `summary`."
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "c7952f694c55e734",
+   "instruction_chars": 2536,
+   "n_demos": 0,
+   "instruction_start": "You are the summary generation module in a multi-hop QA system, responsible for producing a high-quality, informative summary from the input question, an intermediate summary (context), and newly retr"
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:9/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 8,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot_replay/GEPA-MERGE_s0",
+ "replay_cache": "/home/scur0934/repro_h100/experiment_cache_dirs/seed_0/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b/.dspy_cache",
+ "retriever_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot_replay/GEPA-MERGE_s0/retriever_cache",
+ "eval_s": 40,
+ "total_s": 87,
+ "limit": null,
+ "job": "30029973",
+ "host": "tcn594.local.snellius.surf.nl",
+ "commit": "4e25ba5 + uncommitted changes",
+ "finished": "2026-12-02 16:49:44"
+}
