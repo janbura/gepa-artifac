@@ -48,6 +48,11 @@ compute (plan §2.15) was run on 2026-11-30 (§5b). Each number points to its so
   accept/reject decisions. So no GPU confirmation run. On the retrieval tasks GEPA's gain sits after hop 1: on HoVer
   in the hop-2 and hop-3 queries (recall after hop 3 0.703 → 0.767), on HotpotQA mostly in the answer module (with
   both gold passages retrieved, the Baseline answers 50 % correctly, GEPA 76 %; recall after hop 2 0.732 → 0.798).
+- **Which module carries GEPA's gain (extension, §5c).** Swapping single instructions between the Baseline and GEPA
+  (rebuilt from the logs; both reproduce Table 1 exactly): on HotpotQA GEPA's answer instruction alone gives +16.0 of
+  GEPA's +21.7 points, and removing it from GEPA costs 16.8 (both tests pass Holm); it leaves retrieval unchanged and
+  raises the share of correct answers when both gold passages are retrieved from 50 % to 71 %. On HoVer the gain
+  comes from the hop-2 and hop-3 query writers. 438 SBU.
 - **Seeds matter.** The same method moves 10–19 points between seeds (AIME MIPROv2 44.67 / 26.00 / 32.00,
   LiveBench-Math GEPA+Merge 52.94 / 42.63 / 55.23). Single runs, as in the paper, cannot separate the methods on IFBench,
   AIME and LiveBench-Math.
@@ -517,6 +522,38 @@ predictions, so the per-hop analysis uses our runs only).
   the search, nor what the saved rollouts would buy. The exploratory/confirmatory split for Q2 is by run set, not by
   time; the exploratory set (our Table 1 and PUPA block, 36 runs) gives 0.476 [0.411, 0.544]. Q3 and Q4 skip AIME
   (45 validation examples). The HotpotQA split is a product of seed-mean rates, not a per-example counterfactual.
+
+## 5c. Extension: which module carries GEPA's gain (plan §2.16)
+
+Method fixed and pushed on 2026-12-01 before any swapped program was scored. For our Table 1 GEPA runs on HotpotQA and
+HoVer (Qwen3-8B, seeds 0 to 2), GEPA's instructions were rebuilt module by module from the text logs (no pickle
+opened). Two kinds of programs were scored on the 300 test examples: the Baseline with GEPA's instruction in one
+module (B+m), and GEPA's program with the Baseline's instruction back in one module (G−m). First from the saved caches
+alone: the Baseline and GEPA reproduce the Table 1 scores exactly in all six runs, example by example. Then the new
+requests on one H100 per task (two jobs, 438 SBU, no lost request). Outputs: `analysis/outputs/module_swap_*`.
+
+- **HotpotQA: the answer module carries about three quarters of the gain.** GEPA gains +21.67 points over the
+  Baseline (38.78 → 60.44, seed means). The Baseline with GEPA's answer instruction scores 54.78 (+16.00, 95 %
+  interval +12.44 to +19.89, 0.74 of the gain); GEPA with the Baseline's answer instruction scores 43.67 (−16.78,
+  0.77 of the gain). Both fixed hypotheses (more than half of the gain, each way) pass: p = 0.0003 and 0.0001, Holm
+  0.0003 and 0.0002. Per seed: 57.67 / 53.33 / 53.33 against 39.33 / 38.00 / 39.00, and 43.33 / 42.33 / 45.33 against
+  62.33 / 57.33 / 61.67.
+- **It is not retrieval.** The answer instruction leaves hop-2 recall unchanged (0.733 → 0.732; GEPA 0.798 → 0.796)
+  but changes how often the model answers correctly once both gold passages are retrieved: 0.501 → 0.706 when added
+  to the Baseline, 0.759 → 0.551 when removed from GEPA. The rest of the gain comes from the first summary (+4.11)
+  and the hop-2 query (+2.56), which raise hop-2 recall (0.788 and 0.772). The single-module effects add up to the
+  full gain (+22.33 from the Baseline, +21.78 from GEPA).
+- **HoVer: the query writers.** GEPA gains +13.89 (37.11 → 51.00). The hop-3 query instruction alone adds +10.44 to
+  the Baseline (0.75 of the gain), the hop-2 query +7.44; removing them from GEPA costs 5.44 and 3.67; the summaries
+  add 0 to 2 points. The two query writers overlap (together less than the sum of their single effects).
+- **What this means for the paper.** On a "multi-hop retrieval" benchmark, most of what GEPA learns on HotpotQA is
+  how to answer from the passages it already has, not how to retrieve better; on HoVer, whose score is retrieval, it
+  learns better follow-up queries. This turns the correlational split of §5b (Q5) into a measured one, and it agrees
+  with it.
+- **Limits.** Three seeds of one model and one GEPA run per seed; the intervals cover the test examples, not the
+  run-to-run variation of GEPA. A module is measured in two contexts (in the Baseline and in GEPA); on HotpotQA both
+  agree, on HoVer they differ. New requests were sampled anew (temperature 0.6). Six test examples have a cached
+  answer that no longer parses although the original run logged a wrong answer; they score 0 either way (§2.16).
 
 ## 6. GRPO (analysis of the authors' runs)
 
