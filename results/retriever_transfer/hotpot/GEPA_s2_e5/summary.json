@@ -1,0 +1,79 @@
+{
+ "bench": "hotpot",
+ "program": "results/table1_h100/seed_2/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 66.33,
+ "n_examples": 300,
+ "n_failed": 4,
+ "n_correct": 199.0,
+ "examples_with_too_few_searches": 2,
+ "search_log_lines": 600,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "b8d278db4f5a2ed0",
+   "instruction_chars": 1629,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, and the correct answer, produce the fields `query`.  \n\n**Task Description:**  \nYou are optimizing query generation for the **second hop** of a multi-hop retri"
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "619057dba6a3d931",
+   "instruction_chars": 2155,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, and `summary_2`, produce the field `answer` by extracting the **concise, precise, and unambiguous** information directly stated in the summaries.  \n- **Key re"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "4f3c222f67a09f53",
+   "instruction_chars": 3776,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question` and `passages`, produce the field `summary` that:  \n1. **Directly answers the question** by extracting the most critical factual information from the passages, prioritizing"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "95c8ca2cd4d1d894",
+   "instruction_chars": 2511,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `context`, and `passages`, produce the field `summary` that contains all necessary information to directly answer the question. Your summary must:  \n1. **Prioritize explic"
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:29961/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot/GEPA_s2_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30029961/retriever_cache",
+ "eval_s": 1364,
+ "total_s": 1423,
+ "limit": null,
+ "job": "30029961",
+ "host": "gcn95.local.snellius.surf.nl",
+ "commit": "aaff376",
+ "finished": "2026-12-03 00:26:34"
+}

@@ -1,0 +1,79 @@
+{
+ "bench": "hotpot",
+ "program": "baseline",
+ "program_kind": "baseline",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 43.67,
+ "n_examples": 300,
+ "n_failed": 2,
+ "n_correct": 131.0,
+ "examples_with_too_few_searches": 2,
+ "search_log_lines": 599,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "f28bf29dd6dcaef6",
+   "instruction_chars": 69,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, produce the fields `query`."
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "402efa954cb606ad",
+   "instruction_chars": 83,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, `summary_2`, produce the fields `answer`."
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "78ac972188b7c539",
+   "instruction_chars": 70,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `passages`, produce the fields `summary`."
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "ac6fb07fafe40d23",
+   "instruction_chars": 81,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `context`, `passages`, produce the fields `summary`."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:29961/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot/Baseline_r3_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30029961/retriever_cache",
+ "eval_s": 1044,
+ "total_s": 1104,
+ "limit": null,
+ "job": "30029961",
+ "host": "gcn95.local.snellius.surf.nl",
+ "commit": "aaff376",
+ "finished": "2026-12-03 00:45:27"
+}

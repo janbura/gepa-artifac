@@ -1,0 +1,79 @@
+{
+ "bench": "hotpot",
+ "program": "results/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 60.0,
+ "n_examples": 5,
+ "n_failed": 0,
+ "n_correct": 3,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 10,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "3134600e00ffb6c8",
+   "instruction_chars": 1967,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question` and `summary_1`, produce the field `query` to optimize the retrieval of additional relevant documents for a **multi-hop retrieval system**.  \n\n### Task Description:  \n1. **"
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "5ba2fedd838eacbb",
+   "instruction_chars": 1900,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, and `summary_2`, produce the field `answer` by directly extracting the explicit, factual response from the summaries. If the summaries are incomplete or ambig"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "877890b205f66383",
+   "instruction_chars": 1888,
+   "n_demos": 0,
+   "instruction_start": "You are the first-hop **summarization module** in a multi-hop QA system. Your task is to generate a **summary** field from the `question` and `passages` inputs, ensuring it:  \n\n1. **Extracts direct an"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "ac6fb07fafe40d23",
+   "instruction_chars": 81,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `context`, `passages`, produce the fields `summary`."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:29961/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot/smoke_GEPA_s0_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30029961/retriever_cache",
+ "eval_s": 80,
+ "total_s": 174,
+ "limit": 5,
+ "job": "30029961",
+ "host": "gcn95.local.snellius.surf.nl",
+ "commit": "aaff376",
+ "finished": "2026-12-02 23:41:13"
+}

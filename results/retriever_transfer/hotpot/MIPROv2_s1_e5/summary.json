@@ -1,0 +1,79 @@
+{
+ "bench": "hotpot",
+ "program": "results/table1_h100/seed_1/HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 62.33,
+ "n_examples": 300,
+ "n_failed": 1,
+ "n_correct": 187.0,
+ "examples_with_too_few_searches": 1,
+ "search_log_lines": 600,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "c60d669b299f1bcd",
+   "instruction_chars": 361,
+   "n_demos": 4,
+   "instruction_start": "Based on the question and the first summary, generate a precise, targeted query that can be used to retrieve additional information needed to answer the original question. Structure your reasoning ste"
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "402efa954cb606ad",
+   "instruction_chars": 83,
+   "n_demos": 4,
+   "instruction_start": "Given the fields `question`, `summary_1`, `summary_2`, produce the fields `answer`."
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "32fe2f2275142e5c",
+   "instruction_chars": 509,
+   "n_demos": 4,
+   "instruction_start": "You are a skilled information retrieval specialist tasked with generating concise summaries of retrieved documents to support multi-hop question answering. Given the fields `question` and `passages`, "
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "4c777dcae8195126",
+   "instruction_chars": 574,
+   "n_demos": 4,
+   "instruction_start": "You are a fact-checking researcher tasked with synthesizing information from a question, existing context, and newly retrieved passages to generate a concise, evidence-based summary. Given the fields "
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:29961/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot/MIPROv2_s1_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30029961/retriever_cache",
+ "eval_s": 1294,
+ "total_s": 1382,
+ "limit": null,
+ "job": "30029961",
+ "host": "gcn95.local.snellius.surf.nl",
+ "commit": "aaff376",
+ "finished": "2026-12-03 01:27:39"
+}
