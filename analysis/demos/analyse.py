@@ -51,12 +51,14 @@ def main():
     ap.add_argument("--json", required=True)
     args = ap.parse_args()
 
-    per, fresh, errors = {}, {}, {}
+    per, fresh, errors, cont = {}, {}, {}, []
     for t in TASKS:
         for s in SEEDS:
             d = json.load(open(os.path.join(args.scores, f"demos_{t}_s{s}.json"), encoding="utf-8"))
             assert d["task"] == t and d["seed"] == s and d["mode"] == "server" and fresh_cache(d) and d["n_test"] == N, (t, s)
             assert list(d["programs"]) == PROGS, (t, s, list(d["programs"]))
+            for p, rp in (d.get("continued") or {}).get("replay", {}).items():
+                cont.append(f"{TASKS[t]} seed {s} {p}: {rp['same_examples']} of {rp['n']}")
             for p in PROGS:
                 v = d["programs"][p]
                 assert len(v["per_example"]) == N and v["demos_that_are_test_examples"] == 0, (t, s, p)
@@ -109,6 +111,10 @@ def main():
     L += ["", "## Test examples that raised (per seed 0 / 1 / 2)\n", "| Task | " + " | ".join(PROGS) + " |", "|---|" + "---|" * len(PROGS)]
     for t in TASKS:
         L.append(f"| {TASKS[t]} | " + " | ".join(" / ".join(str(errors[(t, p, s)]) for s in SEEDS) for p in PROGS) + " |")
+    if cont:
+        L += ["", "## Scorings that took two jobs on one cache (addendum of 2026-12-04 23:19)\n",
+              "Programs finished in the first job keep that record. Scored again from the cache in the second job, "
+              "the same examples came out the same in: " + "; ".join(cont) + "."]
     with open(args.out, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     with open(args.json, "w", encoding="utf-8") as f:
