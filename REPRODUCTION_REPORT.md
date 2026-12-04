@@ -61,8 +61,11 @@ compute (plan §2.15) was run on 2026-11-30 (§5b). Each number points to its so
   tokens are thinking. On HotpotQA, GEPA's answer instruction does not make the gold answer appear more often (62 %
   before and after). It makes the answers short (median 4 → 2 words), which exact match rewards: 140 of the 157
   wrong → right changes are format fixes. One hand-written sentence asking for a short answer gives the plain program
-  the same gain (exact match 56.3, against 54.8 with GEPA's answer instruction; B2). 4.3 SBU (CPU) and 45 SBU (one H100
-  job).
+  the same gain (exact match 56.3, against 54.8 with GEPA's answer instruction; B2). MIPROv2's HotpotQA gain is answer
+  format too (145 of its 221 wrong → right changes). Where optimization clearly helps (HotpotQA, HoVer), GEPA gained 2.5
+  to 3.7 times more test points per token than MIPROv2; on IFBench and LiveBench the optimized prompts win and lose
+  about equally many points (part C, no compute). 4.3 SBU (CPU) and 45 SBU (one H100 job). The extension as written
+  for the paper, with five figures: §5a.
 - **Seeds matter.** The same method moves 10–19 points between seeds (AIME MIPROv2 44.67 / 26.00 / 32.00,
   LiveBench-Math GEPA+Merge 52.94 / 42.63 / 55.23). Single runs, as in the paper, cannot separate the methods on IFBench,
   AIME and LiveBench-Math.
@@ -480,6 +483,151 @@ mean over HotpotQA, IFBench and HoVer, with its 95 % interval.
   2 (2026-11-24). 3,084 SBU went to the two void PUPA jobs, and 532 to the test job and the two PUPA seed-0 jobs that
   never started their runs.
 
+## 5a. Our extension: where GEPA's budget goes, what it costs, and where its gain comes from
+
+This section is written for the paper. The technical details, checks and every number are in §5b to §5d and in
+plan §2.15 to §2.17. The figures are in `analysis/extension_summary/report_figures/` (PDF and PNG) and are made by
+`analysis/extension_summary/make_report_figures.py`.
+
+### The extension: why and what we did
+
+The paper makes two claims about GEPA. It reaches higher scores than MIPROv2, and it needs fewer rollouts (runs of
+the program) to get there. After reproducing Table 1 with Qwen3-8B we wanted to understand both claims better, so we
+asked two simple questions.
+
+The first question is about cost. GEPA gets a fixed budget of rollouts, but the paper does not say what this budget
+is spent on. A rollout is also not really a unit of cost. One rollout of a four-step program sends up to four
+requests to the model, some requests are answered from a cache for free, prompts have very different lengths, and
+Qwen3 writes a long thinking part before every answer. The natural unit of cost is the number of tokens the model
+reads and writes. So we asked: what does GEPA spend its budget on, and how much does it really cost in tokens
+compared to MIPROv2?
+
+The second question is about the gain. When GEPA improves a program, what exactly gets better? The HotpotQA program
+has four steps (summarize the retrieved passages, write a second search query, summarize again, answer), so the gain
+could come from any of them. HotpotQA is also scored by exact match, which means the answer has to be exactly the
+gold answer. A gain can therefore mean two very different things: the program finds and uses better information, or
+it only writes its answers in the short form that exact match expects. The first is better reasoning, the second is
+mostly about the metric.
+
+For the extension we mostly reused what our reproduction had already produced: the 60 runs of Table 1 (five tasks,
+four methods, three seeds), their logs, and the request logs of the model server. Only three small GPU jobs were
+needed (483 SBU in total). For every part we wrote down the method and the rule for reading the result before we
+computed anything, and we ran every analysis once. The extension has five parts.
+
+1. **Replaying the logged runs.** GEPA's logs contain the score of every accepted candidate on every validation
+   example. From them we rebuilt 87 GEPA runs (ours and the authors' released runs) step by step and counted what
+   every rollout was used for. We also checked how often GEPA's quick check before a full validation pass (comparing
+   a new candidate with its parent on 3 training examples) lets through a candidate that is really better, and we
+   simulated two simple ways to spend less on validation.
+2. **Counting tokens.** For the 30 optimizer jobs of Table 1 we counted the input, output and thinking tokens of
+   every request in the server logs with the Qwen3 tokenizer, and sorted each request into a phase: scoring
+   candidates on the validation set, the 3-example check, writing new prompts, or the final test. Then we compared
+   GEPA with MIPROv2 at the paper's equal number of rollouts, and set the tokens of every run against its test gain.
+3. **Swapping one step at a time.** For HotpotQA and HoVer we put GEPA's optimized instruction for one step into the
+   plain program, and the other way round we put the plain instruction back into GEPA's program for one step. All
+   36 programs were scored on the same 300 test questions with 3 seeds. Before that we checked that our rebuilt
+   programs give exactly the Table 1 scores, question by question.
+4. **Form or content on HotpotQA.** For every answer we also checked whether the gold answer appears somewhere in it,
+   and how many words it has. If a wrong answer of the plain program already contained the gold answer and the
+   optimized program gets the question right, we count it as a format fix, otherwise as a content fix. We did this
+   for GEPA and for MIPROv2. As a control, we wrote one plain sentence that asks for a short answer, put it into the
+   answer step of the plain program, and scored it (one GPU job of 14 minutes).
+5. **All five tasks.** For every test question we compared each optimized program with the baseline and added up the
+   points it won on questions that got better and the points it lost on questions that got worse. We also counted
+   the answers that could not be read at all (the program raised an error and the question scores 0).
+
+### Results of the extension
+
+**Most of the budget goes into checking candidates (Figure 1).** Scoring new candidates on the full validation set
+takes 89 % of GEPA's rollouts on average (65 to 97 % per run). In tokens the picture is the same: 81 % of GEPA's
+optimization tokens (52 to 93 % per job). Writing new prompts, the reflective step that GEPA is built around, costs
+only 1 to 4 % of the tokens. The 3-example check in front of the validation pass is weak: of the candidates that
+pass it, only 43 % (95 % interval 38.5 to 48.2 %) are really better than their parent on the validation set. The two
+simple savings we simulated do not work. Stopping a validation pass after 50 examples when the candidate is behind
+its parent saves 32 % of the validation rollouts, but it also stops 22 % of the candidates that really improve.
+Using 100 instead of 300 validation examples changes the verdict "better or worse than the parent" for 21 % of the
+candidates. Our teammates ran GPU versions of both rules in their own extension and found no clear change in the
+test score either (+0.3 and +1.2 points, both 95 % intervals include zero).
+
+![Figure 1](analysis/extension_summary/report_figures/fig1_budget_tokens.png)
+
+*Figure 1. Where GEPA's optimization tokens go, per task (mean of 3 seeds). The black mark is the share of GEPA's
+model calls that go to the validation set: tokens and calls tell the same story.*
+
+**Equal rollouts are not equal cost (Figure 2).** The paper gives GEPA the same number of rollouts as MIPROv2.
+Counted in tokens, a GEPA run used only 0.43 to 0.63 of MIPROv2's tokens on HotpotQA, HoVer and IFBench, and 0.93 on
+LiveBench. GEPA's prompts contain no few-shot examples, so its requests are shorter (on HotpotQA 1,087 against 1,930
+input tokens per request), and more of its requests are answered from the cache, which in the authors' setup also
+starts with MIPROv2's requests. Only on AIME did GEPA use more (1.76 times), because its budget there is larger.
+About three quarters of all the text the model writes is thinking. Figure 2 sets the tokens against the test gain of
+every run. On the two tasks where optimization clearly helps, GEPA reached a higher gain with less than half of the
+tokens: +21.7 points with 25 million tokens per run against +19.6 points with 56 million on HotpotQA, and +13.9 with
+28 million against +8.7 with 66 million on HoVer. That is 2.5 to 3.7 times more points per token. On IFBench, AIME
+and LiveBench the gains of both optimizers are small or negative, and none of them passes our paired tests.
+
+![Figure 2](analysis/extension_summary/report_figures/fig2_gain_vs_tokens.png)
+
+*Figure 2. Test gain over the baseline against the optimization tokens of each run (one dot per seed). A GEPA run is
+counted as half of the job it shares with its GEPA+Merge run.*
+
+**On HotpotQA the gain sits in the answer step, on HoVer in the search queries (Figure 3).** GEPA's answer
+instruction alone adds 16.0 of GEPA's 21.7 points to the plain program, and taking it out of GEPA's program costs
+16.8 points. The other steps add little (the first summary +4.1, the second search query +2.6). The answer
+instruction does not change what the program retrieves. On HoVer the score measures retrieval itself, and the gain
+comes from the search queries: GEPA's instruction for the third query adds 10.4 of the 13.9 points and the one for
+the second query 7.4, while the summaries add almost nothing.
+
+![Figure 3](analysis/extension_summary/report_figures/fig3_module_swap.png)
+
+*Figure 3. Test points that GEPA's instruction for one step is worth: put into the plain program (blue) and taken
+out of GEPA's program (green), with 95 % intervals. The dashed line is GEPA's whole gain.*
+
+**Most of the HotpotQA gain is the form of the answer, not its content (Figure 4).** With GEPA's answer
+instruction, the gold answer appears in the program's answers just as often as before (62 %), but the answers get
+much shorter (median 4 → 2 words), and exact match rewards this. Of the 157 questions that change from wrong to
+right, 140 already contained the gold answer before. Our own control sentence, written without looking at GEPA's
+instruction again ("Write only the answer itself, as short as possible: a name, a date, a number, a short phrase, or
+yes or no. Do not write a full sentence and do not explain."), gives the plain program the same gain: 56.3 % exact
+match, against 54.8 % with GEPA's answer instruction and 38.8 % with neither. GEPA's instruction is not better than
+ours (-1.6 points, 95 % interval -3.8 to +0.8). MIPROv2 shows the same pattern: 145 of its 221 wrong-to-right
+changes (66 %) are format fixes, against 139 of 226 (62 %) for GEPA's whole program. Beyond the form, GEPA's program
+does improve the content more than MIPROv2's: the gold answer is inside 69 % of its answers, against 65 % for MIPROv2
+and 62 % for the baseline. This part of the gain comes from GEPA's other steps, not from its answer step.
+
+![Figure 4](analysis/extension_summary/report_figures/fig4_hotpotqa_form.png)
+
+*Figure 4. HotpotQA: exact match (filled) and how often the gold answer is somewhere in the answer (open), mean of 3
+seeds, with the median answer length. The gap between the two dots is the right content in the wrong form.*
+
+**On the other tasks the new prompts fix and break about equally many questions (Figure 5).** On HotpotQA and HoVer
+the gains are clean: GEPA wins 24.0 points on questions that get better and loses only 2.3 on questions that get
+worse (HoVer: +15.7 and -1.8). On IFBench and LiveBench the optimized prompts change many answers in both directions,
+and the net result is close to zero (GEPA on IFBench +8.0 and -9.6, on LiveBench +6.7 and -8.3). AIME has only 30
+problems, so a few problems decide the result. On these three tasks many answers cannot be read at all: 7 to 8 % on
+IFBench, 10 to 15 % on LiveBench and 19 to 27 % of the AIME tries, for the baseline, MIPROv2 and GEPA alike, so
+neither optimizer solves this. In the baseline runs every one of these failures is the same error: a field the
+program needs, such as the answer, is missing from the model's output, for example because the output was cut off
+at the token limit.
+
+![Figure 5](analysis/extension_summary/report_figures/fig5_gain_made_of.png)
+
+*Figure 5. Left: test points won on questions that got better (dark) and lost on questions that got worse (light),
+with the net gain of Table 1. Right: share of answers that could not be read (AIME: share of tries).*
+
+**What this means.** GEPA spends almost all of its budget on checking candidates, in rollouts and in tokens, but the
+simple ways to check less throw away good candidates, so a cheaper GEPA needs a smarter way to choose what to check.
+Counting rollouts also hides the real cost: in tokens GEPA was the cheaper optimizer on four of the five tasks, and on
+the two tasks where optimization helps it gained more per token than MIPROv2. On HotpotQA, however, most of the gain
+of both optimizers is the short answer form that exact match rewards, and one obvious sentence gives the same. So in
+our runs a large part of the HotpotQA improvement is about the metric, not about better reasoning. GEPA's own
+advantages are smaller and lie elsewhere: a few more points of content on HotpotQA, and better search queries on
+HoVer.
+
+**Limitations.** We used one model (Qwen3-8B with thinking), three seeds and one optimizer run per seed, and our
+intervals are over test questions, not over optimizer runs. The token counts depend on the cache setup of the
+authors' code. "Gold answer inside the answer" is a simple string test, and the control sentence was tested on
+HotpotQA only.
+
 ## 5b. Extension: a replay of the logged runs (plan §2.15)
 
 Method fixed on 2026-11-30 20:05, approved by the user at 19:58, run once at 20:23 (Q1 to Q4) and 20:24 (Q5). No
@@ -618,12 +766,36 @@ tokens). Our output count is within 0.015 % of the server's count in 27 of the 3
   p = 0.92), and our sentence gives r = 1.10 [0.96, 1.26] of the answer-module gain, so by the reading fixed in advance
   a plain format instruction gives most of it (here all of it). Its answers are short (median 2 words), and the gold
   answer is inside 59 % of them (62 % for the plain program).
+- **Part C: MIPROv2 too, and all five tasks** (method fixed 2026-12-04 20:31 before any number, `eba997e`; script
+  `analysis/gain_cost/gain_and_cost.py` tried on the A100 runs, then run once at 20:37 on the 60 Table 1 runs;
+  `analysis/outputs/gain_and_cost.*`; no compute). Both checks pass: every run rebuilds to its reported score
+  (largest gap 0.0047 points) and exact match recomputed from all 3,582 logged HotpotQA answers equals the logged
+  score. Baseline and GEPA equal B1's B and G in exact match; F1 and "contains" are up to 0.11 points higher here,
+  because in 6 example-seed pairs the Table 1 log holds a wrong answer where the §5c rescoring raised
+  (`analysis/gain_cost/compare_with_b1.py`).
+  - *C1, HotpotQA.* Exact match / gold answer inside / median words: Baseline 38.78 / 62.00 / 4, MIPROv2 58.33 /
+    65.33 / 2, GEPA 60.44 / 69.11 / 2, GEPA+Merge 57.56 / 62.56 / 2. Format fixes among the wrong → right changes
+    from the Baseline: MIPROv2 145 of 221 (0.66), GEPA 139 of 226 (0.62), GEPA+Merge 142 of 191 (0.74); all three
+    "mostly answer format" by the pre-set rule. MIPROv2's HotpotQA gain is answer format too.
+  - *C2, won and lost.* Points won / lost against the Baseline (GEPA): HotpotQA +24.00 / -2.33, HoVer +15.67 /
+    -1.78, IFBench +7.99 / -9.64, AIME +10.22 / -3.33, LiveBench +6.70 / -8.26 (MIPROv2: +22.78 / -3.22, +12.22 /
+    -3.56, +10.49 / -5.84, +10.22 / -3.78, +5.17 / -7.75). Answers that cannot be read (Baseline, MIPROv2, GEPA):
+    IFBench 8.2, 7.4, 7.0 %; AIME tries 19.8, 27.3, 19.3 %; LiveBench 12.7, 10.3, 14.6 %; HotpotQA and HoVer
+    under 1 %. In the Baseline runs every error is DSPy's missing-output-field error. The usable-share part of each
+    difference is at most 3.1 points; the rest is in the answers.
+  - *C3, gain against tokens.* Mean gain and tokens per run: HotpotQA GEPA +21.67 with 24.7 M against MIPROv2
+    +19.55 with 56.1 M (0.88 against 0.35 points per million tokens); HoVer +13.89 with 28.4 M against +8.67 with
+    66.2 M (0.49 against 0.13); IFBench -1.64 with 11.9 M against +4.65 with 18.9 M; AIME +6.89 with 23.3 M against
+    +6.45 with 13.2 M; LiveBench -1.56 with 7.9 M against -2.58 with 8.6 M.
 - **What this means for the paper.** Equal metric calls are not equal cost. In tokens GEPA was the cheaper optimizer
-  on four of the five tasks, but partly because it reuses MIPROv2's cache. On HotpotQA, much of what GEPA "learns" in
-  the answer module is the output format that exact match rewards.
+  on four of the five tasks (partly through MIPROv2's cache), and on HotpotQA and HoVer it gained 2.5 to 3.7 times
+  more points per token. On HotpotQA, most of what both optimizers "learn" is the output format that exact match
+  rewards, and one plain sentence gives the same; GEPA's extra content (+7 points of answers that contain the gold
+  answer, against +3 for MIPROv2) comes from its other modules. On IFBench and LiveBench the optimized prompts win
+  and lose about equally many points.
 - **Limits.** One model with thinking on; token counts depend on the tokenizer and on the cache setup of the artifact.
   The GEPA-family numbers are pair jobs divided by two. T4 and T5 are partly undefined on AIME and LiveBench (failed
-  runs, cache). B1 uses the answers saved in §5c; "contains" is a simple string test.
+  runs, cache). B1 uses the answers saved in §5c; "contains" is a simple string test. B2 was tested on HotpotQA only.
 
 ## 6. GRPO (analysis of the authors' runs)
 
@@ -880,4 +1052,6 @@ The full decisions log is §7 of the plan.
 | `analysis/tokens/` | the extension of §5d, part A: `build_splits.py` (train/val/test texts of the five tasks and three seeds), `count_tokens.py` (tokens per request and phase, run on Snellius), `summarize_tokens.py` (checks and T1 to T5), `diagnose_checks.py` (causes of the failed checks), `jobs.json` / `dev_jobs.json`, `run_tokens.sh` |
 | `analysis/module_swap/answer_format.py`, `control_answer.py` | §5d part B: answer format (B1) and the hand-written answer instruction (B2) |
 | `analysis/outputs/token_accounting.*`, `answer_format.*`, `control_answer.*` | their outputs |
+| `analysis/gain_cost/` | §5d part C: `gain_and_cost.py` (MIPROv2's answer format, points won and lost, usable answers, gain against tokens), `compare_with_b1.py` (Table 1 answers against the §5c rescoring); output `analysis/outputs/gain_and_cost.*` |
+| `analysis/extension_summary/` | the extension for the paper (§5a): `make_report_figures.py` → `report_figures/fig1` to `fig5` (PDF and PNG); the one-page summary `extensions_summary.pdf` |
 | Snellius `~/repro_archive/` (course account), `gepa-table3/archive/` (B's own account) | the server logs, too large for git |
