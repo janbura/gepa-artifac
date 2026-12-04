@@ -1,0 +1,121 @@
+{
+ "checks": [
+  {
+   "check": "step1_cache_hotpot_s0.json is the file plan 2.16 used",
+   "ok": true
+  },
+  {
+   "check": "step1_cache_hotpot_s1.json is the file plan 2.16 used",
+   "ok": true
+  },
+  {
+   "check": "step1_cache_hotpot_s2.json is the file plan 2.16 used",
+   "ok": true
+  },
+  {
+   "check": "step2_server_hotpot_s0.json is the file plan 2.16 used",
+   "ok": true
+  },
+  {
+   "check": "step2_server_hotpot_s1.json is the file plan 2.16 used",
+   "ok": true
+  },
+  {
+   "check": "step2_server_hotpot_s2.json is the file plan 2.16 used",
+   "ok": true
+  },
+  {
+   "check": "EM recomputed from the saved answers equals the saved score (examples that did not raise)",
+   "ok": true,
+   "mismatches": [],
+   "n_mismatches": 0
+  }
+ ],
+ "programs": {
+  "B": {
+   "em": 38.77777777777778,
+   "f1": 49.564885402277945,
+   "contains": 61.88888888888889,
+   "mean_words": 8.520089285714286,
+   "median_words": 4.0,
+   "answers": 896
+  },
+  "G": {
+   "em": 60.44444444444444,
+   "f1": 69.07985400938298,
+   "contains": 69.0,
+   "mean_words": 3.1157303370786518,
+   "median_words": 2.0,
+   "answers": 890
+  },
+  "B+final_answer": {
+   "em": 54.77777777777778,
+   "f1": 63.409507086620884,
+   "contains": 61.77777777777778,
+   "mean_words": 3.1479820627802693,
+   "median_words": 2.0,
+   "answers": 892
+  },
+  "G-final_answer": {
+   "em": 43.666666666666664,
+   "f1": 55.22750469848119,
+   "contains": 70.88888888888889,
+   "mean_words": 9.934298440979955,
+   "median_words": 4.0,
+   "answers": 898
+  }
+ },
+ "raised": {
+  "seed 0 B": 0,
+  "seed 0 G": 3,
+  "seed 1 B": 1,
+  "seed 1 G": 0,
+  "seed 2 B": 3,
+  "seed 2 G": 7,
+  "seed 0 B+final_answer": 0,
+  "seed 0 G-final_answer": 1,
+  "seed 1 B+final_answer": 1,
+  "seed 1 G-final_answer": 0,
+  "seed 2 B+final_answer": 7,
+  "seed 2 G-final_answer": 1
+ },
+ "transitions_B_to_B+final_answer": {
+  "right -> right": 336,
+  "right -> wrong": 13,
+  "wrong -> wrong": 394,
+  "content fix": 17,
+  "format fix": 140
+ },
+ "format_share": 0.89171974522293,
+ "reading": "mostly answer format",
+ "effects": {
+  "B+final_answer - B em": {
+   "mean": 16.0,
+   "ci": [
+    12.444444444444445,
+    19.88888888888889
+   ]
+  },
+  "B+final_answer - B f1": {
+   "mean": 13.84462168434294,
+   "ci": [
+    10.820926179024786,
+    16.984484048842884
+   ]
+  },
+  "G - (G-final_answer) em": {
+   "mean": 16.77777777777778,
+   "ci": [
+    13.111111111111112,
+    20.77777777777778
+   ]
+  },
+  "G - (G-final_answer) f1": {
+   "mean": 13.8523493109018,
+   "ci": [
+    10.896250561728618,
+    16.956218445985872
+   ]
+  }
+ }
+}
