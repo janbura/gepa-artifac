@@ -27,7 +27,9 @@ TOKENIZER = "qwen/qwen3-8b"  # the model name the runs gave Arbor; read from the
 REFLECTION_START = "I provided an assistant with the following instructions"
 SIG = re.compile(r"(\S+) = (?:Predict|ChainOfThought)\(StringSignature\(([^)]*?) -> ([^\n]*)")
 FIELD_LINE = re.compile(r"^\d+\. `(\w+)`", re.M)
-USER_FIELD = re.compile(r"\[\[ ## (\w+) ## \]\]\n(.*?)(?=\n\n\[\[ ## |\n\nRespond with the corresponding output fields|\Z)", re.S)
+# a field ends at the next field, at the output request of DSPy's chat or JSON adapter, or at the end
+USER_FIELD = re.compile(r"\[\[ ## (\w+) ## \]\]\n(.*?)(?=\n\n\[\[ ## |\n\nRespond with the corresponding output fields"
+                        r"|\n\nRespond with a JSON object in the following order of fields|\Z)", re.S)
 CREATED = re.compile(r"\[LIFECYCLE\] Created chat request (\S+?): max_tokens=(\d+)")
 DONE = re.compile(r"\[LIFECYCLE\] Request (\S+) is complete and will be finalized\. Generated (\d+) tokens")
 TOO_LONG = re.compile(r"decoder prompt \(length (\d+)\) is longer than the maximum model length")
