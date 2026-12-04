@@ -135,7 +135,8 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     replay = json.load(open(args.replay, encoding="utf-8"))
-    stops = {(r["task"], r["seed"]): r["held_out"] for r in replay["runs"]["calibration"] if r["opt"] == "GEPA"}
+    p_all = replay["choice"]["all_calibration"]["p"]   # the one setting for all tasks (plan 2.17, addendum)
+    stops = {(r["task"], r["seed"]): r["by_p"][f"{p_all:.2f}"] for r in replay["runs"]["calibration"] if r["opt"] == "GEPA"}
 
     fig, axes = plt.subplots(2, 2, figsize=(9.2, 6.0), constrained_layout=True)
     rows_csv = []
@@ -171,7 +172,8 @@ def main():
                             rows_csv.append((task, "val300" if row == 0 else "search100", a, s, int(x), round(float(v), 3)))
                     if a == "GEPA" and row == 0:
                         st = stops[(task, s)]
-                        ax.plot([st["counter"]], [st["val_score"]], marker="v", ms=7, color=COLOR[a], mec="white", mew=1.2, zorder=5)
+                        if st["stop_before_iteration"] is not None:
+                            ax.plot([st["counter"]], [st["val_score"]], marker="v", ms=7, color=COLOR[a], mec="white", mew=1.2, zorder=5)
                 with np.errstate(all="ignore"), warnings.catch_warnings():
                     warnings.simplefilter("ignore")
                     mean = np.nanmean(np.vstack(curves), axis=0)
@@ -202,7 +204,7 @@ def main():
     handles = [Line2D([], [], color=COLOR[a], lw=2, label=l) for a, l in
                [("GEPA", "GEPA"), ("MIPROv2", "MIPROv2"), ("E1", "E1 (search on 100 val examples)"), ("E2", "E2 (E1 + 50-example gate)")]]
     handles += [Line2D([], [], color=INK2, lw=0.7, alpha=0.6, label="one seed"),
-                Line2D([], [], color=BLUE, marker="v", ms=7, mec="white", lw=0, label="GEPA would stop here (plan 2.17)"),
+                Line2D([], [], color=BLUE, marker="v", ms=7, mec="white", lw=0, label=f"GEPA would stop here (no new best for {p_all:.0%} of budget)"),
                 Line2D([], [], color=INK2, marker="*", ms=10, mec="white", lw=0, label="test score, mean of 3 seeds")]
     fig.legend(handles=handles, loc="outside lower center", ncol=4, frameon=False, fontsize=7.5)
     fig.savefig(args.out, dpi=200)
