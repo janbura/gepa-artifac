@@ -40,6 +40,6 @@ def holm_adjust(p):
 
 def fresh_cache(d):
     """True if a score file comes from a new empty cache: one job, or a job that hit its time limit
-    plus its continuation on the same cache (plan 2.17, addendum of 2026-12-04 23:25)."""
+    plus its continuation on the same cache (plan 2.17, addendum of 2026-12-04 23:19)."""
     c = d.get("continued")
     return bool(d["new_cache"] or (c and c["first_job_new_cache"]))
