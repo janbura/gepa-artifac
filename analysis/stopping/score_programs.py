@@ -10,6 +10,9 @@ one DSPy cache, so two programs that send the same request get the same answer.
                compares the reported score and every logged per-example test score.
 --mode server: the Qwen3-8B server of qwen_job.sh answers what is not in the cache.
 --new-cache:   the cache folder must not exist yet and is created (a fresh, shared cache).
+--continue-from FILE.partial: second job of a scoring that hit its time limit, on the first job's cache.
+               The first job's finished programs keep their first-job record; they are scored again
+               from the cache only to count how many examples come out the same.
 
 spec file: {"task": "hotpot"|"hover", "seed": 0, "lm_config_from": RUN_DIR,
             "programs": {NAME: {"instructions": {module: text}, "demos": {module: [ {...}, ... ]}}}}
@@ -35,6 +38,7 @@ def parse_args():
     p.add_argument("--spec", required=True)
     p.add_argument("--cache", required=True, help="folder that holds (or will hold) .dspy_cache")
     p.add_argument("--new-cache", action="store_true")
+    p.add_argument("--continue-from", help="the .partial file of a job that hit its time limit; --cache must be that job's cache")
     p.add_argument("--mode", required=True, choices=["cache", "server"])
     p.add_argument("--port", type=int, default=None)
     p.add_argument("--programs", default="all", help="comma list of program names (default: all, in spec order)")
@@ -123,6 +127,18 @@ def main():
 
     out = {"task": spec["task"], "seed": spec["seed"], "mode": args.mode, "n_test": len(test_set),
            "new_cache": args.new_cache, "checks": [], "programs": {}}
+    earlier = {}
+    if args.continue_from:
+        if args.new_cache:
+            sys.exit("--continue-from needs the cache of the first job, not --new-cache")
+        first = json.load(open(args.continue_from, encoding="utf-8"))
+        if (first["task"], first["seed"], first["mode"], first["n_test"]) != (out["task"], out["seed"], out["mode"], out["n_test"]):
+            sys.exit(f"{args.continue_from} is not the same scoring")
+        earlier = first["programs"]
+        with open(args.out + ".job1.json", "w", encoding="utf-8") as f:
+            json.dump(first, f, ensure_ascii=False)
+        out["continued"] = {"from": args.continue_from, "first_job_new_cache": first["new_cache"],
+                            "programs_of_first_job": list(earlier), "replay": {}}
 
     for name, prog_spec in programs.items():
         prog = copy.deepcopy(base_prog)
@@ -167,6 +183,16 @@ def main():
                 if pred is not None and f in pred:
                     d[f] = pred[f]
             preds.append(d)
+        if name in earlier:   # keep the first job's record; the replay from the cache is only a check
+            again = [float(s) for s in per_example]
+            same = sum(1 for a, b in zip(again, earlier[name]["per_example"]) if a == b)
+            out["continued"]["replay"][name] = {"score_first_job": earlier[name]["score"], "score_replay": float(score),
+                                                "same_examples": same, "n": len(again), "seconds": round(time.time() - t0, 1)}
+            out["programs"][name] = earlier[name]
+            print(f"{name}: first job {earlier[name]['score']:.2f}, replay from the cache {float(score):.2f}, {same} of {len(again)} examples the same, {time.time() - t0:.0f} s", flush=True)
+            with open(args.out + ".partial", "w", encoding="utf-8") as f:
+                json.dump(out, f, ensure_ascii=False)
+            continue
         out["programs"][name] = {
             "score": float(score), "per_example": [float(s) for s in per_example],
             "errors": {str(k): v for k, v in sorted(err.items())}, "n_errors": len(err),

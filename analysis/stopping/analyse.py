@@ -23,7 +23,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from analysis.stopping.stats import boot  # noqa: E402
+from analysis.stopping.stats import boot, fresh_cache  # noqa: E402
 
 SHORT = {"HotpotQA": "hotpot", "HoVer": "hover"}
 N, MARGIN, MIN_SAVING = 300, -2.0, 0.25
@@ -74,7 +74,7 @@ def one_rule(runs, args, rule, unified):
             row.update(stop=None, full=None)
         else:
             sc = json.load(open(os.path.join(args.scores, f"stop_{SHORT[r['task']]}_s{r['seed']}.json"), encoding="utf-8"))
-            assert sc["mode"] == "server" and sc["new_cache"] and sc["n_test"] == N and list(sc["programs"])[:2] == ["stop", "full"]
+            assert sc["mode"] == "server" and fresh_cache(sc) and sc["n_test"] == N and list(sc["programs"])[:2] == ["stop", "full"]
             name = "stop" if s["returned"] == r["held_out"]["returned"] else "stop_unified"
             d = [100 * (a - b) for a, b in zip(sc["programs"][name]["per_example"], sc["programs"]["full"]["per_example"])]
             row.update(stop=sc["programs"][name]["score"], full=sc["programs"]["full"]["score"])

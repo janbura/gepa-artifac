@@ -20,7 +20,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from analysis.stopping.stats import boot, holm_adjust, signflip  # noqa: E402
+from analysis.stopping.stats import boot, fresh_cache, holm_adjust, signflip  # noqa: E402
 
 TASKS = {"hotpot": "HotpotQA", "hover": "HoVer"}
 PROGS = ["B", "G", "M", "G+D", "B+D", "M-D"]
@@ -55,7 +55,7 @@ def main():
     for t in TASKS:
         for s in SEEDS:
             d = json.load(open(os.path.join(args.scores, f"demos_{t}_s{s}.json"), encoding="utf-8"))
-            assert d["task"] == t and d["seed"] == s and d["mode"] == "server" and d["new_cache"] and d["n_test"] == N, (t, s)
+            assert d["task"] == t and d["seed"] == s and d["mode"] == "server" and fresh_cache(d) and d["n_test"] == N, (t, s)
             assert list(d["programs"]) == PROGS, (t, s, list(d["programs"]))
             for p in PROGS:
                 v = d["programs"][p]
