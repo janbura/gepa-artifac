@@ -53,6 +53,14 @@ compute (plan §2.15) was run on 2026-11-30 (§5b). Each number points to its so
   GEPA's +21.7 points, and removing it from GEPA costs 16.8 (both tests pass Holm); it leaves retrieval unchanged and
   raises the share of correct answers when both gold passages are retrieved from 50 % to 71 %. On HoVer the gain
   comes from the hop-2 and hop-3 query writers. 438 SBU.
+- **Cost in tokens and answer format (extension, §5d).** Counted in tokens, validation still takes most of GEPA's
+  optimization (81 % of the tokens, 84 % of the calls in the same jobs), and writing new prompts only 1 to 4 %. At the
+  paper's equal budget in metric calls, a GEPA run used 0.43 to 0.63 of MIPROv2's tokens on HotpotQA, HoVer and
+  IFBench (0.93 on LiveBench), because it sends fewer and shorter requests; part of this is MIPROv2's cache, which GEPA
+  reuses. On AIME, where GEPA's budget is larger (F75), it used 1.76 times as many. About three quarters of the output
+  tokens are thinking. On HotpotQA, GEPA's answer instruction does not make the gold answer appear more often (62 %
+  before and after). It makes the answers short (median 4 → 2 words), which exact match rewards: 140 of the 157
+  wrong → right changes are format fixes. B2 (a hand-written short-answer instruction): pending. 4.3 SBU (CPU).
 - **Seeds matter.** The same method moves 10–19 points between seeds (AIME MIPROv2 44.67 / 26.00 / 32.00,
   LiveBench-Math GEPA+Merge 52.94 / 42.63 / 55.23). Single runs, as in the paper, cannot separate the methods on IFBench,
   AIME and LiveBench-Math.
@@ -770,6 +778,9 @@ cap 26,400 SBU). The plan expected about 16,500 SBU for the 24 runs.
 
 The per-job values are rounded; they sum to 23,548.
 
+**Extensions:** §2.16 (module swap) 438 SBU on a teammate's login (`begyed`); §2.17 (tokens and answer format) 4.3 SBU
+of CPU jobs on the course account, plus the B2 control job (pending).
+
 ## 9. Limitations
 
 - **Three seeds per cell.** The verdict can only detect gaps of about 9–14 points (§2.4), and three seeds are too few to
@@ -806,6 +817,7 @@ The per-job values are rounded; they sum to 23,548.
 | 2026-11-21 | Table 3: Arbor's start-up wait raised to 1,800 s (F111); after the first void PUPA job, the queue order "paper tasks first" (user) and the time limits of reruns; no Table 3 result used | §2.14 |
 | 2026-11-24 | Table 3: pass criteria of the F112 test job, and the plan for PUPA seeds 0 and 2 (cap 26,400; analysis run once more, unchanged); written before those jobs (22:40) | §2.14 |
 | 2026-11-27 | Table 3: Arbor's worker wait raised to 1,800 s (F115), written before PUPA seed 0 was resubmitted | §2.14 |
+| 2026-12-04 | Extension §2.17: token count with its checks (a) to (d), questions T1 to T4, the answer-format measures (B1) and the control test H7 with its share r and reading rules, at 17:01 before any count; T5 added at 17:31, before the count was read | §2.17 |
 
 Decisions taken after seeing a result:
 - PUPA MIPROv2 seed 0 was kept and marked ‡ after its check flagged 1.8 % empty gpt-oss answers, with a rule for the
@@ -833,6 +845,11 @@ Decisions taken after seeing a result:
   metric-log check became a warning before Q1 to Q4 ran). The deck's two numbers of 2026-11-19 came from our Table 1
   runs, so Q2's confirmatory test used the other 51 runs. Both rules failed the criteria; no confirmation run is
   proposed.
+- Extension §2.17 (2026-12-04): the token counter was tested on three jobs outside Table 1 and changed once before
+  the 30 jobs were counted (a field also ends at DSPy's JSON-adapter request). Three of its checks failed in 10 jobs.
+  The causes were found and written down before the numbers of these jobs were used (lost batches, answers from the
+  DSPy cache, and failed runs that have no metric-log line). Check (d) assumed one metric call per request, which does
+  not hold where many answers fail to parse; T4 is therefore not reported for AIME and LiveBench.
 
 The full decisions log is §7 of the plan.
 
@@ -850,4 +867,7 @@ The full decisions log is §7 of the plan.
 | `scripts/check_beam_selection.py` | the check of our BeamSearch parent selection and of which optimizers get GEPA's arguments (F110) |
 | `analysis/replay/` | the extension of §5b: `parse_runs.py` (run-log parser with checks), `replay_rules.py` (Q1 to Q4), `build_test_splits.py` (test splits with the artifact's loaders, run in WSL), `hop_recall.py` (Q5) |
 | `analysis/outputs/replay_*` | its outputs: `replay_checks.md`, `replay_parsed.json.gz`, `replay_results.{md,json}`, `replay_runs.csv`, `replay_hop_recall.{md,json,csv}`, `replay_splits/` (gold titles of the 300 test examples of HotpotQA and HoVer) |
+| `analysis/tokens/` | the extension of §5d, part A: `build_splits.py` (train/val/test texts of the five tasks and three seeds), `count_tokens.py` (tokens per request and phase, run on Snellius), `summarize_tokens.py` (checks and T1 to T5), `diagnose_checks.py` (causes of the failed checks), `jobs.json` / `dev_jobs.json`, `run_tokens.sh` |
+| `analysis/module_swap/answer_format.py`, `control_answer.py` | §5d part B: answer format (B1) and the hand-written answer instruction (B2) |
+| `analysis/outputs/token_accounting.*`, `answer_format.*`, `control_answer.*` | their outputs |
 | Snellius `~/repro_archive/` (course account), `gepa-table3/archive/` (B's own account) | the server logs, too large for git |
