@@ -186,7 +186,7 @@ for m, col, mk in [("Baseline", GREY, "o"), ("MIPROv2", ORANGE, "o"), ("GEPA", B
                label=("baseline" if m == "Baseline" else m))
 a2.set_yticks(ys2, BENCHES)
 a2.set_xlim(-1, 30)
-a2.set_xlabel("% of answers with no usable output (AIME: tries)")
+a2.set_xlabel("% of test answers (AIME: of tries)")
 a2.set_title("No answer could be read", loc="left")
 a2.legend(loc="upper right", frameon=False, fontsize=7, handletextpad=0.2)
 clean(a2)
@@ -196,7 +196,7 @@ save(fig, "fig5_gain_made_of")
 # Figure 4: HotpotQA, right content against right form (B1, B2, C1)
 P = gc["C1"]["programs"]
 rows = [("plain program (baseline)", P["Baseline"], GREY),
-        ("plain + our one-sentence\nshort-answer instruction", ctl["B+C"], INK),
+        ("plain + our own short-\nanswer instruction", ctl["B+C"], INK),
         ("plain + GEPA's answer\ninstruction only", fmt["programs"]["B+final_answer"], BLUE),
         ("MIPROv2's program", P["MIPROv2"], ORANGE),
         ("GEPA's program", P["GEPA"], BLUE)]
