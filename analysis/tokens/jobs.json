@@ -1,0 +1,287 @@
+[
+ {
+  "job": "29014355",
+  "bench": "AIMEBench",
+  "seed": 0,
+  "kind": "gepa",
+  "runs": [
+   "AIMEBench_CoT_GEPA_qwen3-8b",
+   "AIMEBench_CoT_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29030593",
+  "bench": "AIMEBench",
+  "seed": 1,
+  "kind": "gepa",
+  "runs": [
+   "AIMEBench_CoT_GEPA_qwen3-8b",
+   "AIMEBench_CoT_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29030597",
+  "bench": "AIMEBench",
+  "seed": 2,
+  "kind": "gepa",
+  "runs": [
+   "AIMEBench_CoT_GEPA_qwen3-8b",
+   "AIMEBench_CoT_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29015016",
+  "bench": "HotpotQABench",
+  "seed": 0,
+  "kind": "gepa",
+  "runs": [
+   "HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29030578",
+  "bench": "HotpotQABench",
+  "seed": 1,
+  "kind": "gepa",
+  "runs": [
+   "HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29030583",
+  "bench": "HotpotQABench",
+  "seed": 2,
+  "kind": "gepa",
+  "runs": [
+   "HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b",
+   "HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "28994883",
+  "bench": "IFBench",
+  "seed": 0,
+  "kind": "gepa",
+  "runs": [
+   "IFBench_IFBenchCoT2StageProgram_GEPA_qwen3-8b",
+   "IFBench_IFBenchCoT2StageProgram_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29014525",
+  "bench": "IFBench",
+  "seed": 1,
+  "kind": "gepa",
+  "runs": [
+   "IFBench_IFBenchCoT2StageProgram_GEPA_qwen3-8b",
+   "IFBench_IFBenchCoT2StageProgram_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29114238",
+  "bench": "IFBench",
+  "seed": 2,
+  "kind": "gepa",
+  "runs": [
+   "IFBench_IFBenchCoT2StageProgram_GEPA_qwen3-8b",
+   "IFBench_IFBenchCoT2StageProgram_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29003749",
+  "bench": "LiveBenchMathBench",
+  "seed": 0,
+  "kind": "gepa",
+  "runs": [
+   "LiveBenchMathBench_CoT_GEPA_qwen3-8b",
+   "LiveBenchMathBench_CoT_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29014519",
+  "bench": "LiveBenchMathBench",
+  "seed": 1,
+  "kind": "gepa",
+  "runs": [
+   "LiveBenchMathBench_CoT_GEPA_qwen3-8b",
+   "LiveBenchMathBench_CoT_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29014522",
+  "bench": "LiveBenchMathBench",
+  "seed": 2,
+  "kind": "gepa",
+  "runs": [
+   "LiveBenchMathBench_CoT_GEPA_qwen3-8b",
+   "LiveBenchMathBench_CoT_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29015028",
+  "bench": "hoverBench",
+  "seed": 0,
+  "kind": "gepa",
+  "runs": [
+   "hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29030587",
+  "bench": "hoverBench",
+  "seed": 1,
+  "kind": "gepa",
+  "runs": [
+   "hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29030590",
+  "bench": "hoverBench",
+  "seed": 2,
+  "kind": "gepa",
+  "runs": [
+   "hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+   "hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b"
+  ]
+ },
+ {
+  "job": "28994833",
+  "bench": "AIMEBench",
+  "seed": 0,
+  "kind": "mipro",
+  "runs": [
+   "AIMEBench_CoT_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29014358",
+  "bench": "AIMEBench",
+  "seed": 1,
+  "kind": "mipro",
+  "runs": [
+   "AIMEBench_CoT_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29014360",
+  "bench": "AIMEBench",
+  "seed": 2,
+  "kind": "mipro",
+  "runs": [
+   "AIMEBench_CoT_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29015003",
+  "bench": "HotpotQABench",
+  "seed": 0,
+  "kind": "mipro",
+  "runs": [
+   "HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29015005",
+  "bench": "HotpotQABench",
+  "seed": 1,
+  "kind": "mipro",
+  "runs": [
+   "HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29015007",
+  "bench": "HotpotQABench",
+  "seed": 2,
+  "kind": "mipro",
+  "runs": [
+   "HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "28994839",
+  "bench": "IFBench",
+  "seed": 0,
+  "kind": "mipro",
+  "runs": [
+   "IFBench_IFBenchCoT2StageProgram_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "28995008",
+  "bench": "IFBench",
+  "seed": 1,
+  "kind": "mipro",
+  "runs": [
+   "IFBench_IFBenchCoT2StageProgram_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29114232",
+  "bench": "IFBench",
+  "seed": 2,
+  "kind": "mipro",
+  "runs": [
+   "IFBench_IFBenchCoT2StageProgram_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "28994837",
+  "bench": "LiveBenchMathBench",
+  "seed": 0,
+  "kind": "mipro",
+  "runs": [
+   "LiveBenchMathBench_CoT_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "28995006",
+  "bench": "LiveBenchMathBench",
+  "seed": 1,
+  "kind": "mipro",
+  "runs": [
+   "LiveBenchMathBench_CoT_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "28995016",
+  "bench": "LiveBenchMathBench",
+  "seed": 2,
+  "kind": "mipro",
+  "runs": [
+   "LiveBenchMathBench_CoT_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29015009",
+  "bench": "hoverBench",
+  "seed": 0,
+  "kind": "mipro",
+  "runs": [
+   "hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29015012",
+  "bench": "hoverBench",
+  "seed": 1,
+  "kind": "mipro",
+  "runs": [
+   "hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b"
+  ]
+ },
+ {
+  "job": "29015014",
+  "bench": "hoverBench",
+  "seed": 2,
+  "kind": "mipro",
+  "runs": [
+   "hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b"
+  ]
+ }
+]

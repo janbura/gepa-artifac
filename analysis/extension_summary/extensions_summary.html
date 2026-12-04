@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GEPA extensions summary</title>
+<style>
+@page { size: A4; margin: 11mm 13mm 9mm 13mm; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 9.1pt; line-height: 1.28; color: #111; margin: 0; }
+h1 { font-size: 13pt; margin: 0 0 1pt 0; }
+.sub { font-size: 8.4pt; color: #444; margin: 0 0 4pt 0; }
+h2 { font-size: 10.2pt; margin: 6pt 0 2pt 0; border-bottom: 0.6pt solid #999; padding-bottom: 1pt; }
+p { margin: 2pt 0 3pt 0; }
+ul { margin: 1pt 0 3pt 0; padding-left: 13pt; }
+li { margin: 0 0 1.5pt 0; }
+img { width: 100%; display: block; margin: 2pt 0 1pt 0; }
+.cap { font-size: 7.9pt; color: #444; margin: 0 0 3pt 0; }
+b { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>GEPA extensions: where the budget goes and where the gain comes from</h1>
+<p class="sub">Reproduction of GEPA (arXiv 2507.19457), Qwen3-8B, 2 December 2026. Data: our Table 1 and Table 3 runs, the authors' released runs, and two new GPU jobs (438 SBU). For each part we wrote down the method and the success rules first, and ran each analysis once.</p>
+
+<h2>1. Where GEPA spends its budget (replay of 87 logged runs, no new runs)</h2>
+<ul>
+<li><b>Most of the budget goes to checking.</b> On average 89 % of GEPA's model calls (65 to 97 % per run) are spent scoring new prompts on the full validation set, not on writing new prompts.</li>
+<li><b>The quick 3-example check before that is weak.</b> Of the new prompts that pass it, only 43 % (95 % interval 39 to 48 %) are really better than their parent on the validation set. We tested this on 51 runs we had not looked at before (Table 3 and the authors' runs).</li>
+<li><b>The two cheap fixes do not work.</b> Stopping a validation pass after 50 examples would save 32 % of the checking, but it throws away 22 % of the real improvements and cuts the line that leads to the final prompt in 55 of 80 runs. Searching on 100 instead of 300 validation examples flips 21 % of the keep/drop decisions and changes the final prompt in 33 of 80 runs. Both failed the rules we set in advance.</li>
+<li><b>The GPU runs agree.</b> Our team also ran both fixes for real (E1 and E2, HotpotQA and HoVer, 3 seeds): no clear gain on test (+0.3 and +1.2 points, intervals include 0).</li>
+</ul>
+
+<h2>2. Where the gain comes from (swapping one step at a time)</h2>
+<p>The HotpotQA and HoVer programs have four steps each (summaries, search queries, answer), and GEPA rewrites the instructions of the steps. We rebuilt GEPA's final instructions from the text logs and made two kinds of programs: the <b>plain program with GEPA's instruction in one step</b>, and <b>GEPA's program with the plain instruction back in one step</b>. Before any new run we checked that the rebuilt plain and GEPA programs give exactly our Table 1 scores, question by question. Then we scored all 36 new programs on the 300 test questions (3 seeds).</p>
+<img src="fig_module_swap.png" alt="effect of each step">
+<p class="cap">Figure 1. How many test points each step's GEPA instruction is worth. Blue: added to the plain program. Orange: lost when it is taken out of GEPA's program. Dashed line: GEPA's whole gain over the plain program.</p>
+<img src="fig_retrieval_vs_answer.png" alt="retrieval vs answering on HotpotQA" style="width:90%;margin-left:auto;margin-right:auto">
+<p class="cap">Figure 2. HotpotQA. Left: GEPA's answer instruction does not change what is retrieved. Right: it changes how often the model answers right when it has the right passages.</p>
+<ul>
+<li><b>HotpotQA: about three quarters of the gain is the answer step.</b> GEPA gains 21.7 points. Its answer instruction alone adds 16.0 to the plain program, and taking it out of GEPA costs 16.8. Both of our pre-set tests pass (p = 0.0003 and 0.0002 after correction). Most of the rest comes from the 1st summary (+4.1) and the 2nd query (+2.6); the 2nd summary adds nothing.</li>
+<li><b>It is about reading, not searching.</b> With GEPA's answer instruction the model finds the same passages (recall 73 %), but when both right passages are there it answers correctly 71 % of the time instead of 50 %.</li>
+<li><b>HoVer: the gain is in the search queries.</b> HoVer's score is retrieval itself. GEPA's 3rd-query instruction alone adds 10.4 of the 13.9 points, the 2nd query 7.4. The summaries add almost nothing.</li>
+</ul>
+
+<h2>3. What this tells us</h2>
+<ul>
+<li>GEPA spends most of its budget on checking, but the easy ways to check less lose good prompts, in the replay and in real runs. A smarter way to pick which prompts to check is needed, not just a smaller check.</li>
+<li>On HotpotQA, a "multi-hop retrieval" task, GEPA mostly teaches the model to answer better from the passages it already has. Better retrieval is only a small part. On HoVer, where the score is retrieval, it writes better follow-up queries.</li>
+<li><b>Limits:</b> one model, 3 seeds, one GEPA run per seed. The intervals are over the test questions, not over different GEPA runs. Plan §2.15 and §2.16, report §5b and §5c.</li>
+</ul>
+</body>
+</html>

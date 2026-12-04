@@ -1,0 +1,1 @@
+Answer the question using the two summaries. Write only the answer itself, as short as possible: a name, a date, a number, a short phrase, or yes or no. Do not write a full sentence and do not explain.
