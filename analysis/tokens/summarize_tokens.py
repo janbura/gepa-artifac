@@ -1,5 +1,5 @@
 """
-Plan 2.17 part A: checks (a)-(d) and questions T1-T4 from the per-job summaries of count_tokens.py.
+Plan 2.17 part A: checks (a)-(d) and questions T1-T5 (T5 added 17:31) from the per-job summaries of count_tokens.py.
 
 Phases: writing (GEPA's reflection prompts, MIPROv2's proposer), train, val (validation), test,
 unmatched (+ ambiguous = example text in two splits). The optimization = writing + train + val;
@@ -147,7 +147,27 @@ def main():
            "share_reached_server": r["program_requests_train_val"] / (r["metric_calls_train_val"] * r["modules"])
            if r["metric_calls_train_val"] else None} for r in rows]
 
+    # T5 (plan addendum 17:31): tokens of one test question with the optimized program
+    t5 = []
+    for r in rows:
+        tm = sum((x["metric_lines"]["test"] or 0) for x in S[r["job"]]["runs"].values())
+        treq = r["test_requests"] + r["no_response"].get("test", 0)
+        share = treq / (tm * r["modules"]) if tm else None
+        t5.append({"job": r["job"], "bench": r["bench"], "seed": r["seed"], "kind": r["kind"], "test_calls": tm,
+                   "input_per_question": r["test_input"] / tm if tm else None,
+                   "output_per_question": r["test_output"] / tm if tm else None,
+                   "share_reached_server": share, "lower_bound": share is not None and share < 0.95})
+    t5_bench = {}
+    for bench in BENCH_NAMES.values():
+        for kind in ["gepa", "mipro"]:
+            xs = [x for x in t5 if x["bench"] == bench and x["kind"] == kind and x["input_per_question"] is not None]
+            if xs:
+                t5_bench[f"{bench} {kind}"] = {"seeds": len(xs), "input": statistics.mean(x["input_per_question"] for x in xs),
+                                               "output": statistics.mean(x["output_per_question"] for x in xs),
+                                               "lower_bound_seeds": sum(x["lower_bound"] for x in xs)}
+
     res = {"jobs": rows, "T1": t1, "T1_headline": head, "T2": t2, "T2_by_benchmark": t2_bench, "T3": t3, "T4": t4,
+           "T5": t5, "T5_by_benchmark": t5_bench,
            "failed_checks": {r["job"]: [k for k, v in r["checks"].items() if v is False] for r in rows if not r["all_checks_ok"]}}
 
     M = 1e6
@@ -192,6 +212,12 @@ def main():
     for x in t4:
         share = "-" if x["share_reached_server"] is None else f"{100 * x['share_reached_server']:.1f} %"
         md.append(f"| {x['job']} | {x['bench']} | {x['seed']} | {x['kind']} | {share} |")
+    md += ["", "## T5: tokens of one test question with the optimized program (mean over seeds)", "",
+           "| bench | optimizer | input tokens | output tokens | seeds where < 95 % of test calls reached the server (lower bound) |",
+           "|---|---|---|---|---|"]
+    for k, x in t5_bench.items():
+        bench, kind = k.rsplit(" ", 1)
+        md.append(f"| {bench} | {kind} | {x['input']:.0f} | {x['output']:.0f} | {x['lower_bound_seeds']} of {x['seeds']} |")
     md += ["", "Failed checks: " + (json.dumps(res["failed_checks"]) if res["failed_checks"] else "none"), ""]
     with open(args.out_json, "w", encoding="utf-8") as fh:
         json.dump(res, fh, indent=1)
