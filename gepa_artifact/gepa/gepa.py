@@ -3,6 +3,7 @@ from ast import Set
 import math
 import os
 import random
+import time
 import traceback
 from typing import Literal, Union
 import dspy
@@ -381,11 +382,44 @@ class GEPA(dspy.teleprompt.teleprompt.Teleprompter):
 
         merges_performed = ([], [])
 
+        # Opt-in stopping rule (plan 2.17): GEPA_STOP_PATIENCE=<share of the budget>. The run stops at the
+        # start of an iteration once total_num_evals has grown by that share of max_metric_calls since the
+        # validation pass of the last candidate that set a new best validation score. With
+        # GEPA_STOP_MODE=record the stop point is only written to stop_marker.json and the run goes on.
+        stop_patience = float(os.environ["GEPA_STOP_PATIENCE"]) if os.environ.get("GEPA_STOP_PATIENCE") else None
+        stop_mode = os.environ.get("GEPA_STOP_MODE", "stop")
+        assert stop_mode in ("stop", "record"), f"GEPA_STOP_MODE must be stop or record, got {stop_mode!r}"
+        if stop_patience is not None:
+            assert self.max_metric_calls is not None, "GEPA_STOP_PATIENCE needs max_metric_calls"
+            assert self.track_scores_on == 'val', "GEPA_STOP_PATIENCE reads the validation scores"
+            self.logger.log(f"Stop rule: patience {stop_patience} of {self.max_metric_calls} metric calls, mode {stop_mode}")
+        stop_best, stop_evals_at_best, stop_recorded = None, None, False
+        stop_t0 = time.time()
+
         while (
             (self.num_iters is None or gepa_state.num_full_ds_evals < self.num_iters) and
             (self.max_evals_per_trainval_instance is None or gepa_state.total_num_evals_per_trainval_instance < self.max_evals_per_trainval_instance) and
             (self.max_metric_calls is None or gepa_state.total_num_evals < self.max_metric_calls)
         ):
+            if stop_patience is not None and not stop_recorded:
+                val_scores = gepa_state.program_full_scores_val_set
+                if stop_best is None or max(val_scores) > stop_best:
+                    stop_best, stop_evals_at_best = max(val_scores), gepa_state.total_num_evals
+                if gepa_state.total_num_evals - stop_evals_at_best >= stop_patience * self.max_metric_calls:
+                    stop_recorded = True
+                    marker = {
+                        "patience": stop_patience, "budget": self.max_metric_calls, "mode": stop_mode,
+                        "stop_before_iteration": gepa_state.i + 2, "counter": gepa_state.total_num_evals,
+                        "counter_at_last_best": stop_evals_at_best, "n_candidates": len(val_scores),
+                        "returned": val_scores.index(max(val_scores)), "val_score": max(val_scores),
+                        "time": time.time(), "loop_seconds": time.time() - stop_t0,
+                    }
+                    with open(os.path.join(self.run_dir, "stop_marker.json"), "w") as f:
+                        json.dump(marker, f, indent=1)
+                    self.logger.log(f"Stop rule: stop before iteration {gepa_state.i + 2} at {gepa_state.total_num_evals} metric calls, "
+                                    f"candidate {marker['returned']} with validation score {marker['val_score']} ({stop_mode})")
+                    if stop_mode == "stop":
+                        break
             assert gepa_state.is_consistent(), "GEPA state is inconsistent, please check the implementation"
             try:
                 gepa_state.save(self.run_dir)
@@ -630,6 +664,11 @@ class GEPA(dspy.teleprompt.teleprompt.Teleprompter):
                 self.logger.log(traceback.format_exc())
                 continue
         
+        if stop_patience is not None:
+            with open(os.path.join(self.run_dir, "stop_times.json"), "w") as f:
+                json.dump({"loop_seconds": time.time() - stop_t0, "counter_end": gepa_state.total_num_evals,
+                           "stop_recorded": stop_recorded}, f, indent=1)
+
         gepa_state.save(self.run_dir)
 
         return gepa_state
