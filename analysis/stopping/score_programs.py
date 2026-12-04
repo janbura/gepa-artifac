@@ -1,0 +1,194 @@
+"""
+Score a set of programs on the test set of one task (plan sections 2.17 and 2.18).
+
+A program is the task's Baseline program with, per module, an instruction and/or a list of
+few-shot demos put in. The programs of one call are scored one after the other and share
+one DSPy cache, so two programs that send the same request get the same answer.
+
+--mode cache:  no server; a request that is not in the cache fails (closed port). Used to
+               check that a rebuilt program reproduces a logged run: --check NAME=RUN_DIR
+               compares the reported score and every logged per-example test score.
+--mode server: the Qwen3-8B server of qwen_job.sh answers what is not in the cache.
+--new-cache:   the cache folder must not exist yet and is created (a fresh, shared cache).
+
+spec file: {"task": "hotpot"|"hover", "seed": 0, "lm_config_from": RUN_DIR,
+            "programs": {NAME: {"instructions": {module: text}, "demos": {module: [ {...}, ... ]}}}}
+
+usage (repo root, main environment):
+  .venv/bin/python -m analysis.stopping.score_programs --spec SPEC.json --cache DIR --mode server \
+      --port {portnum} --out OUT.json [--programs A,B] [--new-cache] [--check NAME=RUN_DIR ...]
+"""
+
+import argparse
+import copy
+import json
+import os
+import sys
+import threading
+import time
+
+from analysis.module_swap.score_variants import TASKS, logged_test_scores, reported_score
+
+
+def parse_args():
+    p = argparse.ArgumentParser()
+    p.add_argument("--spec", required=True)
+    p.add_argument("--cache", required=True, help="folder that holds (or will hold) .dspy_cache")
+    p.add_argument("--new-cache", action="store_true")
+    p.add_argument("--mode", required=True, choices=["cache", "server"])
+    p.add_argument("--port", type=int, default=None)
+    p.add_argument("--programs", default="all", help="comma list of program names (default: all, in spec order)")
+    p.add_argument("--check", action="append", default=[], help="NAME=RUN_DIR: NAME must reproduce the test log of RUN_DIR")
+    p.add_argument("--num_threads", type=int, default=32)
+    p.add_argument("--out", required=True)
+    return p.parse_args()
+
+
+def main():
+    args = parse_args()
+    spec = json.load(open(args.spec, encoding="utf-8"))
+    bench_name, prog_name, _ = TASKS[spec["task"]]
+
+    cache_root = os.path.abspath(os.path.expanduser(args.cache))
+    cache_dir = os.path.join(cache_root, ".dspy_cache")
+    if args.new_cache:
+        if os.path.exists(cache_dir):
+            sys.exit(f"--new-cache: {cache_dir} already exists")
+        os.makedirs(cache_dir)
+    elif not os.path.isdir(cache_dir):
+        sys.exit(f"no .dspy_cache in {args.cache}")
+    if "/scur0934/" in cache_dir or "/slawek/" in cache_dir:
+        sys.exit("use our own copy of a cache, not the original folder")
+    for var in ["DSPY_CACHEDIR", "DSP_CACHEDIR", "DSPY_NOTEBOOK_CACHEDIR", "DSP_NOTEBOOK_CACHEDIR"]:
+        os.environ[var] = cache_dir
+    os.environ.setdefault("OPENAI_API_KEY", "dummy")
+    os.environ.pop("GEPA_REPLAY_CACHE", None)   # as in plan 2.16: the timeout stays in the cache key
+
+    import dspy
+    from scripts.experiment_configs import get_benchmarks
+    from scripts.run_experiments import create_lm
+
+    meta = [m for m in get_benchmarks() if (m.name or m.benchmark.__name__) == bench_name][0]
+    base_prog = [p for p in meta.program if getattr(p, "_name", p.__class__.__name__) == prog_name][0]
+    modules = [name for name, _ in base_prog.named_predictors()]
+
+    programs = spec["programs"]
+    if args.programs != "all":
+        wanted = args.programs.split(",")
+        missing = [v for v in wanted if v not in programs]
+        if missing:
+            sys.exit(f"unknown programs {missing}; known: {list(programs)}")
+        programs = {k: programs[k] for k in wanted}
+    for name, prog in programs.items():
+        for part in ("instructions", "demos"):
+            for module in prog.get(part, {}):
+                if module not in modules:
+                    sys.exit(f"{name}: module {module} is not in {prog_name} ({modules})")
+
+    lm_config = dict(json.load(open(os.path.join(spec["lm_config_from"], "config.json"), encoding="utf-8"))["lm_config"])
+    lm_config["api_key"] = "dummy"
+    if args.mode == "cache":
+        lm_config["api_base"] = "http://127.0.0.1:9/v1/"
+    else:
+        if args.port is None:
+            sys.exit("--port is needed in mode server")
+        lm_config["api_base"] = f"http://localhost:{args.port}/v1/"
+
+    benchmark = meta.benchmark()
+    test_set = benchmark.test_set
+    print(f"{bench_name} seed {spec['seed']}: {len(test_set)} test examples, programs {list(programs)}, mode {args.mode}, cache {cache_dir}")
+
+    lm = create_lm(lm_config)
+    dspy.configure(lm=lm, adapter=dspy.settings.adapter)
+
+    errors = {}
+    lock = threading.Lock()
+
+    class Recorder(dspy.Module):
+        def __init__(self, prog, key):
+            super().__init__()
+            self.prog = prog
+            self.key = key
+
+        def forward(self, **kwargs):
+            try:
+                return self.prog(**kwargs)
+            except Exception as e:
+                with lock:
+                    errors.setdefault(self.key, {})[json.dumps(kwargs, sort_keys=True, default=str)] = type(e).__name__
+                raise
+
+    index_of = {json.dumps(dict(ex.inputs()), sort_keys=True, default=str): i for i, ex in enumerate(test_set)}
+    test_keys = set(index_of)
+
+    out = {"task": spec["task"], "seed": spec["seed"], "mode": args.mode, "n_test": len(test_set),
+           "new_cache": args.new_cache, "checks": [], "programs": {}}
+
+    for name, prog_spec in programs.items():
+        prog = copy.deepcopy(base_prog)
+        demo_counts, demo_in_test = {}, 0
+        for mod, pred in prog.named_predictors():
+            if mod in prog_spec.get("instructions", {}):
+                pred.signature = pred.signature.with_instructions(prog_spec["instructions"][mod])
+            if mod in prog_spec.get("demos", {}):
+                pred.demos = [dspy.Example(**d) for d in prog_spec["demos"][mod]]
+                for d in prog_spec["demos"][mod]:
+                    for ex in test_set:
+                        ins = dict(ex.inputs())
+                        if ins and all(k in d and d[k] == v for k, v in ins.items()):
+                            demo_in_test += 1
+                            break
+            demo_counts[mod] = len(pred.demos)
+        used = {mod: pred.signature.instructions for mod, pred in prog.named_predictors()}
+        evaluate = dspy.Evaluate(devset=test_set, metric=meta.metric, num_threads=args.num_threads,
+                                 display_progress=False, max_errors=len(test_set) * 10,
+                                 provide_traceback=False, return_all_scores=True, return_outputs=True)
+        t0 = time.time()
+        score, results, per_example = evaluate(Recorder(prog, name))
+        err = {index_of.get(k, -1): etype for k, etype in errors.get(name, {}).items()}
+        preds = []
+        for ex, pred, sc in results:
+            d = {}
+            for f in ["answer", "hop1_docs", "hop2_docs", "retrieved_docs"]:
+                if pred is not None and f in pred:
+                    d[f] = pred[f]
+            preds.append(d)
+        out["programs"][name] = {
+            "score": float(score), "per_example": [float(s) for s in per_example],
+            "errors": {str(k): v for k, v in sorted(err.items())}, "n_errors": len(err),
+            "instructions": used, "n_demos": demo_counts, "demos_that_are_test_examples": demo_in_test,
+            "predictions": preds, "seconds": round(time.time() - t0, 1),
+        }
+        print(f"{name}: score {float(score):.2f}, demos {demo_counts}, demos that are test examples {demo_in_test}, "
+              f"examples that raised {len(err)} ({', '.join(sorted(set(err.values()))) or '-'}), {time.time() - t0:.0f} s", flush=True)
+        with open(args.out + ".partial", "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False)
+
+    for item in args.check:
+        name, run_dir = item.split("=", 1)
+        if name not in out["programs"]:
+            continue
+        v = out["programs"][name]
+        logged = logged_test_scores(run_dir)
+        same = sum(1 for i, s in enumerate(v["per_example"]) if i in logged and logged[i] == s)
+        request_errors = sorted(int(k) for k, e in v["errors"].items() if e != "ValueError")
+        out["checks"].append({
+            "check": f"{name} reproduces the reported score and the logged per-example scores of {os.path.basename(run_dir)}",
+            "reported": reported_score(run_dir), "rebuilt": v["score"],
+            "logged_examples": len(logged), "same_as_logged": same,
+            "examples_that_raised": sorted(int(k) for k in v["errors"]), "request_errors": request_errors,
+            "ok": abs(reported_score(run_dir) - v["score"]) < 1e-6 and same == len(logged)
+                  and (args.mode == "server" or not request_errors),
+        })
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
+    if os.path.exists(args.out + ".partial"):
+        os.remove(args.out + ".partial")
+    for c in out["checks"]:
+        print(("OK  " if c["ok"] else "FAIL"), c["check"], {k: v for k, v in c.items() if k not in ("check", "ok")})
+
+
+if __name__ == "__main__":
+    main()
