@@ -109,7 +109,7 @@ def main():
         x["train_share_metric_calls"] = r["metric_calls_train"] / mc if mc else None
         t1.append(x)
     vals = [x["val_share_tokens"] for x in t1]
-    head = {"mean_val_share_tokens": statistics.mean(vals), "min": min(vals), "max": max(vals), "jobs": len(vals)}
+    head = {"mean_val_share_tokens": statistics.mean(vals), "min": min(vals), "max": max(vals), "jobs": len(vals)} if vals else None
 
     # T2: GEPA-family run (pair job / 2) against the MIPROv2 run of the same benchmark and seed
     t2 = []
@@ -158,7 +158,7 @@ def main():
           "|---|---|---|---|---|---|---|---|"]
     for r in rows:
         c = r["checks"]
-        a = "-" if r["a_deviation"] is None else f"{100 * r['a_deviation']:+.2f} %"
+        a = "-" if r["a_deviation"] is None else f"{100 * r['a_deviation']:+.3f} %"
         a += " ok" if c["a"] else " FAIL"
         b = f"{100 * r['unmatched_share']:.2f} %" + (" ok" if c["b"] else " FAIL")
         if c["c"] is None:
@@ -172,8 +172,10 @@ def main():
     for x in t1:
         md.append(f"| {x['bench']} | {x['seed']} | {100 * x['writing_share_tokens']:.1f} % | {100 * x['train_share_tokens']:.1f} % | "
                   f"{100 * x['val_share_tokens']:.1f} % | {100 * x['val_share_metric_calls']:.1f} % | {100 * x['val_share_requests']:.1f} % |")
-    md += ["", f"Validation share of all optimization tokens: mean {100 * head['mean_val_share_tokens']:.1f} % over {head['jobs']} jobs "
-           f"(range {100 * head['min']:.1f} to {100 * head['max']:.1f} %); plan 2.15 Q1: 89 % of metric calls.", "",
+    if head:
+        md += ["", f"Validation share of all optimization tokens: mean {100 * head['mean_val_share_tokens']:.1f} % over {head['jobs']} jobs "
+               f"(range {100 * head['min']:.1f} to {100 * head['max']:.1f} %); plan 2.15 Q1: 89 % of metric calls."]
+    md += ["",
            "## T2: GEPA-family run (pair job / 2) against MIPROv2, optimization tokens (millions)", "",
            "| bench | GEPA run input | GEPA run output | MIPROv2 input | MIPROv2 output | GEPA / MIPROv2 (all) | GEPA / MIPROv2 (output) |", "|---|---|---|---|---|---|---|"]
     for bench, x in t2_bench.items():
