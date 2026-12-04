@@ -491,9 +491,9 @@ plan §2.15 to §2.17. The figures are in `analysis/extension_summary/report_fig
 
 ### The extension: why and what we did
 
-The paper makes two claims about GEPA. It reaches higher scores than MIPROv2, and it needs fewer rollouts (runs of
-the program) to get there. After reproducing Table 1 with Qwen3-8B we wanted to understand both claims better, so we
-asked two simple questions.
+The paper makes two main claims about GEPA. It reaches higher scores than MIPROv2 with the same budget of rollouts
+(runs of the program), and it needs far fewer rollouts than reinforcement learning (GRPO). After reproducing Table 1
+with Qwen3-8B we wanted to look behind these claims, so we asked two simple questions.
 
 The first question is about cost. GEPA gets a fixed budget of rollouts, but the paper does not say what this budget
 is spent on. A rollout is also not really a unit of cost. One rollout of a four-step program sends up to four
