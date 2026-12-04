@@ -584,17 +584,17 @@ out of GEPA's program (green), with 95 % intervals. The dashed line is GEPA's wh
 
 **Most of the HotpotQA gain is the form of the answer, not its content (Figure 4).** With GEPA's answer
 instruction, the gold answer appears in the program's answers just as often as before (62 %), but the answers get
-much shorter (median 4 → 2 words), and exact match rewards this. Of the 157 questions that change from wrong to
-right, 140 already contained the gold answer before. Our own control instruction, written before we read GEPA's
-answer instructions again ("Answer the question using the two summaries. Write only the answer itself, as short as
-possible: a name, a date, a number, a short phrase, or yes or no. Do not write a full sentence and do not
-explain."), gives the plain program the same gain: 56.3 % exact match, against 54.8 % with GEPA's answer instruction
-and 38.8 % with neither. GEPA's instruction is not better than ours (-1.6 points, 95 % interval -3.8 to +0.8). So
-this one obvious instruction already gives 17.6 of the 21.7 points that GEPA's whole program gains. MIPROv2 shows the
-same pattern: 145 of its 221 wrong-to-right
-changes (66 %) are format fixes, against 139 of 226 (62 %) for GEPA's whole program. Beyond the form, GEPA's program
-does improve the content more than MIPROv2's: the gold answer is inside 69 % of its answers, against 65 % for MIPROv2
-and 62 % for the baseline. This part of the gain comes from GEPA's other steps, not from its answer step.
+much shorter (median 4 → 2 words), and exact match rewards this. Of the 157 answers (300 questions × 3 seeds) that
+change from wrong to right, 140 already contained the gold answer before. Our own control instruction, written
+before we read GEPA's answer instructions again ("Answer the question using the two summaries. Write only the answer
+itself, as short as possible: a name, a date, a number, a short phrase, or yes or no. Do not write a full sentence
+and do not explain."), gives the plain program the same gain: 56.3 % exact match, against 54.8 % with GEPA's answer
+instruction and 38.8 % with neither. GEPA's instruction is not better than ours (-1.6 points, 95 % interval -3.8 to
++0.8). So this one obvious instruction already gives 17.6 of the 21.7 points that GEPA's whole program gains.
+MIPROv2 shows the same pattern: 145 of its 221 wrong-to-right changes (66 %) are format fixes, against 139 of 226
+(62 %) for GEPA's whole program. Beyond the form, GEPA's program does improve the content more than MIPROv2's: the
+gold answer is inside 69 % of its answers, against 65 % for MIPROv2 and 62 % for the baseline. This part of the gain
+comes from GEPA's other steps, not from its answer step.
 
 ![Figure 4](analysis/extension_summary/report_figures/fig4_hotpotqa_form.png)
 
@@ -607,11 +607,10 @@ clean: GEPA wins 24.0 points on questions that get better and loses only 2.3 on 
 net result is close to zero (IFBench +8.0 and -9.6, LiveBench +6.7 and -8.3), and the same holds for MIPROv2 on
 LiveBench (+5.2 and -7.8); only MIPROv2 on IFBench comes out ahead (+10.5 and -5.8). AIME has only 30 problems: both
 optimizers win about 10 points and lose 3 to 4, a net of about two problems, which does not pass our paired tests.
-On these three tasks many answers cannot be read at all: 7 to 8 % on
-IFBench, 10 to 15 % on LiveBench and 19 to 27 % of the AIME tries, for the baseline, MIPROv2 and GEPA alike, so
-neither optimizer solves this. In the baseline runs every one of these failures is the same error: a field the
-program needs, such as the answer, is missing from the model's output, for example because the output was cut off
-at the token limit.
+On these three tasks many answers cannot be read at all: 7 to 8 % on IFBench, 10 to 15 % on LiveBench and 19 to 27 %
+of the AIME tries, for the baseline, MIPROv2 and GEPA alike, so neither optimizer solves this. In the baseline runs
+every one of these failures is the same error: a field the program needs, such as the answer, is missing from the
+model's output, for example because the output was cut off at the token limit.
 
 ![Figure 5](analysis/extension_summary/report_figures/fig5_gain_made_of.png)
 
@@ -622,8 +621,8 @@ with the net gain of Table 1. Right: share of answers that could not be read (AI
 simple ways to check less throw away good candidates, so a cheaper GEPA needs a smarter way to choose what to check.
 Counting rollouts also hides the real cost: in tokens GEPA was the cheaper optimizer on four of the five tasks, and on
 the two tasks where optimization helps it gained more per token than MIPROv2. On HotpotQA, however, most of the gain
-of both optimizers is the short answer form that exact match rewards, and one obvious instruction gives most of it. So in
-our runs a large part of the HotpotQA improvement is about the metric, not about better reasoning. GEPA's own
+of both optimizers is the short answer form that exact match rewards, and one obvious instruction gives most of it.
+So in our runs a large part of the HotpotQA improvement is about the metric, not about better reasoning. GEPA's own
 advantages are smaller and lie elsewhere: a few more points of content on HotpotQA, and better search queries on
 HoVer.
 
