@@ -1,0 +1,835 @@
+{
+ "task": "hover",
+ "seed": 1,
+ "lm_config_from": "results/table1_h100/seed_1/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+ "programs": {
+  "B": {},
+  "G": {
+   "instructions": {
+    "create_query_hop2.predict": "Given the fields `claim` and `summary_1`, produce the field `query` that identifies evidence relevant to the claim.  \n\n**Guidelines for crafting the query:**  \n1. **Identify key terms and entities** in the claim (e.g., names, works, roles) and ensure they are explicitly included in the query to target specific evidence.  \n2. **Incorporate domain-specific knowledge** where applicable (e.g., recognizing \"The Purple Rain Tour\" as linked to Prince, or \"General Pushkin\" as a character in Bond films).  \n3. **Structure the query** to explicitly ask about missing evidence mentioned in the summary (e.g., if the summary states \"no information is provided about X,\" the query should directly request details about X).  \n4. **Avoid vague phrasing**; instead of asking \"Is there any overlap?\" (Example 2), specify \"Did John Rhys-Davies appear in both *The Great White Hype* and Timothy Dalton’s Bond films?\" to align with potential evidence.  \n5. **Prioritize specificity** to retrieve evidence like \"Don Williams discography\" (Example 1) or \"Patty Jenkins’ Rock and Roll Hall of Fame status\" (Example 3) by directly referencing these terms in the query.  \n\n**Example:**  \nIf the claim involves a song by Kathy Mattea and the summary notes missing evidence about the original artist, the query should explicitly ask for the original artist’s name and link it to the song’s title or discography.",
+    "summarize2.predict": "Given the fields `claim`, `context`, and `passages`, produce the field `summary` that:  \n1. **Evaluates the claim's support**: Clearly states whether the claim is **supported**, **unsupported**, or **partially supported** by the passages, based on explicit evidence.  \n2. **Highlights key evidence**: Explicitly connects the claim to **specific passages** (e.g., names, dates, terms) that directly relate to the claim, even if the connection is indirect. For example, if the claim mentions \"Massimo Giordano,\" note the passage where he is referenced (e.g., \"Massimo Giordano... toured with Anna Netrebko in 2009\").  \n3. **Identifies missing evidence**: Clearly states any **crucial information** from the passages that is **not addressed** in the claim or context (e.g., \"No passage mentions a tenor born in Naples in 1948\").  \n4. **Avoids assumptions**: Only references evidence explicitly present in the passages. If the claim includes terms not mentioned (e.g., \"Thomas S. Winter\" in Example 3), note that the passages do not address this.  \n5. **Uses domain-specific terminology**: Include proper nouns (e.g., \"Massimo Giordano,\" \"Joss Whedon,\" \"Human Events\") and specific terms (e.g., \"Metropolitan City of Naples\") to ensure clarity and precision.  \n\n**Example Format**:  \n- If the claim is unsupported:  \n  \"The claim is **unsupported** because the passages do not mention [specific term/figure] referenced in the claim (e.g., 'Massimo Giordano' or 'Norman Mailer'). Key evidence from the passages includes [relevant passage details].\"  \n- If the claim is partially supported:  \n  \"The claim is **partially supported** by [specific passage evidence], but [missing evidence] is absent, making the claim incomplete.\"",
+    "create_query_hop3.predict": "Given the fields `claim`, `summary_1`, and `summary_2`, generate the field `query` as a precise question that identifies the support level (fully supported, partially supported, or unsupported) of the claim.  \n\n### Key Requirements:  \n1. **Incorporate specific evidence from the summaries**:  \n   - Explicitly mention **key terms** from the summaries (e.g., names, dates, specific claims, or contradictions) to ensure the query retrieves relevant evidence.  \n   - Highlight **conflicts or missing evidence** between the summaries (e.g., discrepancies in attribution, unsupported details, or missing context).  \n\n2. **Address all parts of the claim**:  \n   - If the claim contains multiple components (e.g., \"X and Y are true\"), structure the query to evaluate each part individually.  \n   - Use phrases like \"Is the claim that [full claim] fully supported, partially supported, or unsupported based on the summaries?\" to ensure clarity.  \n\n3. **Avoid ambiguity**:  \n   - Do not omit critical details (e.g., names like \"Ralph Tresvant\" in Example 1 or specific release years like \"1995\" and \"2016\" in Example 3).  \n   - Use precise language to reflect contradictions or gaps in the summaries (e.g., \"conflict on the song's attribution\" or \"missing evidence about the 'other singer's' nationality\").  \n\n4. **Generalizable strategy**:  \n   - For claims involving historical events, ensure the query specifies **time periods**, **locations**, or **entities** (e.g., \"Shōwa era in Japanese history\" or \"Order of the Rising Sun\").  \n   - For claims about relationships (e.g., sequels, authorship), include **explicit comparisons** (e.g., \"was made before\" or \"was released by\").  \n\nExample:  \nIf the claim is \"Chad Smith and another artist are American, and this other singer released 'Stone Cold Gentleman',\" the query should include terms like \"Ralph Tresvant,\" \"Stone Cold Gentleman,\" and \"American nationality\" to retrieve evidence about the singer's identity and the song's release."
+   }
+  },
+  "M": {
+   "instructions": {
+    "create_query_hop2.predict": "Given the fields `claim` and `summary_1`, generate a detailed reasoning explanation that documents the logical process of refining the query based on discrepancies identified in the summary. Then produce a focused query that explicitly addresses the factual errors, ambiguities, or contextual gaps highlighted in the summary, ensuring it enables targeted information retrieval to further validate the claim. The query should prioritize clarifying conflicting information, resolving entity ambiguity, and verifying weighted evidence.",
+    "create_query_hop3.predict": "As a fact-checking expert tasked with resolving high-stakes factual disputes, you must generate a precise query that synthesizes the original claim with the conflicting insights from Summary 1 and Summary 2. Your query must explicitly address the discrepancies between the summaries, clarify ambiguities in entity relationships, and pinpoint the specific evidence needed to resolve whether the claim is accurate or misleading. The query should be structured to uncover the exact nature of the contradiction and guide retrieval of definitive evidence.",
+    "summarize1.predict": "Analyze the claim in the context of the provided passages, critically evaluate the evidence, and produce a concise summary that includes a verdict (true, false, or inconclusive) along with explicit references to the supporting or conflicting passages. Additionally, provide a step-by-step reasoning process that explains how the summary was constructed, ensuring transparency in the evaluation of the claim against the evidence.",
+    "summarize2.predict": "Given the `claim`, `context`, and `passages`, produce a comprehensive `summary` that validates or refutes the claim by analyzing the alignment between the claim and the provided evidence. Begin with a `reasoning` step that: 1) identifies supporting and conflicting information in the context and passages, 2) resolves entity ambiguities or contradictions, 3) evaluates the weight and reliability of evidence, and 4) traces temporal/hierarchical relationships. Clearly state whether the claim is supported, contradicted, or partially verified, citing specific passages. Ensure the summary synthesizes all critical evidence while addressing gaps or unverifiable elements in the claim."
+   },
+   "demos": {
+    "create_query_hop2.predict": [
+     {
+      "augmented": true,
+      "claim": "Suh Jung was cast as lead for the 2000's South Korean film about an affair between an attractive thirty-two-year-old woman and a youth just short of legal majority premiered at the Sundance Film Festival.",
+      "summary_1": "The claim is incorrect. While Suh Jung starred in *Green Chair* (2005), a film about an affair between a 32-year-old woman and a youth near legal majority, it did not premiere at Sundance. Sundance premieres mentioned in the passages are for other films, not *Green Chair*.",
+      "reasoning": "The claim is incorrect because while Suh Jung did star in *Green Chair* (2005), the film's premiere was not at the Sundance Film Festival. The summary clarifies that Sundance premieres referenced in the context pertain to other films, not *Green Chair*. The error lies in the assertion about the premiere location, not the film's plot or cast.",
+      "query": "Is there any evidence or record indicating that *Green Chair* (2005) premiered at the Sundance Film Festival, or were the Sundance premieres mentioned in the context referring to different films?"
+     },
+     {
+      "claim": "A 2017 video game published by Sierra Entertainment, includes an antagonist figure who's mystery is the core of the series. SAS: Secure Tomorrow utilizes Jupiter EX engine similar, if not identical to the one in that game.",
+      "supporting_facts": [
+       {
+        "key": "Alma Wade",
+        "value": 0
+       },
+       {
+        "key": "Alma Wade",
+        "value": 1
+       },
+       {
+        "key": "F.E.A.R.",
+        "value": 0
+       },
+       {
+        "key": "SAS: Secure Tomorrow",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "The band in the \"Art Wave\" scene, that had the second studio album You Could Have It So Much Better, is based in Glasgow.",
+      "supporting_facts": [
+       {
+        "key": "Art Brut",
+        "value": 2
+       },
+       {
+        "key": "Franz Ferdinand (band)",
+        "value": 0
+       },
+       {
+        "key": "You Could Have It So Much Better",
+        "value": 0
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "The actor who starred in an Oscar winning film with Amber Tamblyn also starred in Pineapple Express.",
+      "supporting_facts": [
+       {
+        "key": "127 Hours",
+        "value": 1
+       },
+       {
+        "key": "James Franco",
+        "value": 2
+       },
+       {
+        "key": "Amber Tamblyn",
+        "value": 2
+       }
+      ],
+      "label": 0
+     }
+    ],
+    "create_query_hop3.predict": [
+     {
+      "augmented": true,
+      "claim": "Lyndey Milan was the Food Director for this publication. It is published by Emap Consumer Media, not Godey's Lady's Book.",
+      "summary_1": "The claim is partially supported: Passage 1 confirms Lyndey Milan's role as Food Director for \"The Australian Women's Weekly,\" and Passage 2 distinguishes it from Godey's Lady's Book. However, the assertion that \"The Australian Women's Weekly\" is published by Emap Consumer Media is not explicitly stated in the provided passages.",
+      "summary_2": "The claim is partially supported: Lyndey Milan's role as Food Director for \"The Australian Women's Weekly\" is confirmed, but the publication is attributed to Bauer Media Group, not Emap Consumer Media. The reference to Godey's Lady's Book is not addressed in the passages.",
+      "reasoning": "The claim is partially supported but contains inconsistencies. Both summaries confirm Lyndey Milan's role as Food Director for \"The Australian Women's Weekly,\" but they conflict on the publisher: one attributes it to Emap Consumer Media (summary_1), while the other states Bauer Media Group (summary_2). Additionally, neither summary explicitly addresses the relationship between \"The Australian Women's Weekly\" and Godey's Lady's Book, despite the claim's mention of distinguishing the publication from the latter.",
+      "query": "Clarify the publisher of \"The Australian Women's Weekly\" (Emap Consumer Media vs. Bauer Media Group) and confirm whether the publication has any connection to Godey's Lady's Book, as this is not explicitly addressed in the summaries."
+     },
+     {
+      "claim": "Good Enough is rock song written by a lead vocalist and produced by Dave Fortman. The lead vocalist had a longer career than Jimi Hendrix.",
+      "supporting_facts": [
+       {
+        "key": "Amy Lee",
+        "value": 0
+       },
+       {
+        "key": "Amy Lee",
+        "value": 5
+       },
+       {
+        "key": "Jimi Hendrix",
+        "value": 1
+       },
+       {
+        "key": "Good Enough (Evanescence song)",
+        "value": 2
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "David Michael Draiman was born before the vocalist of the song Make Me Smile.",
+      "supporting_facts": [
+       {
+        "key": "David Draiman",
+        "value": 0
+       },
+       {
+        "key": "Terry Kath",
+        "value": 0
+       },
+       {
+        "key": "Make Me Smile",
+        "value": 0
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "Alter Bridge's lead vocalist,  who co-wrote \"Rise Today\",  and SafetySuit are both associated with rock bands.",
+      "supporting_facts": [
+       {
+        "key": "Myles Kennedy",
+        "value": 0
+       },
+       {
+        "key": "SafetySuit",
+        "value": 0
+       },
+       {
+        "key": "Rise Today",
+        "value": 1
+       }
+      ],
+      "label": 1
+     }
+    ],
+    "summarize1.predict": [
+     {
+      "augmented": true,
+      "claim": "The G.I. Joe: Hall of Fame includes a nostalgic character demanded by fans. The fictional character is portrayed by an actor who made his film debut in the 2005 film Coach Angereds Teater.",
+      "passages": [
+       "Channing Tatum | Channing Matthew Tatum (born April 26, 1980) is an American actor.  Tatum made his film debut in the drama film \"Coach Carter\" (2005).  His breakthrough role was in the 2006 dance film \"Step Up,\" which introduced him to a wider audience.  He is known for his portrayal of the character Duke in the 2009 action film \"\" and its 2013 sequel \".\"  Although both \" G.I. Joe\" films received negative reviews from critics, they were commercially successful, grossing more than $300 million at the box office.",
+       "Per Jansen | Per Johan Jansen (born 14 December 1941) is a Norwegian stage actor and film actor.  He was born in Bergen.  He made his stage debut at Det Norske Teatret in 1966.  He has later had assignments at Oslo Nye Teater, Riksteatret, Hålogaland Teater, Trøndelag Teater, Nationaltheatret and Fjernsynsteatret.  He played the title character in the film \"Ballad of the Masterthief Ole Hoiland\" from 1970, and the main character in the films \"A Commuter Kind of Love\" from 1979 and \"Hud\" from 1986.",
+       "Jango Fett | Jango Fett is a fictional character in the \"Star Wars\" franchise, created by George Lucas.  He made his debut in the 2002 film \"\", where he was portrayed by actor Temuera Morrison.",
+       "G.I. Joe: Hall of Fame | The Hasbro G.I. Joe Hall of Fame era of 12\" action figures began in 1991, when Hasbro released the Target Exclusive Duke in response to the high demand from nostalgic collectors of the vintage era G.I. Joe action figures.  Duke was the first 12\" (30 cm) action figure produced in the Hasbro G.I. Joe line since 1978.  During the G.I. Joe Hall of Fame era, Hasbro introduced several new products to the world of action figure collectibles.  The first innovation was the limited edition, individually numbered collectible figures.  These figures had collectors scrambling to find the lowest numbers which were expected to have the highest resale value.  Hasbro also used variant sets (also known as chase sets) to increase demand and interest in the figures.  Additionally, talking voice chips were used in some figures; and limited edition action figure sets were released for the Street Fighter II video game and movie characters, and also for the Mortal Kombat characters.",
+       "Laurence Breuls | Laurence Breuls is an Australian actor.  Breuls made his television debut portraying the character Nelson McFarlane on \"Home and Away\" in 1995, and his film debut playing the lead role of Jared in the 1997 film \"Blackrock\".  Breuls performance in \"Blackrock\" was praised by David Rooney from \"Variety\", who said Breuls \"kept his intensity cranked to just the right level, making it easy to empathize with the character.\"",
+       "Jinx (G.I. Joe) | Jinx is a fictional character from the \"\" toyline, comic books and cartoon series.  She debuted in 1987 as the G.I. Joe Team's female ninja character, and since then her code name has been the identity of several other incarnations of the same character, including one of Snake Eyes' apprentices in \"\", Chuckles' undercover contact in \"\", and Storm Shadow's cousin in \"\".  She is portrayed by Élodie Yung in the 2013 film \"\".",
+       "Joe Friday | Detective Sergeant Joseph \"Joe\" Friday is a fictional character created (and portrayed) by Jack Webb as the lead for his series \"Dragnet\".  Friday is portrayed as a detective in the Los Angeles Police Department.  The character first appeared on June 3, 1949 in the premiere of the NBC radio drama that launched the series.  Webb played the character on radio and later television from 1949-1959 and again from 1967-1970, also appearing as Friday in a 1954 theatrical release and a 1966 made-for-TV film that aired three years later."
+      ],
+      "reasoning": "The claim references the G.I. Joe: Hall of Fame including a nostalgic character (Duke) and an actor (Channing Tatum) whose film debut was in \"Coach Carter\" (2005). Passage [1] confirms Tatum's debut in \"Coach Carter\" (2005) and his role as Duke in the G.I. Joe films. Passage [4] details the G.I. Joe Hall of Fame's focus on nostalgic characters like Duke, who was a high-demand figure. The claim's mention of \"Coach Angereds Teater\" appears to be a typo for \"Coach Carter,\" but the rest of the claim aligns with the passages.",
+      "summary": "The G.I. Joe: Hall of Fame features Duke, a nostalgic character in high demand, portrayed by Channing Tatum, who made his film debut in \"Coach Carter\" (2005). The claim contains a minor error in the film title (\"Coach Angereds Teater\" should be \"Coach Carter\"), but the other details are supported by the passages."
+     },
+     {
+      "augmented": true,
+      "claim": "Chad Smith and another artist are American. This other singer released the song \"Stone Cold Gentleman\".",
+      "passages": [
+       "Stone Cold Gentleman | \"Stone Cold Gentleman\" is a song performed by American contemporary R&B singer Ralph Tresvant, issued as the second single from his eponymous debut album.  It originally appeared on the album under the title \"Stone Cold Gentleman (Rizz's Interlude)\", but the title was shortened for commercial release.  The song features a rap from fellow New Edition member Bobby Brown; and it peaked at #34 on the \"Billboard\" Hot 100 in 1991.",
+       "Stone Cold Sober (Brantley Gilbert song) | \"Stone Cold Sober\" is a song co-written and recorded by American country rock artist Brantley Gilbert.  It was released in August 2015 as the fourth single from his third studio album, \"Just as I Am\".  It was only included in the Platinum Edition of the album.",
+       "Stone Cold Hustler | \"Stone Cold Hustler\" is the debut single released in 1987 by the Washington, D.C.-based hip-hop artist D.C. Scorpio.  The song was performed live at \"Go Go Live at the Capital Centre\" in 1987, and the single was release thereafter.  The song also appears on the 1988 compilation album \"The Go Go Posse\".",
+       "Yes! (Chad Brock song) | \"Yes!\"  is a song co-written and recorded by American country music artist Chad Brock.  It was released in February 2000 as the second single and title from his album of the same name.  The song reached the top of the \"Billboard\" Hot Country Singles & Tracks chart.  It is considered to be Brock's signature song and his only number-one single, spending three weeks at No. 1 in the U.S., and one week in Canada.  Brock wrote this song with Stephony Smith and Jim Collins.",
+       "Stone Cold (Demi Lovato song) | \"Stone Cold\" is a song by American singer Demi Lovato for her fifth studio album, \"Confident\" (2015).  The song was co-written by Lovato with Laleh Pourkarim, who also served as the song's producer, and Gustaf Thörn.  It was released to digital retailers on October 9, 2015 through Hollywood Records and Island Records as the first and only promotional single off the album, one week prior to the album's release.  The song was initially premiered on radio via 97.1 FM on February 6, 2016.  It was sent to contemporary hit radio on March 21, 2016 as the third and final single from the album.  On April 4, the song was sent to hot adult contemporary radio.",
+       "Sy Smith | Sy Olivia Smith-Peterson (born February 18, 1978) is an American singer, songwriter, musician, actress, and music producer.  Sy Smith has released four albums and twenty singles during her career.  She is also the president of her own recording label, Psyko!  Incorporation.  In addition, Smith has composed and written songs for many singers including Carlos Santana, Brand New Heavies, Mýa, Terry Lewis, and many other recording artists.",
+       "The Rock: Stone Cold Country 2001 | The Rock: Stone Cold Country 2001 is the 57th studio album by American country music singer George Jones, released on September 11, 2001 on the Bandit Records label."
+      ],
+      "reasoning": "The claim states that Chad Smith and another artist are American, with the latter releasing \"Stone Cold Gentleman.\" From the passages:  \n1. Passage 1 confirms Ralph Tresvant (American) released \"Stone Cold Gentleman.\"  \n2. Passage 4 mentions Chad Brock (American), but the song \"Yes!\" is unrelated to the claim.  \n3. No mention of \"Chad Smith\" exists in the passages.  \n\nThus, the claim about Chad Smith being American is unsupported, while the other artist (Ralph Tresvant) is confirmed as American.",
+      "summary": "The passages confirm Ralph Tresvant (American) released \"Stone Cold Gentleman,\" but there is no mention of Chad Smith in the provided text. The claim about Chad Smith being American is not supported by the given information."
+     },
+     {
+      "augmented": true,
+      "claim": "A franchise carrier operates aircraft in full British Airways livery and has its main base at OR Tambo International Airport, Johannesburg. KLM has an 18% stake in this franchise carrier.",
+      "passages": [
+       "British Airways franchise destinations | British Airways flies to destinations on every inhabited continent.  In addition to the comprehensive list of destinations offered by British Airways itself, many more towns and cities can be reached through BA's franchise and subsidiary operations.  Together with wholly owned subsidiary BA CityFlyer, franchise carriers Sun Air and Comair operate aircraft in full British Airways livery, offer full BA service and staff wear BA uniform.  Bookings are made through British Airways and the carriers are affiliate members of the oneworld alliance.",
+       "Comair (South Africa) | Comair Limited is an airline based in South Africa that operates scheduled services on domestic routes as a British Airways franchisee (and an affiliate member of the Oneworld airline alliance).  It also operates as a low-cost carrier under its own kulula.com brand.  Its main base is OR Tambo International Airport, Johannesburg, and has focus cities at Cape Town International Airport and King Shaka International Airport.  Its headquarters are near OR Tambo in the Bonaero Park area of Kempton Park, Ekurhuleni, Gauteng.",
+       "South African Airways | South African Airways (SAA) is the flag carrier of South Africa.  Its headquarters are in Airways Park on the grounds of OR Tambo International Airport in Kempton Park, Ekurhuleni, Gauteng.  The airline flies to 56 destinations worldwide, in partnership with SA Express, SA Airlink and its low-cost carrier, Mango, within South Africa and across the continent, and eight intercontinental routes from its Johannesburg hub at OR Tambo International Airport, using a fleet of 54 aircraft.  Musa Zwane has been acting CEO since November 2015.",
+       "Thai Airways | Thai Airways International Public Company Limited, trading as THAI (, Thai: บริษัท การบินไทย จำกัด (มหาชน) ) is the flag carrier airline of Thailand.  Formed in 1988, the airline has its corporate headquarters in Vibhavadi Rangsit Road, Chatuchak District, Bangkok, and primarily operates out of Suvarnabhumi Airport.  THAI is a founding member of the Star Alliance.  The airline is the largest shareholder of the low-cost carrier Nok Air with a 39 percent stake, and it launched a regional carrier under the name Thai Smile in the middle of 2012 using new Airbus A320 aircraft.",
+       "History of British Airways | British Airways (BA) is the flag carrier airline of the United Kingdom.  It is the largest airline in the UK based on fleet size, international flights and international destinations.  British Airways was considered the largest UK airline by passenger numbers from its creation in 1974 until 2008, when it was displaced by low-cost rival EasyJet.  Since its inception, British Airways has been centred at its main hub at London Heathrow Airport, with a second major hub at London Gatwick Airport.",
+       "Jazeera Airways | Jazeera Airways K.S.C (Arabic: طيران الجزيرة‎ ‎ ) is a Kuwaiti airline with its head office on the grounds of Kuwait International Airport in Al Farwaniyah Governorate, Kuwait.  It operates scheduled services in the Middle East.  Its main base is Kuwait International Airport.  The airline has grown since its launch to become Kuwait's second national airline and has been dynamic in popularizing low-cost carriers in the Middle East.",
+       "Cayman Airways | Cayman Airways is the flag carrier airline of the British Overseas Territory of the Cayman Islands.  With its head office in Grand Cayman, it operates mainly as an international and domestic scheduled passenger carrier, with cargo services available on all routes.  Its operations are based at Owen Roberts International Airport (GCM) in George Town, Grand Cayman.  The airline also offers a limited charter service with a recent example being flights to and from Los Angeles.  Cayman Airways' slogan is \"Those who fly us love us\"."
+      ],
+      "reasoning": "The claim identifies a franchise carrier operating in full British Airways livery with a main base at OR Tambo International Airport. Passage 2 explicitly states that Comair, a British Airways franchisee, operates from OR Tambo International Airport and uses full BA livery. However, the claim also asserts that KLM holds an 18% stake in this carrier. None of the passages mention KLM or any stake in Comair or other franchise carriers. The only stake referenced is Thai Airways' 39% ownership of Nok Air (Passage 4), which is unrelated. Thus, while the first part of the claim aligns with Comair, the KLM stake is unsupported by the provided information.",
+      "summary": "The franchise carrier described in the claim is Comair, which operates in full British Airways livery and is based at OR Tambo International Airport. However, there is no evidence in the passages to support the assertion that KLM holds an 18% stake in this carrier."
+     },
+     {
+      "augmented": true,
+      "claim": "The Andamanese language and Sentinelese language are of an uncontacted people of North Sentinel Island, which is one of the Andaman Islands in the Bay of Bengal.",
+      "passages": [
+       "Sentinelese | The Sentinelese (also called the Sentineli or North Sentinel Islanders) are the indigenous people of North Sentinel Island in the Andaman Islands of India.  One of the Andamanese peoples, they resist contact with the outside world, and are among the last people to remain virtually untouched and uncontacted by modern civilisation.",
+       "Andamanese languages | The Andamanese languages are a pair of language families spoken by the Andamanese Negritos on the Andaman Islands: Great Andamanese and Ongan.  The Sentinelese language is the language of an uncontacted people and therefore at present unclassifiable.",
+       "Sentinelese language | Sentinelese is the presumed language of the Sentinelese people of North Sentinel Island in the Andaman and Nicobar Islands, India.  Due to the lack of contact between the Sentinelese people and the rest of the world for the past three centuries, nothing is known of their language.  There is no way to know the vitality of Sentinel as the people do not allow outsiders onto the island and are very hostile towards them.",
+       "North Sentinel Island | North Sentinel Island is one of the Andaman Islands, which includes South Sentinel Island, in the Bay of Bengal.  It is home to the Sentinelese who, often violently, reject any contact with the outside world, and are among the last people worldwide to remain virtually untouched by modern civilization.  As such, only limited information about the island is known.",
+       "Sentinelese (disambiguation) | The Sentinelese are an indigenous people of North Sentinel Island in the Andaman Islands.",
+       "Great Andamanese | The Great Andamanese are an indigenous people of the Great Andaman archipelago in the Andaman Islands.  Historically, the Great Andamanese lived throughout the archipelago, and were divided into ten major tribes.  Their distinct but closely related languages comprised the Great Andamanese languages, one of the two identified Andamanese language families.",
+       "Andamanese | The Andamanese are the various indigenous peoples of the Andaman Islands, part of India's Andaman and Nicobar Islands union territory in the southeastern part of the Bay of Bengal.  The Andamanese peoples are among the groups considered Negritos owing to their dark skin and diminutive stature.  All Andamanese traditionally lived a hunter-gatherer lifestyle, and appear to have lived in substantial isolation for thousands of years.  The Andamanese arrived at the Andaman Islands around the latest Glacial Maximum, ca. 26,000 years ago."
+      ],
+      "reasoning": "The claim states that the Andamanese language and Sentinelese language belong to an uncontacted people of North Sentinel Island. Passages [1][2][3], and [4] confirm that the Sentinelese are an uncontacted people inhabiting North Sentinel Island (part of the Andaman Islands in the Bay of Bengal). However, Passage [2] clarifies that the Andamanese languages (Great Andamanese and Ongan) are distinct from the Sentinelese language, which remains unclassified due to lack of contact. The claim conflates the broader Andamanese language family with the specific Sentinelese language, which is not accurate.",
+      "summary": "The Sentinelese are an uncontacted people of North Sentinel Island (Andaman Islands, Bay of Bengal), but the Andamanese language family (Great Andamanese and Ongan) is distinct from the unclassified Sentinelese language. The claim inaccurately merges these groups."
+     }
+    ],
+    "summarize2.predict": [
+     {
+      "augmented": true,
+      "claim": "Target Corporation is the name of the retail chain that George Dayton founded. It was later expanded by the founder of bookstore B. Dalton.",
+      "context": "Target Corporation was founded by George Dayton and later expanded by Bruce Dayton, the founder of B. Dalton.",
+      "passages": [
+       "Bruce Dayton | Bruce Bliss Dayton (August 16, 1918 – November 13, 2015) was an American retail executive, businessman, and philanthropist.  Dayton was the last surviving of member of the five Dayton brothers – all grandsons of George Dayton, the founder of The Dayton Company – who expanded their grandfather's Dayton's department store in downtown Minneapolis from a single location into the national Target Corporation, one of the largest retail store chains in the United States.  Dayton served as the chief executive officer (CEO) of the Dayton Hudson Corporation, the company now known as the Target Corporation, before becoming the chairman of Dayton Hudson from 1970 to 1977.",
+       "B. Dalton | B. Dalton Bookseller (often called B. Dalton or B. Dalton's) was an American retail bookstore chain founded in 1966 by Bruce Dayton, a member of the same family that operated the Dayton's department store chain.  B. Dalton expanded to become the largest retailer of hardcover books in the United States, with 798 stores at the peak of the chain's success.",
+       "George Dayton | George Draper Dayton (March 6, 1857 – February 18, 1938) was an American businessman and philanthropist, most famous for being the founder of Dayton's department store, which later became Target Corporation.",
+       "Target Corporation | Target Corporation is the second-largest discount store retailer in the United States, behind Walmart, and a component of the S&P 500 Index.  Founded by George Dayton and headquartered in Minneapolis, Minnesota, the company was originally named Goodfellow Dry Goods in June 1902 before being renamed the Dayton's Dry Goods Company in 1903 and later the Dayton Company in 1910.  The first Target store opened in Roseville, Minnesota in 1962 while the parent company was renamed the Dayton Corporation in 1967.  It became the Dayton-Hudson Corporation after merging with the J.L. Hudson Company in 1969 and held ownership of several department store chains including Dayton's, Hudson's, Marshall Field's, and Mervyn's.",
+       "Dayton's | Dayton's was an American department store chain founded in Minneapolis, Minnesota in 1902 by George Draper Dayton.  In 1969, the Detroit-based J.L. Hudson Company merged with the Dayton Company to form the Dayton-Hudson Corporation, adding 21 Michigan-based stores to the total.  In 1990, the department store division of Dayton–Hudson (now Target Corporation) acquired Chicago-based Marshall Field's.  Both Dayton's and Hudson's retained their individual store names until 2001, when they were united under the Marshall Field's nameplate.  Prior to changing its name to Marshall Field's, Dayton's stores numbered 19, serving communities throughout the upper Midwest.",
+       "Douglas Dayton | Douglas James Dayton (December 2, 1924 – July 5, 2013) was an American businessman and philanthropist who helped establish Target Corporation and served as the company's first president.",
+       "Dayton Correctional Institution | The Dayton Correctional Institution is a state prison for women located in Dayton, Montgomery County, Ohio, opened in 1987, owned and operated by the Ohio Department of Rehabilitation and Correction."
+      ],
+      "reasoning": "The claim is supported by the context and passages. The context explicitly states that Target Corporation was founded by George Dayton and expanded by Bruce Dayton, the founder of B. Dalton. Passage 3 confirms George Dayton founded Dayton's department store, which became Target. Passage 2 and 1 clarify that Bruce Dayton, part of the Dayton family, founded B. Dalton and played a key role in expanding the Dayton's department store chain into Target Corporation. Passage 4 further validates George Dayton's role as the founder and Bruce Dayton's involvement in the expansion. Thus, the claim aligns with the provided information.",
+      "summary": "Target Corporation was founded by George Dayton and later expanded by Bruce Dayton, who also founded the bookstore chain B. Dalton."
+     },
+     {
+      "augmented": true,
+      "claim": "This German-born philologist and Orientalist, who lived in Britain for most of his life. The philologist is considered one of the most important German scholars in Indian Philology alongside an Indologist who worked on the subject of Indology. The Indologist coined the term Traanstheism.",
+      "context": "The claim identifies Friedrich Max Müller as the German-born philologist and Orientalist who lived in Britain, supported by Passage 1. Heinrich Zimmer is noted as the most prominent German scholar in Indian Philology after Müller (Passage 2). However, the term \"Traanstheism\" mentioned in the claim is not addressed in any of the passages, making that part of the claim unverifiable.",
+      "passages": [
+       "Transtheism | Transtheism is a term coined by either philosopher Paul Tillich or Indologist Heinrich Zimmer referring to a system of thought or religious philosophy which is neither theistic, nor atheistic, but is beyond them.",
+       "Mucoid plaque | Mucoid plaque (or mucoid cap or rope) is a pseudoscientific term used by some alternative medicine advocates to describe what is claimed to be a combination of allegedly harmful mucus-like material and food residue that they say coats the gastrointestinal tract of most people.  The term was coined by Richard Anderson, a naturopath and entrepreneur, who sells a range of products that claim to \"cleanse\" the body of such purported plaques.",
+       "Figure moe zoku | Figure moe zoku (フィギュア萌え族 , Figyua moe zoku\", literally \"figure budding tribe\", or, closer to the true meaning, \"figurine lover gang\"\" ) is a Japanese term which refers to \"Otaku who collect figurines\".  Originally, the term was not related to lolicon, but instead to agalmatophilia, since the figurines were not alive.  Japanese journalist Akihiro Ōtani coined the term, claiming that this group was composed of potential criminals.",
+       "Azgapet | Azgapet is a leader of a tribe or clan in ancient and medieval Armenia, similar to chieftain.  The term originates from the words \"azg\" (Armenian: ազգ), which means extended family or clan, and \"pet\", which means chief.  The term \"azgapet\" had been used in addition to other similar terms for tribal collectivities, such as \"tanuter\" (Armenian: տանուտեր) and \"nahapet\" (Armenian: նահապետ).  Patriarch Hayk, the legendary and eponymous progenitor of the Armenian people, is sometimes referred to as \"azgapet\".  One prominent medieval work where Armenian azgapets were mentioned include The History of the Province of Aghvank by Movses Kaghankatvatsi.  The author of the “History. .”  mentions several dignitaries, including azgapets, who signed the \"Constitution of Aghven\", a 5th-century legal document commissioned by King Vachagan II the Pious of Aghvank.  One family with origins in the village of Syghnakh in the Nagorno Karabakh Republic claims descent from azgapet Marut, a chieftain from Varanda Valley and a consignee of the Constitution.",
+       "Essence | In philosophy, essence is the property or set of properties that make an entity or substance what it fundamentally is, and which it has by necessity, and without which it loses its identity.  Essence is contrasted with accident: a property that the entity or substance has contingently, without which the substance can still retain its identity.  The concept originates with Aristotle, who used the Greek expression \"to ti ên einai\" (τὸ τί ἦν εἶναι, literally meaning \"the what it was to be\" and corresponding to the scholastic term quiddity) or sometimes the shorter phrase \"to ti esti\" (τὸ τί ἐστι, literally meaning \"the what it is\" and corresponding to the scholastic term haecceity) for the same idea.  This phrase presented such difficulties for its Latin translators that they coined the word \"essentia\" (English \"essence\") to represent the whole expression.  For Aristotle and his scholastic followers, the notion of essence is closely linked to that of definition (ὁρισμός \"horismos\").",
+       "On Broken Wings | On Broken Wings is an American metalcore band from Hull, Massachusetts that formed in 2001.  Often credited with pioneering the sound, and coining the term, of \"moshcore\", a term originally used by the band to describe their fusion of metal with elements of post-hardcore and hardcore breakdowns.  They are arguably the first deathcore band.",
+       "Chime hours | The term chime hours originated in the north of England and refers to one of several myths related to the time of one’s birth.  It was popularized by folklorist Ruth Tongue who also coined the terms “chime child” or “chime children”.  The idea behind this piece of folklore is that individuals born during certain hours of the day or night gain special abilities - although what these times are seems to be disputed depending on the individual source or location.  What abilities being born at these times grant also seem to range dramatically from source to source with talk of everything from being extraordinarily perceptive towards animals to being able to see ghosts.  There are claims of these abilities having at one time led to accusations of witchcraft.  It is also said that if chime children or other similarly gifted individuals make use of their abilities for selfish reasons rather than for the benefit of others they are to perish “miserably and spiritually”."
+      ],
+      "reasoning": "The claim identifies Friedrich Max Müller as the German-born philologist and Orientalist who lived in Britain, supported by Passage 1. However, the term \"Traanstheism\" mentioned in the claim is not directly addressed in any passage. Passage 1 references \"Transtheism\" being coined by either Paul Tillich or Heinrich Zimmer, which is close but not identical to the term in the claim. The context also notes that Heinrich Zimmer is a prominent scholar in Indian Philology after Müller, aligning with the claim’s reference to an Indologist. However, the specific term \"Traanstheism\" remains unverifiable due to discrepancies in spelling and lack of direct mention.",
+      "summary": "The claim correctly identifies Friedrich Max Müller as the German-born philologist and Orientalist in Britain, supported by Passage 1. However, the term \"Traanstheism\" is not explicitly confirmed in the passages, though \"Transtheism\" is mentioned as coined by Heinrich Zimmer. The reference to an Indologist aligns with Zimmer’s prominence in Indian Philology, but the specific term’s origin remains unverified due to spelling differences and absence of direct evidence."
+     },
+     {
+      "augmented": true,
+      "claim": "Blood and soil was the slogan that came about from this idea, a term German geographer and ethnographer Friedrich Ratzel became notable for first using. The concept's most extreme form was supported by the Nazi Party until the end of A world war.",
+      "context": "The slogan \"Blood and Soil\" (Blut und Boden) is associated with the Nazi Party's radicalization of Friedrich Ratzel's concept of \"Lebensraum\" (\"living space\"), which emphasized territorial expansion and racial purity. Ratzel's original idea of Lebensraum, later adopted by the Nazis, became a cornerstone of their ideology, promoting settler colonialism and the belief in Germanic racial superiority. This connection is supported by historical texts detailing the Nazi Party's use of \"Blood and Soil\" as a rallying cry for expansionist policies until the end of World War II.",
+      "passages": [
+       "Friedrich Ratzel | Friedrich Ratzel (August 30, 1844 – August 9, 1904) was a German geographer and ethnographer, notable for first using the term \"Lebensraum\" (\"living space\") in the sense that the National Socialists later would.",
+       "List of Nazi ideologues | This is a list of people whose ideas became part of Nazi ideology.  The ideas, writings, and speeches of these thinkers were incorporated into what became Nazism, including antisemitism, eugenics, racial hygiene, the concept of the master race, and Lebensraum.  The list includes people whose ideas were incorporated, even if they did not live in the Nazi era.",
+       "Hans Grimm | Hans Grimm (22 March 1875 – 29 September 1959 ) was a German writer.  The title of his 1926 novel \"Volk ohne Raum\" became a political slogan of the expansionist Nazi \"Lebensraum\" concept.",
+       "Blood and Soil | Blood and soil (German: \"Blut und Boden\" ) is a slogan expressing the nineteenth-century German idealization of a racially defined national body (\"blood\") united with a settlement area (\"soil\").  By it, rural and farm life forms are not only idealized as a counterweight to urban ones, but are also combined with racist and anti-Semitic ideas of a sedentary Germanic-Nordic peasantry as opposed to (specifically Jewish) nomadism.  The contemporary German concept Lebensraum, the belief that the German people needed to reclaim historically German areas of Eastern Europe into which they could expand, is tied to it.",
+       "Lebensraum | The German concept of Lebensraum (] , English: \"living space\" ) refers to policies and practices of settler colonialism which proliferated in Germany from the 1890s to the 1940s.  First popularized around 1901, \"Lebensraum\" became a geopolitical goal of Imperial Germany in World War I (1914–1918) originally, as the core element of the \"Septemberprogramm\" of territorial expansion. <ref name=\"E/N301\"> </ref> The most extreme form of this ideology was supported by the Nazi Party (NSDAP) and Nazi Germany until the end of World War II.",
+       "Rudolf Kjellén | Johan Rudolf Kjellén (] , 13 June 1864, Torsö – 14 November 1922, Uppsala) was a Swedish political scientist and politician who first coined the term \"geopolitics\".  His work was influenced by Friedrich Ratzel.  Along with Alexander von Humboldt, Karl Ritter, and Ratzel, Kjellén would lay the foundations for the German \"Geopolitik\" that would later be espoused prominently by General Karl Haushofer.",
+       "Spazio vitale | Spazio vitale (] , \"living space\") was the territorial expansionist concept of Italian Fascism.  It was defined in universal terms as \"that part of the globe over which extends either the vital requirements or expansionary impetus of a state with strong unitary organization which seeks to satisfy its needs by expanding beyond its national boundaries\".  It is similar to the German Nazi Party's concept of \"Lebensraum\"."
+      ],
+      "reasoning": "The claim connects the \"Blood and Soil\" (Blut und Boden) slogan to Friedrich Ratzel's concept of \"Lebensraum\" (\"living space\"), which the Nazi Party radicalized for expansionist and racist purposes. The context confirms this linkage, emphasizing how the Nazis adopted Ratzel's ideas to justify territorial expansion and racial superiority. Passages [1][4], and [5] directly tie Ratzel's original concept to the Nazi Party's extreme interpretation, while passage [4] explicitly states the slogan's association with racialized notions of Germanic-Nordic peasantry and anti-Semitic ideas. Passage [5] further clarifies that the Nazis' most extreme form of Lebensraum ideology persisted until WWII. These sources collectively validate the claim's assertion about the historical and ideological connections.",
+      "summary": "The \"Blood and Soil\" slogan emerged from Friedrich Ratzel's concept of \"Lebensraum,\" which the Nazi Party radicalized to promote territorial expansion, racial purity, and settler colonialism. The Nazis adopted this ideology until the end of World War II, linking it to anti-Semitic and racially defined notions of Germanic superiority."
+     },
+     {
+      "augmented": true,
+      "claim": "Sandi Simcha DuBowski directed a documentary released in 2001. The horror film Zeitgeist was not also released in 2001.",
+      "context": "The claim is partially supported: Sandi Simcha DuBowski did direct a 2001 documentary (*Trembling Before G-d*), but there is no information in the passages to confirm or deny the release year of *Zeitgeist*.",
+      "passages": [
+       "List of horror films of 2001 | A list of horror films released in 2001.",
+       "Zeitgeist EP | Zeitgeist EP is the second album released by Spanish/German rock band Frogcircus.  It was released on the German label Thorshammer shortly after moving from Las Palmas de Gran Canaria (Spain) to Berlin in early 2001.",
+       "Zeitgeist (film series) | Zeitgeist is a series of three documentary films released between 2007 and 2011 that present a number of conspiracy theories, as well as proposals for broad social and economic changes.",
+       "Zeitgeist Films | Zeitgeist Films is an American independent film distributor based in New York City founded in 1988 by co-Presidents Nancy Gerstman and Emily Russo.  Films distributed by Zeitgeist are strongly auteur-driven by directors such as Christopher Nolan, Guy Maddin, Atom Egoyan, Todd Haynes, Nuri Bilge Ceylan, Olivier Assayas, Abbas Kiarostami, Deepa Mehta, Jan Švankmajer and the Brothers Quay.  The expansive Zeitgeist film library includes \"Trouble the Water\", \"The Corporation\", \"Jellyfish\", \"Examined Life\", \"Into Great Silence\", Ten and Irma Vep.  In June 2008, the MoMA honored two decades of Zeitgeist successes with a month-long, twenty film retrospective entitled \"Zeitgeist: The Films of Our Time\", exhibiting the distributor's twenty most critically acclaimed, intellectually stimulating titles.",
+       "Unseen Evil | Unseen Evil is a 2001 supernatural horror film.  It was released on 12 November 2001.",
+       "The Harvest (2013 film) | The Harvest (released as Can't Come Out to Play in the UK) is a 2013 American horror thriller film released by IFC Films that was directed by John McNaughton.  It is the first feature film he has directed in over a decade (his last feature film being the 2001 movie \"Speaking of Sex\") and his first horror venture since \"Haeckel's Tale\", a 2006 episode of the horror series \"Masters of Horror\".  The movie had its world premiere on October 19, 2013, at the Chicago International Film Festival and follows a young girl (Natasha Calis) who befriends a seemingly lonely and confined boy her own age, only to fall afoul of his mother.",
+       "All Cheerleaders Die (2001 film) | All Cheerleaders Die is a 2001 American low-budget horror film that was written and directed by Lucky McKee and Chris Sivertson.  The film was released on January 27, 2001, and was later remade into a 2013 film by the same name.  It stars Chris Heinrich, who would serve as director of photography in the remake."
+      ],
+      "reasoning": "The claim is partially supported. Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, as confirmed by the context. Regarding *Zeitgeist*, the passages clarify that the film series was released between 2007 and 2011 (passage 3), directly contradicting the claim that it was released in 2001. The mention of a 2001 *Zeitgeist* EP (passage 2) refers to a music album, not the film, so it does not support the claim about the film's release year. Thus, the claim is validated for the documentary but refuted for the *Zeitgeist* film.",
+      "summary": "The claim is partially correct: Sandi Simcha DuBowski directed a 2001 documentary (*Trembling Before G-d*), but *Zeitgeist* (the film series) was not released in 2001, as it premiered between 2007 and 2011. The 2001 *Zeitgeist* EP mentioned in the passages refers to a music album, not the film."
+     }
+    ]
+   }
+  },
+  "G+D": {
+   "instructions": {
+    "create_query_hop2.predict": "Given the fields `claim` and `summary_1`, produce the field `query` that identifies evidence relevant to the claim.  \n\n**Guidelines for crafting the query:**  \n1. **Identify key terms and entities** in the claim (e.g., names, works, roles) and ensure they are explicitly included in the query to target specific evidence.  \n2. **Incorporate domain-specific knowledge** where applicable (e.g., recognizing \"The Purple Rain Tour\" as linked to Prince, or \"General Pushkin\" as a character in Bond films).  \n3. **Structure the query** to explicitly ask about missing evidence mentioned in the summary (e.g., if the summary states \"no information is provided about X,\" the query should directly request details about X).  \n4. **Avoid vague phrasing**; instead of asking \"Is there any overlap?\" (Example 2), specify \"Did John Rhys-Davies appear in both *The Great White Hype* and Timothy Dalton’s Bond films?\" to align with potential evidence.  \n5. **Prioritize specificity** to retrieve evidence like \"Don Williams discography\" (Example 1) or \"Patty Jenkins’ Rock and Roll Hall of Fame status\" (Example 3) by directly referencing these terms in the query.  \n\n**Example:**  \nIf the claim involves a song by Kathy Mattea and the summary notes missing evidence about the original artist, the query should explicitly ask for the original artist’s name and link it to the song’s title or discography.",
+    "summarize2.predict": "Given the fields `claim`, `context`, and `passages`, produce the field `summary` that:  \n1. **Evaluates the claim's support**: Clearly states whether the claim is **supported**, **unsupported**, or **partially supported** by the passages, based on explicit evidence.  \n2. **Highlights key evidence**: Explicitly connects the claim to **specific passages** (e.g., names, dates, terms) that directly relate to the claim, even if the connection is indirect. For example, if the claim mentions \"Massimo Giordano,\" note the passage where he is referenced (e.g., \"Massimo Giordano... toured with Anna Netrebko in 2009\").  \n3. **Identifies missing evidence**: Clearly states any **crucial information** from the passages that is **not addressed** in the claim or context (e.g., \"No passage mentions a tenor born in Naples in 1948\").  \n4. **Avoids assumptions**: Only references evidence explicitly present in the passages. If the claim includes terms not mentioned (e.g., \"Thomas S. Winter\" in Example 3), note that the passages do not address this.  \n5. **Uses domain-specific terminology**: Include proper nouns (e.g., \"Massimo Giordano,\" \"Joss Whedon,\" \"Human Events\") and specific terms (e.g., \"Metropolitan City of Naples\") to ensure clarity and precision.  \n\n**Example Format**:  \n- If the claim is unsupported:  \n  \"The claim is **unsupported** because the passages do not mention [specific term/figure] referenced in the claim (e.g., 'Massimo Giordano' or 'Norman Mailer'). Key evidence from the passages includes [relevant passage details].\"  \n- If the claim is partially supported:  \n  \"The claim is **partially supported** by [specific passage evidence], but [missing evidence] is absent, making the claim incomplete.\"",
+    "create_query_hop3.predict": "Given the fields `claim`, `summary_1`, and `summary_2`, generate the field `query` as a precise question that identifies the support level (fully supported, partially supported, or unsupported) of the claim.  \n\n### Key Requirements:  \n1. **Incorporate specific evidence from the summaries**:  \n   - Explicitly mention **key terms** from the summaries (e.g., names, dates, specific claims, or contradictions) to ensure the query retrieves relevant evidence.  \n   - Highlight **conflicts or missing evidence** between the summaries (e.g., discrepancies in attribution, unsupported details, or missing context).  \n\n2. **Address all parts of the claim**:  \n   - If the claim contains multiple components (e.g., \"X and Y are true\"), structure the query to evaluate each part individually.  \n   - Use phrases like \"Is the claim that [full claim] fully supported, partially supported, or unsupported based on the summaries?\" to ensure clarity.  \n\n3. **Avoid ambiguity**:  \n   - Do not omit critical details (e.g., names like \"Ralph Tresvant\" in Example 1 or specific release years like \"1995\" and \"2016\" in Example 3).  \n   - Use precise language to reflect contradictions or gaps in the summaries (e.g., \"conflict on the song's attribution\" or \"missing evidence about the 'other singer's' nationality\").  \n\n4. **Generalizable strategy**:  \n   - For claims involving historical events, ensure the query specifies **time periods**, **locations**, or **entities** (e.g., \"Shōwa era in Japanese history\" or \"Order of the Rising Sun\").  \n   - For claims about relationships (e.g., sequels, authorship), include **explicit comparisons** (e.g., \"was made before\" or \"was released by\").  \n\nExample:  \nIf the claim is \"Chad Smith and another artist are American, and this other singer released 'Stone Cold Gentleman',\" the query should include terms like \"Ralph Tresvant,\" \"Stone Cold Gentleman,\" and \"American nationality\" to retrieve evidence about the singer's identity and the song's release."
+   },
+   "demos": {
+    "create_query_hop2.predict": [
+     {
+      "augmented": true,
+      "claim": "Suh Jung was cast as lead for the 2000's South Korean film about an affair between an attractive thirty-two-year-old woman and a youth just short of legal majority premiered at the Sundance Film Festival.",
+      "summary_1": "The claim is incorrect. While Suh Jung starred in *Green Chair* (2005), a film about an affair between a 32-year-old woman and a youth near legal majority, it did not premiere at Sundance. Sundance premieres mentioned in the passages are for other films, not *Green Chair*.",
+      "reasoning": "The claim is incorrect because while Suh Jung did star in *Green Chair* (2005), the film's premiere was not at the Sundance Film Festival. The summary clarifies that Sundance premieres referenced in the context pertain to other films, not *Green Chair*. The error lies in the assertion about the premiere location, not the film's plot or cast.",
+      "query": "Is there any evidence or record indicating that *Green Chair* (2005) premiered at the Sundance Film Festival, or were the Sundance premieres mentioned in the context referring to different films?"
+     },
+     {
+      "claim": "A 2017 video game published by Sierra Entertainment, includes an antagonist figure who's mystery is the core of the series. SAS: Secure Tomorrow utilizes Jupiter EX engine similar, if not identical to the one in that game.",
+      "supporting_facts": [
+       {
+        "key": "Alma Wade",
+        "value": 0
+       },
+       {
+        "key": "Alma Wade",
+        "value": 1
+       },
+       {
+        "key": "F.E.A.R.",
+        "value": 0
+       },
+       {
+        "key": "SAS: Secure Tomorrow",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "The band in the \"Art Wave\" scene, that had the second studio album You Could Have It So Much Better, is based in Glasgow.",
+      "supporting_facts": [
+       {
+        "key": "Art Brut",
+        "value": 2
+       },
+       {
+        "key": "Franz Ferdinand (band)",
+        "value": 0
+       },
+       {
+        "key": "You Could Have It So Much Better",
+        "value": 0
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "The actor who starred in an Oscar winning film with Amber Tamblyn also starred in Pineapple Express.",
+      "supporting_facts": [
+       {
+        "key": "127 Hours",
+        "value": 1
+       },
+       {
+        "key": "James Franco",
+        "value": 2
+       },
+       {
+        "key": "Amber Tamblyn",
+        "value": 2
+       }
+      ],
+      "label": 0
+     }
+    ],
+    "create_query_hop3.predict": [
+     {
+      "augmented": true,
+      "claim": "Lyndey Milan was the Food Director for this publication. It is published by Emap Consumer Media, not Godey's Lady's Book.",
+      "summary_1": "The claim is partially supported: Passage 1 confirms Lyndey Milan's role as Food Director for \"The Australian Women's Weekly,\" and Passage 2 distinguishes it from Godey's Lady's Book. However, the assertion that \"The Australian Women's Weekly\" is published by Emap Consumer Media is not explicitly stated in the provided passages.",
+      "summary_2": "The claim is partially supported: Lyndey Milan's role as Food Director for \"The Australian Women's Weekly\" is confirmed, but the publication is attributed to Bauer Media Group, not Emap Consumer Media. The reference to Godey's Lady's Book is not addressed in the passages.",
+      "reasoning": "The claim is partially supported but contains inconsistencies. Both summaries confirm Lyndey Milan's role as Food Director for \"The Australian Women's Weekly,\" but they conflict on the publisher: one attributes it to Emap Consumer Media (summary_1), while the other states Bauer Media Group (summary_2). Additionally, neither summary explicitly addresses the relationship between \"The Australian Women's Weekly\" and Godey's Lady's Book, despite the claim's mention of distinguishing the publication from the latter.",
+      "query": "Clarify the publisher of \"The Australian Women's Weekly\" (Emap Consumer Media vs. Bauer Media Group) and confirm whether the publication has any connection to Godey's Lady's Book, as this is not explicitly addressed in the summaries."
+     },
+     {
+      "claim": "Good Enough is rock song written by a lead vocalist and produced by Dave Fortman. The lead vocalist had a longer career than Jimi Hendrix.",
+      "supporting_facts": [
+       {
+        "key": "Amy Lee",
+        "value": 0
+       },
+       {
+        "key": "Amy Lee",
+        "value": 5
+       },
+       {
+        "key": "Jimi Hendrix",
+        "value": 1
+       },
+       {
+        "key": "Good Enough (Evanescence song)",
+        "value": 2
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "David Michael Draiman was born before the vocalist of the song Make Me Smile.",
+      "supporting_facts": [
+       {
+        "key": "David Draiman",
+        "value": 0
+       },
+       {
+        "key": "Terry Kath",
+        "value": 0
+       },
+       {
+        "key": "Make Me Smile",
+        "value": 0
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "Alter Bridge's lead vocalist,  who co-wrote \"Rise Today\",  and SafetySuit are both associated with rock bands.",
+      "supporting_facts": [
+       {
+        "key": "Myles Kennedy",
+        "value": 0
+       },
+       {
+        "key": "SafetySuit",
+        "value": 0
+       },
+       {
+        "key": "Rise Today",
+        "value": 1
+       }
+      ],
+      "label": 1
+     }
+    ],
+    "summarize1.predict": [
+     {
+      "augmented": true,
+      "claim": "The G.I. Joe: Hall of Fame includes a nostalgic character demanded by fans. The fictional character is portrayed by an actor who made his film debut in the 2005 film Coach Angereds Teater.",
+      "passages": [
+       "Channing Tatum | Channing Matthew Tatum (born April 26, 1980) is an American actor.  Tatum made his film debut in the drama film \"Coach Carter\" (2005).  His breakthrough role was in the 2006 dance film \"Step Up,\" which introduced him to a wider audience.  He is known for his portrayal of the character Duke in the 2009 action film \"\" and its 2013 sequel \".\"  Although both \" G.I. Joe\" films received negative reviews from critics, they were commercially successful, grossing more than $300 million at the box office.",
+       "Per Jansen | Per Johan Jansen (born 14 December 1941) is a Norwegian stage actor and film actor.  He was born in Bergen.  He made his stage debut at Det Norske Teatret in 1966.  He has later had assignments at Oslo Nye Teater, Riksteatret, Hålogaland Teater, Trøndelag Teater, Nationaltheatret and Fjernsynsteatret.  He played the title character in the film \"Ballad of the Masterthief Ole Hoiland\" from 1970, and the main character in the films \"A Commuter Kind of Love\" from 1979 and \"Hud\" from 1986.",
+       "Jango Fett | Jango Fett is a fictional character in the \"Star Wars\" franchise, created by George Lucas.  He made his debut in the 2002 film \"\", where he was portrayed by actor Temuera Morrison.",
+       "G.I. Joe: Hall of Fame | The Hasbro G.I. Joe Hall of Fame era of 12\" action figures began in 1991, when Hasbro released the Target Exclusive Duke in response to the high demand from nostalgic collectors of the vintage era G.I. Joe action figures.  Duke was the first 12\" (30 cm) action figure produced in the Hasbro G.I. Joe line since 1978.  During the G.I. Joe Hall of Fame era, Hasbro introduced several new products to the world of action figure collectibles.  The first innovation was the limited edition, individually numbered collectible figures.  These figures had collectors scrambling to find the lowest numbers which were expected to have the highest resale value.  Hasbro also used variant sets (also known as chase sets) to increase demand and interest in the figures.  Additionally, talking voice chips were used in some figures; and limited edition action figure sets were released for the Street Fighter II video game and movie characters, and also for the Mortal Kombat characters.",
+       "Laurence Breuls | Laurence Breuls is an Australian actor.  Breuls made his television debut portraying the character Nelson McFarlane on \"Home and Away\" in 1995, and his film debut playing the lead role of Jared in the 1997 film \"Blackrock\".  Breuls performance in \"Blackrock\" was praised by David Rooney from \"Variety\", who said Breuls \"kept his intensity cranked to just the right level, making it easy to empathize with the character.\"",
+       "Jinx (G.I. Joe) | Jinx is a fictional character from the \"\" toyline, comic books and cartoon series.  She debuted in 1987 as the G.I. Joe Team's female ninja character, and since then her code name has been the identity of several other incarnations of the same character, including one of Snake Eyes' apprentices in \"\", Chuckles' undercover contact in \"\", and Storm Shadow's cousin in \"\".  She is portrayed by Élodie Yung in the 2013 film \"\".",
+       "Joe Friday | Detective Sergeant Joseph \"Joe\" Friday is a fictional character created (and portrayed) by Jack Webb as the lead for his series \"Dragnet\".  Friday is portrayed as a detective in the Los Angeles Police Department.  The character first appeared on June 3, 1949 in the premiere of the NBC radio drama that launched the series.  Webb played the character on radio and later television from 1949-1959 and again from 1967-1970, also appearing as Friday in a 1954 theatrical release and a 1966 made-for-TV film that aired three years later."
+      ],
+      "reasoning": "The claim references the G.I. Joe: Hall of Fame including a nostalgic character (Duke) and an actor (Channing Tatum) whose film debut was in \"Coach Carter\" (2005). Passage [1] confirms Tatum's debut in \"Coach Carter\" (2005) and his role as Duke in the G.I. Joe films. Passage [4] details the G.I. Joe Hall of Fame's focus on nostalgic characters like Duke, who was a high-demand figure. The claim's mention of \"Coach Angereds Teater\" appears to be a typo for \"Coach Carter,\" but the rest of the claim aligns with the passages.",
+      "summary": "The G.I. Joe: Hall of Fame features Duke, a nostalgic character in high demand, portrayed by Channing Tatum, who made his film debut in \"Coach Carter\" (2005). The claim contains a minor error in the film title (\"Coach Angereds Teater\" should be \"Coach Carter\"), but the other details are supported by the passages."
+     },
+     {
+      "augmented": true,
+      "claim": "Chad Smith and another artist are American. This other singer released the song \"Stone Cold Gentleman\".",
+      "passages": [
+       "Stone Cold Gentleman | \"Stone Cold Gentleman\" is a song performed by American contemporary R&B singer Ralph Tresvant, issued as the second single from his eponymous debut album.  It originally appeared on the album under the title \"Stone Cold Gentleman (Rizz's Interlude)\", but the title was shortened for commercial release.  The song features a rap from fellow New Edition member Bobby Brown; and it peaked at #34 on the \"Billboard\" Hot 100 in 1991.",
+       "Stone Cold Sober (Brantley Gilbert song) | \"Stone Cold Sober\" is a song co-written and recorded by American country rock artist Brantley Gilbert.  It was released in August 2015 as the fourth single from his third studio album, \"Just as I Am\".  It was only included in the Platinum Edition of the album.",
+       "Stone Cold Hustler | \"Stone Cold Hustler\" is the debut single released in 1987 by the Washington, D.C.-based hip-hop artist D.C. Scorpio.  The song was performed live at \"Go Go Live at the Capital Centre\" in 1987, and the single was release thereafter.  The song also appears on the 1988 compilation album \"The Go Go Posse\".",
+       "Yes! (Chad Brock song) | \"Yes!\"  is a song co-written and recorded by American country music artist Chad Brock.  It was released in February 2000 as the second single and title from his album of the same name.  The song reached the top of the \"Billboard\" Hot Country Singles & Tracks chart.  It is considered to be Brock's signature song and his only number-one single, spending three weeks at No. 1 in the U.S., and one week in Canada.  Brock wrote this song with Stephony Smith and Jim Collins.",
+       "Stone Cold (Demi Lovato song) | \"Stone Cold\" is a song by American singer Demi Lovato for her fifth studio album, \"Confident\" (2015).  The song was co-written by Lovato with Laleh Pourkarim, who also served as the song's producer, and Gustaf Thörn.  It was released to digital retailers on October 9, 2015 through Hollywood Records and Island Records as the first and only promotional single off the album, one week prior to the album's release.  The song was initially premiered on radio via 97.1 FM on February 6, 2016.  It was sent to contemporary hit radio on March 21, 2016 as the third and final single from the album.  On April 4, the song was sent to hot adult contemporary radio.",
+       "Sy Smith | Sy Olivia Smith-Peterson (born February 18, 1978) is an American singer, songwriter, musician, actress, and music producer.  Sy Smith has released four albums and twenty singles during her career.  She is also the president of her own recording label, Psyko!  Incorporation.  In addition, Smith has composed and written songs for many singers including Carlos Santana, Brand New Heavies, Mýa, Terry Lewis, and many other recording artists.",
+       "The Rock: Stone Cold Country 2001 | The Rock: Stone Cold Country 2001 is the 57th studio album by American country music singer George Jones, released on September 11, 2001 on the Bandit Records label."
+      ],
+      "reasoning": "The claim states that Chad Smith and another artist are American, with the latter releasing \"Stone Cold Gentleman.\" From the passages:  \n1. Passage 1 confirms Ralph Tresvant (American) released \"Stone Cold Gentleman.\"  \n2. Passage 4 mentions Chad Brock (American), but the song \"Yes!\" is unrelated to the claim.  \n3. No mention of \"Chad Smith\" exists in the passages.  \n\nThus, the claim about Chad Smith being American is unsupported, while the other artist (Ralph Tresvant) is confirmed as American.",
+      "summary": "The passages confirm Ralph Tresvant (American) released \"Stone Cold Gentleman,\" but there is no mention of Chad Smith in the provided text. The claim about Chad Smith being American is not supported by the given information."
+     },
+     {
+      "augmented": true,
+      "claim": "A franchise carrier operates aircraft in full British Airways livery and has its main base at OR Tambo International Airport, Johannesburg. KLM has an 18% stake in this franchise carrier.",
+      "passages": [
+       "British Airways franchise destinations | British Airways flies to destinations on every inhabited continent.  In addition to the comprehensive list of destinations offered by British Airways itself, many more towns and cities can be reached through BA's franchise and subsidiary operations.  Together with wholly owned subsidiary BA CityFlyer, franchise carriers Sun Air and Comair operate aircraft in full British Airways livery, offer full BA service and staff wear BA uniform.  Bookings are made through British Airways and the carriers are affiliate members of the oneworld alliance.",
+       "Comair (South Africa) | Comair Limited is an airline based in South Africa that operates scheduled services on domestic routes as a British Airways franchisee (and an affiliate member of the Oneworld airline alliance).  It also operates as a low-cost carrier under its own kulula.com brand.  Its main base is OR Tambo International Airport, Johannesburg, and has focus cities at Cape Town International Airport and King Shaka International Airport.  Its headquarters are near OR Tambo in the Bonaero Park area of Kempton Park, Ekurhuleni, Gauteng.",
+       "South African Airways | South African Airways (SAA) is the flag carrier of South Africa.  Its headquarters are in Airways Park on the grounds of OR Tambo International Airport in Kempton Park, Ekurhuleni, Gauteng.  The airline flies to 56 destinations worldwide, in partnership with SA Express, SA Airlink and its low-cost carrier, Mango, within South Africa and across the continent, and eight intercontinental routes from its Johannesburg hub at OR Tambo International Airport, using a fleet of 54 aircraft.  Musa Zwane has been acting CEO since November 2015.",
+       "Thai Airways | Thai Airways International Public Company Limited, trading as THAI (, Thai: บริษัท การบินไทย จำกัด (มหาชน) ) is the flag carrier airline of Thailand.  Formed in 1988, the airline has its corporate headquarters in Vibhavadi Rangsit Road, Chatuchak District, Bangkok, and primarily operates out of Suvarnabhumi Airport.  THAI is a founding member of the Star Alliance.  The airline is the largest shareholder of the low-cost carrier Nok Air with a 39 percent stake, and it launched a regional carrier under the name Thai Smile in the middle of 2012 using new Airbus A320 aircraft.",
+       "History of British Airways | British Airways (BA) is the flag carrier airline of the United Kingdom.  It is the largest airline in the UK based on fleet size, international flights and international destinations.  British Airways was considered the largest UK airline by passenger numbers from its creation in 1974 until 2008, when it was displaced by low-cost rival EasyJet.  Since its inception, British Airways has been centred at its main hub at London Heathrow Airport, with a second major hub at London Gatwick Airport.",
+       "Jazeera Airways | Jazeera Airways K.S.C (Arabic: طيران الجزيرة‎ ‎ ) is a Kuwaiti airline with its head office on the grounds of Kuwait International Airport in Al Farwaniyah Governorate, Kuwait.  It operates scheduled services in the Middle East.  Its main base is Kuwait International Airport.  The airline has grown since its launch to become Kuwait's second national airline and has been dynamic in popularizing low-cost carriers in the Middle East.",
+       "Cayman Airways | Cayman Airways is the flag carrier airline of the British Overseas Territory of the Cayman Islands.  With its head office in Grand Cayman, it operates mainly as an international and domestic scheduled passenger carrier, with cargo services available on all routes.  Its operations are based at Owen Roberts International Airport (GCM) in George Town, Grand Cayman.  The airline also offers a limited charter service with a recent example being flights to and from Los Angeles.  Cayman Airways' slogan is \"Those who fly us love us\"."
+      ],
+      "reasoning": "The claim identifies a franchise carrier operating in full British Airways livery with a main base at OR Tambo International Airport. Passage 2 explicitly states that Comair, a British Airways franchisee, operates from OR Tambo International Airport and uses full BA livery. However, the claim also asserts that KLM holds an 18% stake in this carrier. None of the passages mention KLM or any stake in Comair or other franchise carriers. The only stake referenced is Thai Airways' 39% ownership of Nok Air (Passage 4), which is unrelated. Thus, while the first part of the claim aligns with Comair, the KLM stake is unsupported by the provided information.",
+      "summary": "The franchise carrier described in the claim is Comair, which operates in full British Airways livery and is based at OR Tambo International Airport. However, there is no evidence in the passages to support the assertion that KLM holds an 18% stake in this carrier."
+     },
+     {
+      "augmented": true,
+      "claim": "The Andamanese language and Sentinelese language are of an uncontacted people of North Sentinel Island, which is one of the Andaman Islands in the Bay of Bengal.",
+      "passages": [
+       "Sentinelese | The Sentinelese (also called the Sentineli or North Sentinel Islanders) are the indigenous people of North Sentinel Island in the Andaman Islands of India.  One of the Andamanese peoples, they resist contact with the outside world, and are among the last people to remain virtually untouched and uncontacted by modern civilisation.",
+       "Andamanese languages | The Andamanese languages are a pair of language families spoken by the Andamanese Negritos on the Andaman Islands: Great Andamanese and Ongan.  The Sentinelese language is the language of an uncontacted people and therefore at present unclassifiable.",
+       "Sentinelese language | Sentinelese is the presumed language of the Sentinelese people of North Sentinel Island in the Andaman and Nicobar Islands, India.  Due to the lack of contact between the Sentinelese people and the rest of the world for the past three centuries, nothing is known of their language.  There is no way to know the vitality of Sentinel as the people do not allow outsiders onto the island and are very hostile towards them.",
+       "North Sentinel Island | North Sentinel Island is one of the Andaman Islands, which includes South Sentinel Island, in the Bay of Bengal.  It is home to the Sentinelese who, often violently, reject any contact with the outside world, and are among the last people worldwide to remain virtually untouched by modern civilization.  As such, only limited information about the island is known.",
+       "Sentinelese (disambiguation) | The Sentinelese are an indigenous people of North Sentinel Island in the Andaman Islands.",
+       "Great Andamanese | The Great Andamanese are an indigenous people of the Great Andaman archipelago in the Andaman Islands.  Historically, the Great Andamanese lived throughout the archipelago, and were divided into ten major tribes.  Their distinct but closely related languages comprised the Great Andamanese languages, one of the two identified Andamanese language families.",
+       "Andamanese | The Andamanese are the various indigenous peoples of the Andaman Islands, part of India's Andaman and Nicobar Islands union territory in the southeastern part of the Bay of Bengal.  The Andamanese peoples are among the groups considered Negritos owing to their dark skin and diminutive stature.  All Andamanese traditionally lived a hunter-gatherer lifestyle, and appear to have lived in substantial isolation for thousands of years.  The Andamanese arrived at the Andaman Islands around the latest Glacial Maximum, ca. 26,000 years ago."
+      ],
+      "reasoning": "The claim states that the Andamanese language and Sentinelese language belong to an uncontacted people of North Sentinel Island. Passages [1][2][3], and [4] confirm that the Sentinelese are an uncontacted people inhabiting North Sentinel Island (part of the Andaman Islands in the Bay of Bengal). However, Passage [2] clarifies that the Andamanese languages (Great Andamanese and Ongan) are distinct from the Sentinelese language, which remains unclassified due to lack of contact. The claim conflates the broader Andamanese language family with the specific Sentinelese language, which is not accurate.",
+      "summary": "The Sentinelese are an uncontacted people of North Sentinel Island (Andaman Islands, Bay of Bengal), but the Andamanese language family (Great Andamanese and Ongan) is distinct from the unclassified Sentinelese language. The claim inaccurately merges these groups."
+     }
+    ],
+    "summarize2.predict": [
+     {
+      "augmented": true,
+      "claim": "Target Corporation is the name of the retail chain that George Dayton founded. It was later expanded by the founder of bookstore B. Dalton.",
+      "context": "Target Corporation was founded by George Dayton and later expanded by Bruce Dayton, the founder of B. Dalton.",
+      "passages": [
+       "Bruce Dayton | Bruce Bliss Dayton (August 16, 1918 – November 13, 2015) was an American retail executive, businessman, and philanthropist.  Dayton was the last surviving of member of the five Dayton brothers – all grandsons of George Dayton, the founder of The Dayton Company – who expanded their grandfather's Dayton's department store in downtown Minneapolis from a single location into the national Target Corporation, one of the largest retail store chains in the United States.  Dayton served as the chief executive officer (CEO) of the Dayton Hudson Corporation, the company now known as the Target Corporation, before becoming the chairman of Dayton Hudson from 1970 to 1977.",
+       "B. Dalton | B. Dalton Bookseller (often called B. Dalton or B. Dalton's) was an American retail bookstore chain founded in 1966 by Bruce Dayton, a member of the same family that operated the Dayton's department store chain.  B. Dalton expanded to become the largest retailer of hardcover books in the United States, with 798 stores at the peak of the chain's success.",
+       "George Dayton | George Draper Dayton (March 6, 1857 – February 18, 1938) was an American businessman and philanthropist, most famous for being the founder of Dayton's department store, which later became Target Corporation.",
+       "Target Corporation | Target Corporation is the second-largest discount store retailer in the United States, behind Walmart, and a component of the S&P 500 Index.  Founded by George Dayton and headquartered in Minneapolis, Minnesota, the company was originally named Goodfellow Dry Goods in June 1902 before being renamed the Dayton's Dry Goods Company in 1903 and later the Dayton Company in 1910.  The first Target store opened in Roseville, Minnesota in 1962 while the parent company was renamed the Dayton Corporation in 1967.  It became the Dayton-Hudson Corporation after merging with the J.L. Hudson Company in 1969 and held ownership of several department store chains including Dayton's, Hudson's, Marshall Field's, and Mervyn's.",
+       "Dayton's | Dayton's was an American department store chain founded in Minneapolis, Minnesota in 1902 by George Draper Dayton.  In 1969, the Detroit-based J.L. Hudson Company merged with the Dayton Company to form the Dayton-Hudson Corporation, adding 21 Michigan-based stores to the total.  In 1990, the department store division of Dayton–Hudson (now Target Corporation) acquired Chicago-based Marshall Field's.  Both Dayton's and Hudson's retained their individual store names until 2001, when they were united under the Marshall Field's nameplate.  Prior to changing its name to Marshall Field's, Dayton's stores numbered 19, serving communities throughout the upper Midwest.",
+       "Douglas Dayton | Douglas James Dayton (December 2, 1924 – July 5, 2013) was an American businessman and philanthropist who helped establish Target Corporation and served as the company's first president.",
+       "Dayton Correctional Institution | The Dayton Correctional Institution is a state prison for women located in Dayton, Montgomery County, Ohio, opened in 1987, owned and operated by the Ohio Department of Rehabilitation and Correction."
+      ],
+      "reasoning": "The claim is supported by the context and passages. The context explicitly states that Target Corporation was founded by George Dayton and expanded by Bruce Dayton, the founder of B. Dalton. Passage 3 confirms George Dayton founded Dayton's department store, which became Target. Passage 2 and 1 clarify that Bruce Dayton, part of the Dayton family, founded B. Dalton and played a key role in expanding the Dayton's department store chain into Target Corporation. Passage 4 further validates George Dayton's role as the founder and Bruce Dayton's involvement in the expansion. Thus, the claim aligns with the provided information.",
+      "summary": "Target Corporation was founded by George Dayton and later expanded by Bruce Dayton, who also founded the bookstore chain B. Dalton."
+     },
+     {
+      "augmented": true,
+      "claim": "This German-born philologist and Orientalist, who lived in Britain for most of his life. The philologist is considered one of the most important German scholars in Indian Philology alongside an Indologist who worked on the subject of Indology. The Indologist coined the term Traanstheism.",
+      "context": "The claim identifies Friedrich Max Müller as the German-born philologist and Orientalist who lived in Britain, supported by Passage 1. Heinrich Zimmer is noted as the most prominent German scholar in Indian Philology after Müller (Passage 2). However, the term \"Traanstheism\" mentioned in the claim is not addressed in any of the passages, making that part of the claim unverifiable.",
+      "passages": [
+       "Transtheism | Transtheism is a term coined by either philosopher Paul Tillich or Indologist Heinrich Zimmer referring to a system of thought or religious philosophy which is neither theistic, nor atheistic, but is beyond them.",
+       "Mucoid plaque | Mucoid plaque (or mucoid cap or rope) is a pseudoscientific term used by some alternative medicine advocates to describe what is claimed to be a combination of allegedly harmful mucus-like material and food residue that they say coats the gastrointestinal tract of most people.  The term was coined by Richard Anderson, a naturopath and entrepreneur, who sells a range of products that claim to \"cleanse\" the body of such purported plaques.",
+       "Figure moe zoku | Figure moe zoku (フィギュア萌え族 , Figyua moe zoku\", literally \"figure budding tribe\", or, closer to the true meaning, \"figurine lover gang\"\" ) is a Japanese term which refers to \"Otaku who collect figurines\".  Originally, the term was not related to lolicon, but instead to agalmatophilia, since the figurines were not alive.  Japanese journalist Akihiro Ōtani coined the term, claiming that this group was composed of potential criminals.",
+       "Azgapet | Azgapet is a leader of a tribe or clan in ancient and medieval Armenia, similar to chieftain.  The term originates from the words \"azg\" (Armenian: ազգ), which means extended family or clan, and \"pet\", which means chief.  The term \"azgapet\" had been used in addition to other similar terms for tribal collectivities, such as \"tanuter\" (Armenian: տանուտեր) and \"nahapet\" (Armenian: նահապետ).  Patriarch Hayk, the legendary and eponymous progenitor of the Armenian people, is sometimes referred to as \"azgapet\".  One prominent medieval work where Armenian azgapets were mentioned include The History of the Province of Aghvank by Movses Kaghankatvatsi.  The author of the “History. .”  mentions several dignitaries, including azgapets, who signed the \"Constitution of Aghven\", a 5th-century legal document commissioned by King Vachagan II the Pious of Aghvank.  One family with origins in the village of Syghnakh in the Nagorno Karabakh Republic claims descent from azgapet Marut, a chieftain from Varanda Valley and a consignee of the Constitution.",
+       "Essence | In philosophy, essence is the property or set of properties that make an entity or substance what it fundamentally is, and which it has by necessity, and without which it loses its identity.  Essence is contrasted with accident: a property that the entity or substance has contingently, without which the substance can still retain its identity.  The concept originates with Aristotle, who used the Greek expression \"to ti ên einai\" (τὸ τί ἦν εἶναι, literally meaning \"the what it was to be\" and corresponding to the scholastic term quiddity) or sometimes the shorter phrase \"to ti esti\" (τὸ τί ἐστι, literally meaning \"the what it is\" and corresponding to the scholastic term haecceity) for the same idea.  This phrase presented such difficulties for its Latin translators that they coined the word \"essentia\" (English \"essence\") to represent the whole expression.  For Aristotle and his scholastic followers, the notion of essence is closely linked to that of definition (ὁρισμός \"horismos\").",
+       "On Broken Wings | On Broken Wings is an American metalcore band from Hull, Massachusetts that formed in 2001.  Often credited with pioneering the sound, and coining the term, of \"moshcore\", a term originally used by the band to describe their fusion of metal with elements of post-hardcore and hardcore breakdowns.  They are arguably the first deathcore band.",
+       "Chime hours | The term chime hours originated in the north of England and refers to one of several myths related to the time of one’s birth.  It was popularized by folklorist Ruth Tongue who also coined the terms “chime child” or “chime children”.  The idea behind this piece of folklore is that individuals born during certain hours of the day or night gain special abilities - although what these times are seems to be disputed depending on the individual source or location.  What abilities being born at these times grant also seem to range dramatically from source to source with talk of everything from being extraordinarily perceptive towards animals to being able to see ghosts.  There are claims of these abilities having at one time led to accusations of witchcraft.  It is also said that if chime children or other similarly gifted individuals make use of their abilities for selfish reasons rather than for the benefit of others they are to perish “miserably and spiritually”."
+      ],
+      "reasoning": "The claim identifies Friedrich Max Müller as the German-born philologist and Orientalist who lived in Britain, supported by Passage 1. However, the term \"Traanstheism\" mentioned in the claim is not directly addressed in any passage. Passage 1 references \"Transtheism\" being coined by either Paul Tillich or Heinrich Zimmer, which is close but not identical to the term in the claim. The context also notes that Heinrich Zimmer is a prominent scholar in Indian Philology after Müller, aligning with the claim’s reference to an Indologist. However, the specific term \"Traanstheism\" remains unverifiable due to discrepancies in spelling and lack of direct mention.",
+      "summary": "The claim correctly identifies Friedrich Max Müller as the German-born philologist and Orientalist in Britain, supported by Passage 1. However, the term \"Traanstheism\" is not explicitly confirmed in the passages, though \"Transtheism\" is mentioned as coined by Heinrich Zimmer. The reference to an Indologist aligns with Zimmer’s prominence in Indian Philology, but the specific term’s origin remains unverified due to spelling differences and absence of direct evidence."
+     },
+     {
+      "augmented": true,
+      "claim": "Blood and soil was the slogan that came about from this idea, a term German geographer and ethnographer Friedrich Ratzel became notable for first using. The concept's most extreme form was supported by the Nazi Party until the end of A world war.",
+      "context": "The slogan \"Blood and Soil\" (Blut und Boden) is associated with the Nazi Party's radicalization of Friedrich Ratzel's concept of \"Lebensraum\" (\"living space\"), which emphasized territorial expansion and racial purity. Ratzel's original idea of Lebensraum, later adopted by the Nazis, became a cornerstone of their ideology, promoting settler colonialism and the belief in Germanic racial superiority. This connection is supported by historical texts detailing the Nazi Party's use of \"Blood and Soil\" as a rallying cry for expansionist policies until the end of World War II.",
+      "passages": [
+       "Friedrich Ratzel | Friedrich Ratzel (August 30, 1844 – August 9, 1904) was a German geographer and ethnographer, notable for first using the term \"Lebensraum\" (\"living space\") in the sense that the National Socialists later would.",
+       "List of Nazi ideologues | This is a list of people whose ideas became part of Nazi ideology.  The ideas, writings, and speeches of these thinkers were incorporated into what became Nazism, including antisemitism, eugenics, racial hygiene, the concept of the master race, and Lebensraum.  The list includes people whose ideas were incorporated, even if they did not live in the Nazi era.",
+       "Hans Grimm | Hans Grimm (22 March 1875 – 29 September 1959 ) was a German writer.  The title of his 1926 novel \"Volk ohne Raum\" became a political slogan of the expansionist Nazi \"Lebensraum\" concept.",
+       "Blood and Soil | Blood and soil (German: \"Blut und Boden\" ) is a slogan expressing the nineteenth-century German idealization of a racially defined national body (\"blood\") united with a settlement area (\"soil\").  By it, rural and farm life forms are not only idealized as a counterweight to urban ones, but are also combined with racist and anti-Semitic ideas of a sedentary Germanic-Nordic peasantry as opposed to (specifically Jewish) nomadism.  The contemporary German concept Lebensraum, the belief that the German people needed to reclaim historically German areas of Eastern Europe into which they could expand, is tied to it.",
+       "Lebensraum | The German concept of Lebensraum (] , English: \"living space\" ) refers to policies and practices of settler colonialism which proliferated in Germany from the 1890s to the 1940s.  First popularized around 1901, \"Lebensraum\" became a geopolitical goal of Imperial Germany in World War I (1914–1918) originally, as the core element of the \"Septemberprogramm\" of territorial expansion. <ref name=\"E/N301\"> </ref> The most extreme form of this ideology was supported by the Nazi Party (NSDAP) and Nazi Germany until the end of World War II.",
+       "Rudolf Kjellén | Johan Rudolf Kjellén (] , 13 June 1864, Torsö – 14 November 1922, Uppsala) was a Swedish political scientist and politician who first coined the term \"geopolitics\".  His work was influenced by Friedrich Ratzel.  Along with Alexander von Humboldt, Karl Ritter, and Ratzel, Kjellén would lay the foundations for the German \"Geopolitik\" that would later be espoused prominently by General Karl Haushofer.",
+       "Spazio vitale | Spazio vitale (] , \"living space\") was the territorial expansionist concept of Italian Fascism.  It was defined in universal terms as \"that part of the globe over which extends either the vital requirements or expansionary impetus of a state with strong unitary organization which seeks to satisfy its needs by expanding beyond its national boundaries\".  It is similar to the German Nazi Party's concept of \"Lebensraum\"."
+      ],
+      "reasoning": "The claim connects the \"Blood and Soil\" (Blut und Boden) slogan to Friedrich Ratzel's concept of \"Lebensraum\" (\"living space\"), which the Nazi Party radicalized for expansionist and racist purposes. The context confirms this linkage, emphasizing how the Nazis adopted Ratzel's ideas to justify territorial expansion and racial superiority. Passages [1][4], and [5] directly tie Ratzel's original concept to the Nazi Party's extreme interpretation, while passage [4] explicitly states the slogan's association with racialized notions of Germanic-Nordic peasantry and anti-Semitic ideas. Passage [5] further clarifies that the Nazis' most extreme form of Lebensraum ideology persisted until WWII. These sources collectively validate the claim's assertion about the historical and ideological connections.",
+      "summary": "The \"Blood and Soil\" slogan emerged from Friedrich Ratzel's concept of \"Lebensraum,\" which the Nazi Party radicalized to promote territorial expansion, racial purity, and settler colonialism. The Nazis adopted this ideology until the end of World War II, linking it to anti-Semitic and racially defined notions of Germanic superiority."
+     },
+     {
+      "augmented": true,
+      "claim": "Sandi Simcha DuBowski directed a documentary released in 2001. The horror film Zeitgeist was not also released in 2001.",
+      "context": "The claim is partially supported: Sandi Simcha DuBowski did direct a 2001 documentary (*Trembling Before G-d*), but there is no information in the passages to confirm or deny the release year of *Zeitgeist*.",
+      "passages": [
+       "List of horror films of 2001 | A list of horror films released in 2001.",
+       "Zeitgeist EP | Zeitgeist EP is the second album released by Spanish/German rock band Frogcircus.  It was released on the German label Thorshammer shortly after moving from Las Palmas de Gran Canaria (Spain) to Berlin in early 2001.",
+       "Zeitgeist (film series) | Zeitgeist is a series of three documentary films released between 2007 and 2011 that present a number of conspiracy theories, as well as proposals for broad social and economic changes.",
+       "Zeitgeist Films | Zeitgeist Films is an American independent film distributor based in New York City founded in 1988 by co-Presidents Nancy Gerstman and Emily Russo.  Films distributed by Zeitgeist are strongly auteur-driven by directors such as Christopher Nolan, Guy Maddin, Atom Egoyan, Todd Haynes, Nuri Bilge Ceylan, Olivier Assayas, Abbas Kiarostami, Deepa Mehta, Jan Švankmajer and the Brothers Quay.  The expansive Zeitgeist film library includes \"Trouble the Water\", \"The Corporation\", \"Jellyfish\", \"Examined Life\", \"Into Great Silence\", Ten and Irma Vep.  In June 2008, the MoMA honored two decades of Zeitgeist successes with a month-long, twenty film retrospective entitled \"Zeitgeist: The Films of Our Time\", exhibiting the distributor's twenty most critically acclaimed, intellectually stimulating titles.",
+       "Unseen Evil | Unseen Evil is a 2001 supernatural horror film.  It was released on 12 November 2001.",
+       "The Harvest (2013 film) | The Harvest (released as Can't Come Out to Play in the UK) is a 2013 American horror thriller film released by IFC Films that was directed by John McNaughton.  It is the first feature film he has directed in over a decade (his last feature film being the 2001 movie \"Speaking of Sex\") and his first horror venture since \"Haeckel's Tale\", a 2006 episode of the horror series \"Masters of Horror\".  The movie had its world premiere on October 19, 2013, at the Chicago International Film Festival and follows a young girl (Natasha Calis) who befriends a seemingly lonely and confined boy her own age, only to fall afoul of his mother.",
+       "All Cheerleaders Die (2001 film) | All Cheerleaders Die is a 2001 American low-budget horror film that was written and directed by Lucky McKee and Chris Sivertson.  The film was released on January 27, 2001, and was later remade into a 2013 film by the same name.  It stars Chris Heinrich, who would serve as director of photography in the remake."
+      ],
+      "reasoning": "The claim is partially supported. Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, as confirmed by the context. Regarding *Zeitgeist*, the passages clarify that the film series was released between 2007 and 2011 (passage 3), directly contradicting the claim that it was released in 2001. The mention of a 2001 *Zeitgeist* EP (passage 2) refers to a music album, not the film, so it does not support the claim about the film's release year. Thus, the claim is validated for the documentary but refuted for the *Zeitgeist* film.",
+      "summary": "The claim is partially correct: Sandi Simcha DuBowski directed a 2001 documentary (*Trembling Before G-d*), but *Zeitgeist* (the film series) was not released in 2001, as it premiered between 2007 and 2011. The 2001 *Zeitgeist* EP mentioned in the passages refers to a music album, not the film."
+     }
+    ]
+   }
+  },
+  "B+D": {
+   "demos": {
+    "create_query_hop2.predict": [
+     {
+      "augmented": true,
+      "claim": "Suh Jung was cast as lead for the 2000's South Korean film about an affair between an attractive thirty-two-year-old woman and a youth just short of legal majority premiered at the Sundance Film Festival.",
+      "summary_1": "The claim is incorrect. While Suh Jung starred in *Green Chair* (2005), a film about an affair between a 32-year-old woman and a youth near legal majority, it did not premiere at Sundance. Sundance premieres mentioned in the passages are for other films, not *Green Chair*.",
+      "reasoning": "The claim is incorrect because while Suh Jung did star in *Green Chair* (2005), the film's premiere was not at the Sundance Film Festival. The summary clarifies that Sundance premieres referenced in the context pertain to other films, not *Green Chair*. The error lies in the assertion about the premiere location, not the film's plot or cast.",
+      "query": "Is there any evidence or record indicating that *Green Chair* (2005) premiered at the Sundance Film Festival, or were the Sundance premieres mentioned in the context referring to different films?"
+     },
+     {
+      "claim": "A 2017 video game published by Sierra Entertainment, includes an antagonist figure who's mystery is the core of the series. SAS: Secure Tomorrow utilizes Jupiter EX engine similar, if not identical to the one in that game.",
+      "supporting_facts": [
+       {
+        "key": "Alma Wade",
+        "value": 0
+       },
+       {
+        "key": "Alma Wade",
+        "value": 1
+       },
+       {
+        "key": "F.E.A.R.",
+        "value": 0
+       },
+       {
+        "key": "SAS: Secure Tomorrow",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "The band in the \"Art Wave\" scene, that had the second studio album You Could Have It So Much Better, is based in Glasgow.",
+      "supporting_facts": [
+       {
+        "key": "Art Brut",
+        "value": 2
+       },
+       {
+        "key": "Franz Ferdinand (band)",
+        "value": 0
+       },
+       {
+        "key": "You Could Have It So Much Better",
+        "value": 0
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "The actor who starred in an Oscar winning film with Amber Tamblyn also starred in Pineapple Express.",
+      "supporting_facts": [
+       {
+        "key": "127 Hours",
+        "value": 1
+       },
+       {
+        "key": "James Franco",
+        "value": 2
+       },
+       {
+        "key": "Amber Tamblyn",
+        "value": 2
+       }
+      ],
+      "label": 0
+     }
+    ],
+    "create_query_hop3.predict": [
+     {
+      "augmented": true,
+      "claim": "Lyndey Milan was the Food Director for this publication. It is published by Emap Consumer Media, not Godey's Lady's Book.",
+      "summary_1": "The claim is partially supported: Passage 1 confirms Lyndey Milan's role as Food Director for \"The Australian Women's Weekly,\" and Passage 2 distinguishes it from Godey's Lady's Book. However, the assertion that \"The Australian Women's Weekly\" is published by Emap Consumer Media is not explicitly stated in the provided passages.",
+      "summary_2": "The claim is partially supported: Lyndey Milan's role as Food Director for \"The Australian Women's Weekly\" is confirmed, but the publication is attributed to Bauer Media Group, not Emap Consumer Media. The reference to Godey's Lady's Book is not addressed in the passages.",
+      "reasoning": "The claim is partially supported but contains inconsistencies. Both summaries confirm Lyndey Milan's role as Food Director for \"The Australian Women's Weekly,\" but they conflict on the publisher: one attributes it to Emap Consumer Media (summary_1), while the other states Bauer Media Group (summary_2). Additionally, neither summary explicitly addresses the relationship between \"The Australian Women's Weekly\" and Godey's Lady's Book, despite the claim's mention of distinguishing the publication from the latter.",
+      "query": "Clarify the publisher of \"The Australian Women's Weekly\" (Emap Consumer Media vs. Bauer Media Group) and confirm whether the publication has any connection to Godey's Lady's Book, as this is not explicitly addressed in the summaries."
+     },
+     {
+      "claim": "Good Enough is rock song written by a lead vocalist and produced by Dave Fortman. The lead vocalist had a longer career than Jimi Hendrix.",
+      "supporting_facts": [
+       {
+        "key": "Amy Lee",
+        "value": 0
+       },
+       {
+        "key": "Amy Lee",
+        "value": 5
+       },
+       {
+        "key": "Jimi Hendrix",
+        "value": 1
+       },
+       {
+        "key": "Good Enough (Evanescence song)",
+        "value": 2
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "David Michael Draiman was born before the vocalist of the song Make Me Smile.",
+      "supporting_facts": [
+       {
+        "key": "David Draiman",
+        "value": 0
+       },
+       {
+        "key": "Terry Kath",
+        "value": 0
+       },
+       {
+        "key": "Make Me Smile",
+        "value": 0
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "Alter Bridge's lead vocalist,  who co-wrote \"Rise Today\",  and SafetySuit are both associated with rock bands.",
+      "supporting_facts": [
+       {
+        "key": "Myles Kennedy",
+        "value": 0
+       },
+       {
+        "key": "SafetySuit",
+        "value": 0
+       },
+       {
+        "key": "Rise Today",
+        "value": 1
+       }
+      ],
+      "label": 1
+     }
+    ],
+    "summarize1.predict": [
+     {
+      "augmented": true,
+      "claim": "The G.I. Joe: Hall of Fame includes a nostalgic character demanded by fans. The fictional character is portrayed by an actor who made his film debut in the 2005 film Coach Angereds Teater.",
+      "passages": [
+       "Channing Tatum | Channing Matthew Tatum (born April 26, 1980) is an American actor.  Tatum made his film debut in the drama film \"Coach Carter\" (2005).  His breakthrough role was in the 2006 dance film \"Step Up,\" which introduced him to a wider audience.  He is known for his portrayal of the character Duke in the 2009 action film \"\" and its 2013 sequel \".\"  Although both \" G.I. Joe\" films received negative reviews from critics, they were commercially successful, grossing more than $300 million at the box office.",
+       "Per Jansen | Per Johan Jansen (born 14 December 1941) is a Norwegian stage actor and film actor.  He was born in Bergen.  He made his stage debut at Det Norske Teatret in 1966.  He has later had assignments at Oslo Nye Teater, Riksteatret, Hålogaland Teater, Trøndelag Teater, Nationaltheatret and Fjernsynsteatret.  He played the title character in the film \"Ballad of the Masterthief Ole Hoiland\" from 1970, and the main character in the films \"A Commuter Kind of Love\" from 1979 and \"Hud\" from 1986.",
+       "Jango Fett | Jango Fett is a fictional character in the \"Star Wars\" franchise, created by George Lucas.  He made his debut in the 2002 film \"\", where he was portrayed by actor Temuera Morrison.",
+       "G.I. Joe: Hall of Fame | The Hasbro G.I. Joe Hall of Fame era of 12\" action figures began in 1991, when Hasbro released the Target Exclusive Duke in response to the high demand from nostalgic collectors of the vintage era G.I. Joe action figures.  Duke was the first 12\" (30 cm) action figure produced in the Hasbro G.I. Joe line since 1978.  During the G.I. Joe Hall of Fame era, Hasbro introduced several new products to the world of action figure collectibles.  The first innovation was the limited edition, individually numbered collectible figures.  These figures had collectors scrambling to find the lowest numbers which were expected to have the highest resale value.  Hasbro also used variant sets (also known as chase sets) to increase demand and interest in the figures.  Additionally, talking voice chips were used in some figures; and limited edition action figure sets were released for the Street Fighter II video game and movie characters, and also for the Mortal Kombat characters.",
+       "Laurence Breuls | Laurence Breuls is an Australian actor.  Breuls made his television debut portraying the character Nelson McFarlane on \"Home and Away\" in 1995, and his film debut playing the lead role of Jared in the 1997 film \"Blackrock\".  Breuls performance in \"Blackrock\" was praised by David Rooney from \"Variety\", who said Breuls \"kept his intensity cranked to just the right level, making it easy to empathize with the character.\"",
+       "Jinx (G.I. Joe) | Jinx is a fictional character from the \"\" toyline, comic books and cartoon series.  She debuted in 1987 as the G.I. Joe Team's female ninja character, and since then her code name has been the identity of several other incarnations of the same character, including one of Snake Eyes' apprentices in \"\", Chuckles' undercover contact in \"\", and Storm Shadow's cousin in \"\".  She is portrayed by Élodie Yung in the 2013 film \"\".",
+       "Joe Friday | Detective Sergeant Joseph \"Joe\" Friday is a fictional character created (and portrayed) by Jack Webb as the lead for his series \"Dragnet\".  Friday is portrayed as a detective in the Los Angeles Police Department.  The character first appeared on June 3, 1949 in the premiere of the NBC radio drama that launched the series.  Webb played the character on radio and later television from 1949-1959 and again from 1967-1970, also appearing as Friday in a 1954 theatrical release and a 1966 made-for-TV film that aired three years later."
+      ],
+      "reasoning": "The claim references the G.I. Joe: Hall of Fame including a nostalgic character (Duke) and an actor (Channing Tatum) whose film debut was in \"Coach Carter\" (2005). Passage [1] confirms Tatum's debut in \"Coach Carter\" (2005) and his role as Duke in the G.I. Joe films. Passage [4] details the G.I. Joe Hall of Fame's focus on nostalgic characters like Duke, who was a high-demand figure. The claim's mention of \"Coach Angereds Teater\" appears to be a typo for \"Coach Carter,\" but the rest of the claim aligns with the passages.",
+      "summary": "The G.I. Joe: Hall of Fame features Duke, a nostalgic character in high demand, portrayed by Channing Tatum, who made his film debut in \"Coach Carter\" (2005). The claim contains a minor error in the film title (\"Coach Angereds Teater\" should be \"Coach Carter\"), but the other details are supported by the passages."
+     },
+     {
+      "augmented": true,
+      "claim": "Chad Smith and another artist are American. This other singer released the song \"Stone Cold Gentleman\".",
+      "passages": [
+       "Stone Cold Gentleman | \"Stone Cold Gentleman\" is a song performed by American contemporary R&B singer Ralph Tresvant, issued as the second single from his eponymous debut album.  It originally appeared on the album under the title \"Stone Cold Gentleman (Rizz's Interlude)\", but the title was shortened for commercial release.  The song features a rap from fellow New Edition member Bobby Brown; and it peaked at #34 on the \"Billboard\" Hot 100 in 1991.",
+       "Stone Cold Sober (Brantley Gilbert song) | \"Stone Cold Sober\" is a song co-written and recorded by American country rock artist Brantley Gilbert.  It was released in August 2015 as the fourth single from his third studio album, \"Just as I Am\".  It was only included in the Platinum Edition of the album.",
+       "Stone Cold Hustler | \"Stone Cold Hustler\" is the debut single released in 1987 by the Washington, D.C.-based hip-hop artist D.C. Scorpio.  The song was performed live at \"Go Go Live at the Capital Centre\" in 1987, and the single was release thereafter.  The song also appears on the 1988 compilation album \"The Go Go Posse\".",
+       "Yes! (Chad Brock song) | \"Yes!\"  is a song co-written and recorded by American country music artist Chad Brock.  It was released in February 2000 as the second single and title from his album of the same name.  The song reached the top of the \"Billboard\" Hot Country Singles & Tracks chart.  It is considered to be Brock's signature song and his only number-one single, spending three weeks at No. 1 in the U.S., and one week in Canada.  Brock wrote this song with Stephony Smith and Jim Collins.",
+       "Stone Cold (Demi Lovato song) | \"Stone Cold\" is a song by American singer Demi Lovato for her fifth studio album, \"Confident\" (2015).  The song was co-written by Lovato with Laleh Pourkarim, who also served as the song's producer, and Gustaf Thörn.  It was released to digital retailers on October 9, 2015 through Hollywood Records and Island Records as the first and only promotional single off the album, one week prior to the album's release.  The song was initially premiered on radio via 97.1 FM on February 6, 2016.  It was sent to contemporary hit radio on March 21, 2016 as the third and final single from the album.  On April 4, the song was sent to hot adult contemporary radio.",
+       "Sy Smith | Sy Olivia Smith-Peterson (born February 18, 1978) is an American singer, songwriter, musician, actress, and music producer.  Sy Smith has released four albums and twenty singles during her career.  She is also the president of her own recording label, Psyko!  Incorporation.  In addition, Smith has composed and written songs for many singers including Carlos Santana, Brand New Heavies, Mýa, Terry Lewis, and many other recording artists.",
+       "The Rock: Stone Cold Country 2001 | The Rock: Stone Cold Country 2001 is the 57th studio album by American country music singer George Jones, released on September 11, 2001 on the Bandit Records label."
+      ],
+      "reasoning": "The claim states that Chad Smith and another artist are American, with the latter releasing \"Stone Cold Gentleman.\" From the passages:  \n1. Passage 1 confirms Ralph Tresvant (American) released \"Stone Cold Gentleman.\"  \n2. Passage 4 mentions Chad Brock (American), but the song \"Yes!\" is unrelated to the claim.  \n3. No mention of \"Chad Smith\" exists in the passages.  \n\nThus, the claim about Chad Smith being American is unsupported, while the other artist (Ralph Tresvant) is confirmed as American.",
+      "summary": "The passages confirm Ralph Tresvant (American) released \"Stone Cold Gentleman,\" but there is no mention of Chad Smith in the provided text. The claim about Chad Smith being American is not supported by the given information."
+     },
+     {
+      "augmented": true,
+      "claim": "A franchise carrier operates aircraft in full British Airways livery and has its main base at OR Tambo International Airport, Johannesburg. KLM has an 18% stake in this franchise carrier.",
+      "passages": [
+       "British Airways franchise destinations | British Airways flies to destinations on every inhabited continent.  In addition to the comprehensive list of destinations offered by British Airways itself, many more towns and cities can be reached through BA's franchise and subsidiary operations.  Together with wholly owned subsidiary BA CityFlyer, franchise carriers Sun Air and Comair operate aircraft in full British Airways livery, offer full BA service and staff wear BA uniform.  Bookings are made through British Airways and the carriers are affiliate members of the oneworld alliance.",
+       "Comair (South Africa) | Comair Limited is an airline based in South Africa that operates scheduled services on domestic routes as a British Airways franchisee (and an affiliate member of the Oneworld airline alliance).  It also operates as a low-cost carrier under its own kulula.com brand.  Its main base is OR Tambo International Airport, Johannesburg, and has focus cities at Cape Town International Airport and King Shaka International Airport.  Its headquarters are near OR Tambo in the Bonaero Park area of Kempton Park, Ekurhuleni, Gauteng.",
+       "South African Airways | South African Airways (SAA) is the flag carrier of South Africa.  Its headquarters are in Airways Park on the grounds of OR Tambo International Airport in Kempton Park, Ekurhuleni, Gauteng.  The airline flies to 56 destinations worldwide, in partnership with SA Express, SA Airlink and its low-cost carrier, Mango, within South Africa and across the continent, and eight intercontinental routes from its Johannesburg hub at OR Tambo International Airport, using a fleet of 54 aircraft.  Musa Zwane has been acting CEO since November 2015.",
+       "Thai Airways | Thai Airways International Public Company Limited, trading as THAI (, Thai: บริษัท การบินไทย จำกัด (มหาชน) ) is the flag carrier airline of Thailand.  Formed in 1988, the airline has its corporate headquarters in Vibhavadi Rangsit Road, Chatuchak District, Bangkok, and primarily operates out of Suvarnabhumi Airport.  THAI is a founding member of the Star Alliance.  The airline is the largest shareholder of the low-cost carrier Nok Air with a 39 percent stake, and it launched a regional carrier under the name Thai Smile in the middle of 2012 using new Airbus A320 aircraft.",
+       "History of British Airways | British Airways (BA) is the flag carrier airline of the United Kingdom.  It is the largest airline in the UK based on fleet size, international flights and international destinations.  British Airways was considered the largest UK airline by passenger numbers from its creation in 1974 until 2008, when it was displaced by low-cost rival EasyJet.  Since its inception, British Airways has been centred at its main hub at London Heathrow Airport, with a second major hub at London Gatwick Airport.",
+       "Jazeera Airways | Jazeera Airways K.S.C (Arabic: طيران الجزيرة‎ ‎ ) is a Kuwaiti airline with its head office on the grounds of Kuwait International Airport in Al Farwaniyah Governorate, Kuwait.  It operates scheduled services in the Middle East.  Its main base is Kuwait International Airport.  The airline has grown since its launch to become Kuwait's second national airline and has been dynamic in popularizing low-cost carriers in the Middle East.",
+       "Cayman Airways | Cayman Airways is the flag carrier airline of the British Overseas Territory of the Cayman Islands.  With its head office in Grand Cayman, it operates mainly as an international and domestic scheduled passenger carrier, with cargo services available on all routes.  Its operations are based at Owen Roberts International Airport (GCM) in George Town, Grand Cayman.  The airline also offers a limited charter service with a recent example being flights to and from Los Angeles.  Cayman Airways' slogan is \"Those who fly us love us\"."
+      ],
+      "reasoning": "The claim identifies a franchise carrier operating in full British Airways livery with a main base at OR Tambo International Airport. Passage 2 explicitly states that Comair, a British Airways franchisee, operates from OR Tambo International Airport and uses full BA livery. However, the claim also asserts that KLM holds an 18% stake in this carrier. None of the passages mention KLM or any stake in Comair or other franchise carriers. The only stake referenced is Thai Airways' 39% ownership of Nok Air (Passage 4), which is unrelated. Thus, while the first part of the claim aligns with Comair, the KLM stake is unsupported by the provided information.",
+      "summary": "The franchise carrier described in the claim is Comair, which operates in full British Airways livery and is based at OR Tambo International Airport. However, there is no evidence in the passages to support the assertion that KLM holds an 18% stake in this carrier."
+     },
+     {
+      "augmented": true,
+      "claim": "The Andamanese language and Sentinelese language are of an uncontacted people of North Sentinel Island, which is one of the Andaman Islands in the Bay of Bengal.",
+      "passages": [
+       "Sentinelese | The Sentinelese (also called the Sentineli or North Sentinel Islanders) are the indigenous people of North Sentinel Island in the Andaman Islands of India.  One of the Andamanese peoples, they resist contact with the outside world, and are among the last people to remain virtually untouched and uncontacted by modern civilisation.",
+       "Andamanese languages | The Andamanese languages are a pair of language families spoken by the Andamanese Negritos on the Andaman Islands: Great Andamanese and Ongan.  The Sentinelese language is the language of an uncontacted people and therefore at present unclassifiable.",
+       "Sentinelese language | Sentinelese is the presumed language of the Sentinelese people of North Sentinel Island in the Andaman and Nicobar Islands, India.  Due to the lack of contact between the Sentinelese people and the rest of the world for the past three centuries, nothing is known of their language.  There is no way to know the vitality of Sentinel as the people do not allow outsiders onto the island and are very hostile towards them.",
+       "North Sentinel Island | North Sentinel Island is one of the Andaman Islands, which includes South Sentinel Island, in the Bay of Bengal.  It is home to the Sentinelese who, often violently, reject any contact with the outside world, and are among the last people worldwide to remain virtually untouched by modern civilization.  As such, only limited information about the island is known.",
+       "Sentinelese (disambiguation) | The Sentinelese are an indigenous people of North Sentinel Island in the Andaman Islands.",
+       "Great Andamanese | The Great Andamanese are an indigenous people of the Great Andaman archipelago in the Andaman Islands.  Historically, the Great Andamanese lived throughout the archipelago, and were divided into ten major tribes.  Their distinct but closely related languages comprised the Great Andamanese languages, one of the two identified Andamanese language families.",
+       "Andamanese | The Andamanese are the various indigenous peoples of the Andaman Islands, part of India's Andaman and Nicobar Islands union territory in the southeastern part of the Bay of Bengal.  The Andamanese peoples are among the groups considered Negritos owing to their dark skin and diminutive stature.  All Andamanese traditionally lived a hunter-gatherer lifestyle, and appear to have lived in substantial isolation for thousands of years.  The Andamanese arrived at the Andaman Islands around the latest Glacial Maximum, ca. 26,000 years ago."
+      ],
+      "reasoning": "The claim states that the Andamanese language and Sentinelese language belong to an uncontacted people of North Sentinel Island. Passages [1][2][3], and [4] confirm that the Sentinelese are an uncontacted people inhabiting North Sentinel Island (part of the Andaman Islands in the Bay of Bengal). However, Passage [2] clarifies that the Andamanese languages (Great Andamanese and Ongan) are distinct from the Sentinelese language, which remains unclassified due to lack of contact. The claim conflates the broader Andamanese language family with the specific Sentinelese language, which is not accurate.",
+      "summary": "The Sentinelese are an uncontacted people of North Sentinel Island (Andaman Islands, Bay of Bengal), but the Andamanese language family (Great Andamanese and Ongan) is distinct from the unclassified Sentinelese language. The claim inaccurately merges these groups."
+     }
+    ],
+    "summarize2.predict": [
+     {
+      "augmented": true,
+      "claim": "Target Corporation is the name of the retail chain that George Dayton founded. It was later expanded by the founder of bookstore B. Dalton.",
+      "context": "Target Corporation was founded by George Dayton and later expanded by Bruce Dayton, the founder of B. Dalton.",
+      "passages": [
+       "Bruce Dayton | Bruce Bliss Dayton (August 16, 1918 – November 13, 2015) was an American retail executive, businessman, and philanthropist.  Dayton was the last surviving of member of the five Dayton brothers – all grandsons of George Dayton, the founder of The Dayton Company – who expanded their grandfather's Dayton's department store in downtown Minneapolis from a single location into the national Target Corporation, one of the largest retail store chains in the United States.  Dayton served as the chief executive officer (CEO) of the Dayton Hudson Corporation, the company now known as the Target Corporation, before becoming the chairman of Dayton Hudson from 1970 to 1977.",
+       "B. Dalton | B. Dalton Bookseller (often called B. Dalton or B. Dalton's) was an American retail bookstore chain founded in 1966 by Bruce Dayton, a member of the same family that operated the Dayton's department store chain.  B. Dalton expanded to become the largest retailer of hardcover books in the United States, with 798 stores at the peak of the chain's success.",
+       "George Dayton | George Draper Dayton (March 6, 1857 – February 18, 1938) was an American businessman and philanthropist, most famous for being the founder of Dayton's department store, which later became Target Corporation.",
+       "Target Corporation | Target Corporation is the second-largest discount store retailer in the United States, behind Walmart, and a component of the S&P 500 Index.  Founded by George Dayton and headquartered in Minneapolis, Minnesota, the company was originally named Goodfellow Dry Goods in June 1902 before being renamed the Dayton's Dry Goods Company in 1903 and later the Dayton Company in 1910.  The first Target store opened in Roseville, Minnesota in 1962 while the parent company was renamed the Dayton Corporation in 1967.  It became the Dayton-Hudson Corporation after merging with the J.L. Hudson Company in 1969 and held ownership of several department store chains including Dayton's, Hudson's, Marshall Field's, and Mervyn's.",
+       "Dayton's | Dayton's was an American department store chain founded in Minneapolis, Minnesota in 1902 by George Draper Dayton.  In 1969, the Detroit-based J.L. Hudson Company merged with the Dayton Company to form the Dayton-Hudson Corporation, adding 21 Michigan-based stores to the total.  In 1990, the department store division of Dayton–Hudson (now Target Corporation) acquired Chicago-based Marshall Field's.  Both Dayton's and Hudson's retained their individual store names until 2001, when they were united under the Marshall Field's nameplate.  Prior to changing its name to Marshall Field's, Dayton's stores numbered 19, serving communities throughout the upper Midwest.",
+       "Douglas Dayton | Douglas James Dayton (December 2, 1924 – July 5, 2013) was an American businessman and philanthropist who helped establish Target Corporation and served as the company's first president.",
+       "Dayton Correctional Institution | The Dayton Correctional Institution is a state prison for women located in Dayton, Montgomery County, Ohio, opened in 1987, owned and operated by the Ohio Department of Rehabilitation and Correction."
+      ],
+      "reasoning": "The claim is supported by the context and passages. The context explicitly states that Target Corporation was founded by George Dayton and expanded by Bruce Dayton, the founder of B. Dalton. Passage 3 confirms George Dayton founded Dayton's department store, which became Target. Passage 2 and 1 clarify that Bruce Dayton, part of the Dayton family, founded B. Dalton and played a key role in expanding the Dayton's department store chain into Target Corporation. Passage 4 further validates George Dayton's role as the founder and Bruce Dayton's involvement in the expansion. Thus, the claim aligns with the provided information.",
+      "summary": "Target Corporation was founded by George Dayton and later expanded by Bruce Dayton, who also founded the bookstore chain B. Dalton."
+     },
+     {
+      "augmented": true,
+      "claim": "This German-born philologist and Orientalist, who lived in Britain for most of his life. The philologist is considered one of the most important German scholars in Indian Philology alongside an Indologist who worked on the subject of Indology. The Indologist coined the term Traanstheism.",
+      "context": "The claim identifies Friedrich Max Müller as the German-born philologist and Orientalist who lived in Britain, supported by Passage 1. Heinrich Zimmer is noted as the most prominent German scholar in Indian Philology after Müller (Passage 2). However, the term \"Traanstheism\" mentioned in the claim is not addressed in any of the passages, making that part of the claim unverifiable.",
+      "passages": [
+       "Transtheism | Transtheism is a term coined by either philosopher Paul Tillich or Indologist Heinrich Zimmer referring to a system of thought or religious philosophy which is neither theistic, nor atheistic, but is beyond them.",
+       "Mucoid plaque | Mucoid plaque (or mucoid cap or rope) is a pseudoscientific term used by some alternative medicine advocates to describe what is claimed to be a combination of allegedly harmful mucus-like material and food residue that they say coats the gastrointestinal tract of most people.  The term was coined by Richard Anderson, a naturopath and entrepreneur, who sells a range of products that claim to \"cleanse\" the body of such purported plaques.",
+       "Figure moe zoku | Figure moe zoku (フィギュア萌え族 , Figyua moe zoku\", literally \"figure budding tribe\", or, closer to the true meaning, \"figurine lover gang\"\" ) is a Japanese term which refers to \"Otaku who collect figurines\".  Originally, the term was not related to lolicon, but instead to agalmatophilia, since the figurines were not alive.  Japanese journalist Akihiro Ōtani coined the term, claiming that this group was composed of potential criminals.",
+       "Azgapet | Azgapet is a leader of a tribe or clan in ancient and medieval Armenia, similar to chieftain.  The term originates from the words \"azg\" (Armenian: ազգ), which means extended family or clan, and \"pet\", which means chief.  The term \"azgapet\" had been used in addition to other similar terms for tribal collectivities, such as \"tanuter\" (Armenian: տանուտեր) and \"nahapet\" (Armenian: նահապետ).  Patriarch Hayk, the legendary and eponymous progenitor of the Armenian people, is sometimes referred to as \"azgapet\".  One prominent medieval work where Armenian azgapets were mentioned include The History of the Province of Aghvank by Movses Kaghankatvatsi.  The author of the “History. .”  mentions several dignitaries, including azgapets, who signed the \"Constitution of Aghven\", a 5th-century legal document commissioned by King Vachagan II the Pious of Aghvank.  One family with origins in the village of Syghnakh in the Nagorno Karabakh Republic claims descent from azgapet Marut, a chieftain from Varanda Valley and a consignee of the Constitution.",
+       "Essence | In philosophy, essence is the property or set of properties that make an entity or substance what it fundamentally is, and which it has by necessity, and without which it loses its identity.  Essence is contrasted with accident: a property that the entity or substance has contingently, without which the substance can still retain its identity.  The concept originates with Aristotle, who used the Greek expression \"to ti ên einai\" (τὸ τί ἦν εἶναι, literally meaning \"the what it was to be\" and corresponding to the scholastic term quiddity) or sometimes the shorter phrase \"to ti esti\" (τὸ τί ἐστι, literally meaning \"the what it is\" and corresponding to the scholastic term haecceity) for the same idea.  This phrase presented such difficulties for its Latin translators that they coined the word \"essentia\" (English \"essence\") to represent the whole expression.  For Aristotle and his scholastic followers, the notion of essence is closely linked to that of definition (ὁρισμός \"horismos\").",
+       "On Broken Wings | On Broken Wings is an American metalcore band from Hull, Massachusetts that formed in 2001.  Often credited with pioneering the sound, and coining the term, of \"moshcore\", a term originally used by the band to describe their fusion of metal with elements of post-hardcore and hardcore breakdowns.  They are arguably the first deathcore band.",
+       "Chime hours | The term chime hours originated in the north of England and refers to one of several myths related to the time of one’s birth.  It was popularized by folklorist Ruth Tongue who also coined the terms “chime child” or “chime children”.  The idea behind this piece of folklore is that individuals born during certain hours of the day or night gain special abilities - although what these times are seems to be disputed depending on the individual source or location.  What abilities being born at these times grant also seem to range dramatically from source to source with talk of everything from being extraordinarily perceptive towards animals to being able to see ghosts.  There are claims of these abilities having at one time led to accusations of witchcraft.  It is also said that if chime children or other similarly gifted individuals make use of their abilities for selfish reasons rather than for the benefit of others they are to perish “miserably and spiritually”."
+      ],
+      "reasoning": "The claim identifies Friedrich Max Müller as the German-born philologist and Orientalist who lived in Britain, supported by Passage 1. However, the term \"Traanstheism\" mentioned in the claim is not directly addressed in any passage. Passage 1 references \"Transtheism\" being coined by either Paul Tillich or Heinrich Zimmer, which is close but not identical to the term in the claim. The context also notes that Heinrich Zimmer is a prominent scholar in Indian Philology after Müller, aligning with the claim’s reference to an Indologist. However, the specific term \"Traanstheism\" remains unverifiable due to discrepancies in spelling and lack of direct mention.",
+      "summary": "The claim correctly identifies Friedrich Max Müller as the German-born philologist and Orientalist in Britain, supported by Passage 1. However, the term \"Traanstheism\" is not explicitly confirmed in the passages, though \"Transtheism\" is mentioned as coined by Heinrich Zimmer. The reference to an Indologist aligns with Zimmer’s prominence in Indian Philology, but the specific term’s origin remains unverified due to spelling differences and absence of direct evidence."
+     },
+     {
+      "augmented": true,
+      "claim": "Blood and soil was the slogan that came about from this idea, a term German geographer and ethnographer Friedrich Ratzel became notable for first using. The concept's most extreme form was supported by the Nazi Party until the end of A world war.",
+      "context": "The slogan \"Blood and Soil\" (Blut und Boden) is associated with the Nazi Party's radicalization of Friedrich Ratzel's concept of \"Lebensraum\" (\"living space\"), which emphasized territorial expansion and racial purity. Ratzel's original idea of Lebensraum, later adopted by the Nazis, became a cornerstone of their ideology, promoting settler colonialism and the belief in Germanic racial superiority. This connection is supported by historical texts detailing the Nazi Party's use of \"Blood and Soil\" as a rallying cry for expansionist policies until the end of World War II.",
+      "passages": [
+       "Friedrich Ratzel | Friedrich Ratzel (August 30, 1844 – August 9, 1904) was a German geographer and ethnographer, notable for first using the term \"Lebensraum\" (\"living space\") in the sense that the National Socialists later would.",
+       "List of Nazi ideologues | This is a list of people whose ideas became part of Nazi ideology.  The ideas, writings, and speeches of these thinkers were incorporated into what became Nazism, including antisemitism, eugenics, racial hygiene, the concept of the master race, and Lebensraum.  The list includes people whose ideas were incorporated, even if they did not live in the Nazi era.",
+       "Hans Grimm | Hans Grimm (22 March 1875 – 29 September 1959 ) was a German writer.  The title of his 1926 novel \"Volk ohne Raum\" became a political slogan of the expansionist Nazi \"Lebensraum\" concept.",
+       "Blood and Soil | Blood and soil (German: \"Blut und Boden\" ) is a slogan expressing the nineteenth-century German idealization of a racially defined national body (\"blood\") united with a settlement area (\"soil\").  By it, rural and farm life forms are not only idealized as a counterweight to urban ones, but are also combined with racist and anti-Semitic ideas of a sedentary Germanic-Nordic peasantry as opposed to (specifically Jewish) nomadism.  The contemporary German concept Lebensraum, the belief that the German people needed to reclaim historically German areas of Eastern Europe into which they could expand, is tied to it.",
+       "Lebensraum | The German concept of Lebensraum (] , English: \"living space\" ) refers to policies and practices of settler colonialism which proliferated in Germany from the 1890s to the 1940s.  First popularized around 1901, \"Lebensraum\" became a geopolitical goal of Imperial Germany in World War I (1914–1918) originally, as the core element of the \"Septemberprogramm\" of territorial expansion. <ref name=\"E/N301\"> </ref> The most extreme form of this ideology was supported by the Nazi Party (NSDAP) and Nazi Germany until the end of World War II.",
+       "Rudolf Kjellén | Johan Rudolf Kjellén (] , 13 June 1864, Torsö – 14 November 1922, Uppsala) was a Swedish political scientist and politician who first coined the term \"geopolitics\".  His work was influenced by Friedrich Ratzel.  Along with Alexander von Humboldt, Karl Ritter, and Ratzel, Kjellén would lay the foundations for the German \"Geopolitik\" that would later be espoused prominently by General Karl Haushofer.",
+       "Spazio vitale | Spazio vitale (] , \"living space\") was the territorial expansionist concept of Italian Fascism.  It was defined in universal terms as \"that part of the globe over which extends either the vital requirements or expansionary impetus of a state with strong unitary organization which seeks to satisfy its needs by expanding beyond its national boundaries\".  It is similar to the German Nazi Party's concept of \"Lebensraum\"."
+      ],
+      "reasoning": "The claim connects the \"Blood and Soil\" (Blut und Boden) slogan to Friedrich Ratzel's concept of \"Lebensraum\" (\"living space\"), which the Nazi Party radicalized for expansionist and racist purposes. The context confirms this linkage, emphasizing how the Nazis adopted Ratzel's ideas to justify territorial expansion and racial superiority. Passages [1][4], and [5] directly tie Ratzel's original concept to the Nazi Party's extreme interpretation, while passage [4] explicitly states the slogan's association with racialized notions of Germanic-Nordic peasantry and anti-Semitic ideas. Passage [5] further clarifies that the Nazis' most extreme form of Lebensraum ideology persisted until WWII. These sources collectively validate the claim's assertion about the historical and ideological connections.",
+      "summary": "The \"Blood and Soil\" slogan emerged from Friedrich Ratzel's concept of \"Lebensraum,\" which the Nazi Party radicalized to promote territorial expansion, racial purity, and settler colonialism. The Nazis adopted this ideology until the end of World War II, linking it to anti-Semitic and racially defined notions of Germanic superiority."
+     },
+     {
+      "augmented": true,
+      "claim": "Sandi Simcha DuBowski directed a documentary released in 2001. The horror film Zeitgeist was not also released in 2001.",
+      "context": "The claim is partially supported: Sandi Simcha DuBowski did direct a 2001 documentary (*Trembling Before G-d*), but there is no information in the passages to confirm or deny the release year of *Zeitgeist*.",
+      "passages": [
+       "List of horror films of 2001 | A list of horror films released in 2001.",
+       "Zeitgeist EP | Zeitgeist EP is the second album released by Spanish/German rock band Frogcircus.  It was released on the German label Thorshammer shortly after moving from Las Palmas de Gran Canaria (Spain) to Berlin in early 2001.",
+       "Zeitgeist (film series) | Zeitgeist is a series of three documentary films released between 2007 and 2011 that present a number of conspiracy theories, as well as proposals for broad social and economic changes.",
+       "Zeitgeist Films | Zeitgeist Films is an American independent film distributor based in New York City founded in 1988 by co-Presidents Nancy Gerstman and Emily Russo.  Films distributed by Zeitgeist are strongly auteur-driven by directors such as Christopher Nolan, Guy Maddin, Atom Egoyan, Todd Haynes, Nuri Bilge Ceylan, Olivier Assayas, Abbas Kiarostami, Deepa Mehta, Jan Švankmajer and the Brothers Quay.  The expansive Zeitgeist film library includes \"Trouble the Water\", \"The Corporation\", \"Jellyfish\", \"Examined Life\", \"Into Great Silence\", Ten and Irma Vep.  In June 2008, the MoMA honored two decades of Zeitgeist successes with a month-long, twenty film retrospective entitled \"Zeitgeist: The Films of Our Time\", exhibiting the distributor's twenty most critically acclaimed, intellectually stimulating titles.",
+       "Unseen Evil | Unseen Evil is a 2001 supernatural horror film.  It was released on 12 November 2001.",
+       "The Harvest (2013 film) | The Harvest (released as Can't Come Out to Play in the UK) is a 2013 American horror thriller film released by IFC Films that was directed by John McNaughton.  It is the first feature film he has directed in over a decade (his last feature film being the 2001 movie \"Speaking of Sex\") and his first horror venture since \"Haeckel's Tale\", a 2006 episode of the horror series \"Masters of Horror\".  The movie had its world premiere on October 19, 2013, at the Chicago International Film Festival and follows a young girl (Natasha Calis) who befriends a seemingly lonely and confined boy her own age, only to fall afoul of his mother.",
+       "All Cheerleaders Die (2001 film) | All Cheerleaders Die is a 2001 American low-budget horror film that was written and directed by Lucky McKee and Chris Sivertson.  The film was released on January 27, 2001, and was later remade into a 2013 film by the same name.  It stars Chris Heinrich, who would serve as director of photography in the remake."
+      ],
+      "reasoning": "The claim is partially supported. Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, as confirmed by the context. Regarding *Zeitgeist*, the passages clarify that the film series was released between 2007 and 2011 (passage 3), directly contradicting the claim that it was released in 2001. The mention of a 2001 *Zeitgeist* EP (passage 2) refers to a music album, not the film, so it does not support the claim about the film's release year. Thus, the claim is validated for the documentary but refuted for the *Zeitgeist* film.",
+      "summary": "The claim is partially correct: Sandi Simcha DuBowski directed a 2001 documentary (*Trembling Before G-d*), but *Zeitgeist* (the film series) was not released in 2001, as it premiered between 2007 and 2011. The 2001 *Zeitgeist* EP mentioned in the passages refers to a music album, not the film."
+     }
+    ]
+   }
+  },
+  "M-D": {
+   "instructions": {
+    "create_query_hop2.predict": "Given the fields `claim` and `summary_1`, generate a detailed reasoning explanation that documents the logical process of refining the query based on discrepancies identified in the summary. Then produce a focused query that explicitly addresses the factual errors, ambiguities, or contextual gaps highlighted in the summary, ensuring it enables targeted information retrieval to further validate the claim. The query should prioritize clarifying conflicting information, resolving entity ambiguity, and verifying weighted evidence.",
+    "create_query_hop3.predict": "As a fact-checking expert tasked with resolving high-stakes factual disputes, you must generate a precise query that synthesizes the original claim with the conflicting insights from Summary 1 and Summary 2. Your query must explicitly address the discrepancies between the summaries, clarify ambiguities in entity relationships, and pinpoint the specific evidence needed to resolve whether the claim is accurate or misleading. The query should be structured to uncover the exact nature of the contradiction and guide retrieval of definitive evidence.",
+    "summarize1.predict": "Analyze the claim in the context of the provided passages, critically evaluate the evidence, and produce a concise summary that includes a verdict (true, false, or inconclusive) along with explicit references to the supporting or conflicting passages. Additionally, provide a step-by-step reasoning process that explains how the summary was constructed, ensuring transparency in the evaluation of the claim against the evidence.",
+    "summarize2.predict": "Given the `claim`, `context`, and `passages`, produce a comprehensive `summary` that validates or refutes the claim by analyzing the alignment between the claim and the provided evidence. Begin with a `reasoning` step that: 1) identifies supporting and conflicting information in the context and passages, 2) resolves entity ambiguities or contradictions, 3) evaluates the weight and reliability of evidence, and 4) traces temporal/hierarchical relationships. Clearly state whether the claim is supported, contradicted, or partially verified, citing specific passages. Ensure the summary synthesizes all critical evidence while addressing gaps or unverifiable elements in the claim."
+   }
+  }
+ }
+}

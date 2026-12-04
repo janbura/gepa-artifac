@@ -1,0 +1,875 @@
+{
+ "task": "hover",
+ "seed": 0,
+ "lm_config_from": "results/table1_h100/seed_0/hoverBench_HoverMultiHop_GEPA_qwen3-8b",
+ "programs": {
+  "B": {},
+  "G": {
+   "instructions": {
+    "create_query_hop2.predict": "Your task is to generate a query that identifies discrepancies or unsupported claims in the `claim` by cross-referencing it with the `summary_1`. Follow these steps to ensure precision, relevance, and retrieval of evidence:  \n\n### **Core Requirements**  \n1. **Identify Discrepancies or Unsupported Claims**:  \n   - If the `summary_1` confirms part of the `claim` but refutes another, prioritize the refuted component in the query.  \n   - If the `summary_1` lacks evidence for a specific detail (e.g., \"Space Cowboy\" in Example 2), explicitly include that detail in the query to target relevant documents.  \n\n2. **Focus on the Evidence Gap**:  \n   - Highlight the specific gap in the `summary_1` (e.g., missing connections, unsupported assertions, or conflicting information) that needs verification.  \n   - Use precise phrasing to bridge the gap (e.g., \"Is there evidence that [specific term] is linked to [claim element]?\" or \"Does [summary term] support or refute [claim element]?\").  \n\n3. **Incorporate Key Terms**:  \n   - Explicitly include **named entities** (e.g., names, titles, dates, works) and **contextual relationships** (e.g., authorship, collaboration, media titles) from the `summary_1` to ensure the query retrieves relevant evidence documents.  \n   - Ensure **both the claim’s subject** (e.g., \"actor,\" \"album,\" \"biography\") and **the summary’s key terms** (e.g., \"recurring character,\" \"Live on Stage,\" \"25 million copies\") are referenced.  \n\n4. **Explicitly Connect Claim Elements to Summary Context**:  \n   - Even if certain details (e.g., \"Lucille Ball\" in Example 3) are implied but not explicitly stated, explicitly link them to the summary’s context.  \n   - If the summary confirms the claim, focus on verifying the connection between the claim’s elements and the summary’s terms (e.g., \"Does the summary’s mention of [term] confirm [claim element] as stated?\").  \n\n### **Generalizable Strategy**  \n- **Prioritize Refuted Components**: When the summary confirms part of the claim but refutes another, structure the query to focus on the refuted part (e.g., \"Does [summary term] contradict [claim element]?\").  \n- **Include Specific Details**: If the summary lacks evidence for a specific detail (e.g., \"Vilnius Airport ceased operations in 2015\"), include that detail in the query to target relevant documents.  \n- **Use Precise Phrasing**: Frame the query to explicitly ask about the evidence gap (e.g., \"Is there evidence that [specific term] is linked to [claim element]?\" or \"Does [summary term] support [claim element] as stated?\").  \n\n### **Domain-Specific Notes**  \n- **Named Entities**: Always include names, titles, dates, and specific works from the summary (e.g., \"Beulah Annan,\" \"The King of Chutzpah,\" \"Lucy in the Afternoon\").  \n- **Contextual Relationships**: Explicitly reference relationships (e.g., authorship, collaboration, media titles) to ensure the query aligns with the summary’s context.  \n- **Avoid Omissions**: Ensure all key terms from the summary are included in the query, even if they are not explicitly mentioned in the claim (e.g., include \"Georges Bataille\" in Example 3 to retrieve evidence about his nationality).  \n\n### **Example of Effective Query Structure**  \n\"Is there evidence that [specific term from summary] supports or refutes [claim element], and does [key term from summary] confirm [claim’s subject] as stated?\"  \n```",
+    "create_query_hop3.predict": "Given the fields `claim`, `summary_1`, and `summary_2`, generate a precise `query` that identifies the **specific evidence** required to validate or refute the claim.  \n\n### Task Details:  \n1. **Analyze the claim** and the two summaries to identify **discrepancies**, **missing evidence**, or **conflicting interpretations**.  \n2. **Focus on key entities** (e.g., names, dates, roles, relationships) mentioned in the summaries that are **unverified** or **not explicitly confirmed** in the claim.  \n3. **Formulate a query** that explicitly asks about these entities or their relationships, ensuring it retrieves the **critical evidence** from the source material (e.g., \"Was Martin Flavin confirmed as a novelist?\" or \"Did the passages state Peter Benchley’s authorship?\").  \n4. **Avoid vague phrasing** (e.g., \"Is the claim supported?\") and instead **target specific gaps** highlighted in the summaries.  \n\n### Domain-Specific Guidance:  \n- **Prioritize entities** like names, titles, dates, or roles that are **central to the claim** but **unverified** in the summaries.  \n- If summaries conflict (e.g., one says \"partially supported\" and another says \"unsupported\"), the query should address the **conflicting points** directly (e.g., \"Did the passages explicitly confirm David Loughery’s membership in the Iowa Playwrights Workshop?\").  \n- Use **precise language** to ensure the query aligns with the **evidence retrieval needs** of the summaries (e.g., \"Were the directors of *Batman: Mask of the Phantasm* listed as producers of *Avengers Assemble*?\").  \n\n### Generalizable Strategy:  \n- **Extract key elements** from the claim and summaries.  \n- **Identify unconfirmed or missing details** in the summaries.  \n- **Frame the query** as a direct question about these elements to ensure the evidence is retrieved."
+   }
+  },
+  "M": {
+   "instructions": {
+    "create_query_hop2.predict": "Given the claim and the first summary, generate a query that challenges or clarifies the claim by incorporating insights from the summary. The query should present a nuanced question that probes the claim's validity, explicitly referencing key facts from the summary to guide further evidence retrieval. Structure the query to ask for confirmation or contradiction of specific assertions mentioned in the summary.",
+    "create_query_hop3.predict": "Given the fields `claim`, `summary_1`, and `summary_2`, generate a structured reasoning process that connects the claim to the evidence in the summaries, identifying logical relationships and potential gaps. Then formulate a focused query that tests the claim's validity based on the accumulated evidence, ensuring it directly addresses the claim's assertions and leverages the summaries' key points.",
+    "summarize1.predict": "You are a fact-checker tasked with evaluating the validity of a claim by analyzing it in conjunction with provided passages. Given the fields `claim` and `passages`, generate a detailed reasoning process that systematically examines the claim's accuracy, identifies contradictions or supporting evidence from the passages, and produce a concise summary that captures the key findings and conclusions of your analysis.",
+    "summarize2.predict": "Given the fields `claim`, `context`, and `passages`, analyze the claim's validity by cross-referencing the context and supporting passages. Identify supporting evidence, conflicting information, and numerical values (0-3) in the passages. Construct a structured summary that explicitly states whether the claim is supported or corrected, incorporating multi-hop reasoning to reconcile discrepancies and cite specific passage details to justify your conclusion."
+   },
+   "demos": {
+    "create_query_hop2.predict": [
+     {
+      "augmented": true,
+      "claim": "Sandi Simcha DuBowski directed a documentary released in 2001. The horror film Zeitgeist was not also released in 2001.",
+      "summary_1": "Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, as confirmed by the passages. However, there is no mention of the film *Zeitgeist* in the provided passages, so its release year cannot be confirmed or denied.",
+      "reasoning": "The summary confirms that Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, aligning with the claim. However, the summary does not mention *Zeitgeist* at all, so there is no evidence to support or refute its release year. The claim’s second assertion about *Zeitgeist* cannot be verified from the provided information.",
+      "query": "Based on the summary, can we confirm or deny the release year of the film *Zeitgeist*?"
+     },
+     {
+      "claim": "The film Roger Yuan appeared in was the directorial debut of an American film director. The director's other credits include Showtime, and Marmaduke.",
+      "supporting_facts": [
+       {
+        "key": "Shanghai Noon",
+        "value": 2
+       },
+       {
+        "key": "Tom Dey",
+        "value": 0
+       },
+       {
+        "key": "Tom Dey",
+        "value": 1
+       },
+       {
+        "key": "Roger Yuan",
+        "value": 1
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "The actor who starred in a main role on A Lua Me Disse received the Netflix nomination for playing the lead role of \"The King of Cocaine\".",
+      "supporting_facts": [
+       {
+        "key": "Wagner Moura",
+        "value": 3
+       },
+       {
+        "key": "Pablo Escobar",
+        "value": 2
+       },
+       {
+        "key": "A Lua Me Disse",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "A songwriter who was born in 1964 wrote  the title song for an album by Audra McDonald. Elana Shaddow appeared in this songwriter's play Best Score and Best Orchestrations.",
+      "supporting_facts": [
+       {
+        "key": "How Glory Goes",
+        "value": 0
+       },
+       {
+        "key": "How Glory Goes",
+        "value": 2
+       },
+       {
+        "key": "Adam Guettel",
+        "value": 0
+       },
+       {
+        "key": "Elena Shaddow",
+        "value": 6
+       }
+      ],
+      "label": 0
+     }
+    ],
+    "create_query_hop3.predict": [
+     {
+      "augmented": true,
+      "claim": "Richard Dafydd Vivian Llewellyn was born before the author of the historical-mystery novel Stone's Fall.",
+      "summary_1": "The claim cannot be confirmed due to lack of Iain Pears' birth date in the provided passages. Richard Llewellyn's birth year (1906) is known, but the author of \"Stone's Fall\" (Iain Pears) lacks a stated birth date for comparison.",
+      "summary_2": "The claim cannot be confirmed because the name \"Richard Dafydd Vivian Llewellyn\" is not explicitly linked to Richard Llewellyn's birth year (1906), and while Iain Pears' birth date (1955) is known, the relationship between the names remains unclear.",
+      "reasoning": "The claim cannot be confirmed because the birth date of Iain Pears (the author of \"Stone's Fall\") is not explicitly provided in the summaries, despite references to Richard Llewellyn's birth year (1906) and later inferred information about Iain Pears' birth year (1955). The name \"Richard Dafydd Vivian Llewellyn\" remains ambiguously linked to Richard Llewellyn, creating uncertainty about whether the claim involves a direct comparison between the two individuals.",
+      "query": "What is the exact birth date of Iain Pears, and how is \"Richard Dafydd Vivian Llewellyn\" definitively connected to Richard Llewellyn or the author of \"Stone's Fall\"?"
+     },
+     {
+      "claim": "Boris Diaw partner in the 1980 French Open – Mixed Doubles and Larisa Neiland are former professional athletes of professional tennis.",
+      "supporting_facts": [
+       {
+        "key": "Renáta Tomanová",
+        "value": 0
+       },
+       {
+        "key": "Larisa Neiland",
+        "value": 0
+       },
+       {
+        "key": "1980 French Open – Mixed Doubles",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "The railway that reopened the Broadfield train station line is part of Summerseat and does not run between Heywood and Rawtenstall.",
+      "supporting_facts": [
+       {
+        "key": "Summerseat railway station",
+        "value": 0
+       },
+       {
+        "key": "Summerseat railway station",
+        "value": 1
+       },
+       {
+        "key": "East Lancashire Railway",
+        "value": 0
+       },
+       {
+        "key": "Broadfield railway station",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "AirBaltic's has bases at Tallinn Airport and the airport that ceased operations in 2015, with the airport code of IATA: VNO, ICAO: EYVI.",
+      "supporting_facts": [
+       {
+        "key": "Air Lituanica",
+        "value": 0
+       },
+       {
+        "key": "Air Lituanica",
+        "value": 1
+       },
+       {
+        "key": "Vilnius Airport",
+        "value": 0
+       },
+       {
+        "key": "AirBaltic",
+        "value": 1
+       }
+      ],
+      "label": 1
+     }
+    ],
+    "summarize1.predict": [
+     {
+      "augmented": true,
+      "claim": "The city containing the Parafield railway station is not very near the airport and the Mawson Lakes campus of the University of South Australia.",
+      "passages": [
+       "Parafield Airport | Parafield Airport (ICAO: YPPF) is on the edge of the residential suburb of Parafield, South Australia, 18 km north of the Adelaide city centre and adjacent to the Mawson Lakes campus of the University of South Australia.  It is Adelaide's second airport and the fifth busiest airport in Australia by aircraft movements.  Although owned by the Government of Australia, the airport is leased to and managed independently by Parafield Airport Ltd., a wholly owned subsidiary of Adelaide Airport Limited.",
+       "Mawson Lakes, South Australia | Mawson Lakes is a residential suburb in the City of Salisbury, Adelaide, Australia.  Named in honor of Sir Douglas Mawson, it has a census area population of 10,872 people.  The suburb is located in the northern suburbs of Adelaide around 12 km north of the Central business district.  Much of the suburb was previously known as The Levels, and was a non-residential area, housing a campus of the University of South Australia and Technology Park Adelaide.",
+       "Parafield Gardens railway station | Parafield Gardens railway station is located on the Gawler Central line.  Situated adjacent to Parafield Airport, in the northern Adelaide suburb of Parafield Gardens, it is 16.6 km from Adelaide station.",
+       "Greenfields railway station | Greenfields railway station is located on the Gawler Central line.  Situated adjacent to Parafield Airport, in the northern Adelaide suburb of Parafield, it is 15.5 km from Adelaide station.",
+       "Arkaroola | Arkaroola is the common name for the \"Arkaroola Wilderness Sanctuary\", a wildlife sanctuary situated on 610 km2 of freehold and pastoral lease land in South Australia.  It is located 700 km north of the Adelaide city centre in the Northern Flinders Ranges, adjacent to the Vulkathunha-Gammon Ranges National Park and the Mawson Plateau.  The most common way to get there is by car, but air travel can be chartered from Parafield Airport, Adelaide Airport or Aldinga Airfield.  It was used as a location set the 2002 film \"The Tracker\".",
+       "Parafield, South Australia | Parafield is a non-residential suburb of Adelaide approximately 15 km to 18 km north of the CBD.  The suburb is essentially contiguous with Parafield Airport.  There are airport related businesses in the terminal and hangar area of the airport, and a general commercial area in the corner of Kings and Main North Roads.",
+       "Future Industries Institute | The Future Industries Institute is a research institute created by the University of South Australia in 2015 in academic partnership with University College London.  It is housed on the University of South Australia's Mawson Lakes campus, and was created to deliver \"informed, industry-connected research and innovation in engineering and the physical sciences.\""
+      ],
+      "reasoning": "The claim states that the city containing the Parafield railway station is not near the airport and the Mawson Lakes campus. However, the passages clarify that Parafield Airport is adjacent to the Mawson Lakes campus and located 18 km north of Adelaide's city centre. Parafield Gardens and Greenfields railway stations are explicitly described as being adjacent to Parafield Airport. Since Parafield is part of Adelaide, the railway station is geographically close to both the airport and the campus. The claim is therefore false.",
+      "summary": "The city of Adelaide, which contains the Parafield railway station, is actually very near both Parafield Airport and the Mawson Lakes campus of the University of South Australia. The railway stations are adjacent to the airport, and the airport is adjacent to the campus, making the claim incorrect."
+     },
+     {
+      "augmented": true,
+      "claim": "The Austrian music magazine Hit Parader that ran from 1942 to 2008 had a compilation album \"The Wild Bunch\" by Antix (band) in May 1984. It ranked Ann Wilson as one of the \"Top Heavy Metal Vocalists of All Time\".",
+      "passages": [
+       "Ann Wilson | Ann Dustin Wilson (born June 19, 1950) is an American musician, best known as the lead singer and songwriter of the hard rock band Heart.  Wilson was listed as one of the \"Top Heavy Metal Vocalists of All Time\" by \"Hit Parader\" magazine in 2006.  Wilson has a dramatic soprano vocal range.",
+       "Antix (band) | Antix was a band from Los Angeles California that formed in 1982 and signed with then Great White roadie Jeff Gordon.  In 1984 the band had managed to secure a deal to do an EP (Get Up Get Happy) and have it marketed by Enigma Records.  On top of that they got Don Dokken and Jeff Pilson to produce it.  Dokken was recording \"Tooth and Nail\" during the day and Don and Pilson would work with Antix in the evening.  In 1984 the song \"Daze Gone By\" appeared on Hit Parader magazine's compilation album \"The Wild Bunch\" along with such bands as Slayer, Lizzy Borden, Megadeth, Anthrax, Raven and Grim Reaper.  In 1986 the band recruited bass player Robin Houde and guitarists Jesse (J.R.) Curtis and Jaye Paul into the band replacing B.J. Norris, Greg Clewley, and eventually Jace White, who went on to form the band \"Serious Pleasure\", which he was the lead singer and lead guitarist for.  J.R. Curtis had been playing in the band Brazil with vocalist Scott Kidd \"aka\"",
+       "Geoff Tate | Geoff Tate (born Jeffrey Wayne Tate, January 14, 1959; he later changed his first name to Geoffery or Geoffrey) is a German-born American singer and musician.  He rose to fame with the progressive metal band Queensrÿche, who had commercial success with their 1988 album \"\" and 1990 album \"Empire\".  Tate is ranked fourteenth on \"Hit Parader\"' s list of the 100 Greatest Metal Vocalists of All Time.  He was voted No. 2 on \"That Metal Show's\" top 5 hard rock vocalists of the 1980s.  In 2012, he won the Vegas Rocks!  Magazine Music Award for \"Voice in Progressive Heavy Metal\".  In 2015, he placed ninth on OC Weekly's list of the 10 Best High-Pitched Metal Singers.  After his farewell tour as Queensrÿche, he renamed his band , after the Queensrÿche .",
+       "Klaus Meine | Klaus Meine (born 25 May 1948) is a German vocalist, best known as the lead singer of the hard rock band Scorpions.  He and guitarist Rudolf Schenker are the only two members of the group to appear on every Scorpions album.  Meine was placed at #22 on Hit Parader's Top Heavy Metal Vocalists of All Time list in 2006.",
+       "Hit Parader | Hit Parader was an American music magazine that operated between 1942 and 2008.  A monthly publication, it was a general popular music title until the 1980s, when its focus turned to the genres of hard rock and heavy metal. <ref name=\"RBP/HP\"> </ref> The magazine reached its peak during the 1980s as heavy metal music achieved high levels of popularity and commercial success.",
+       "Dee Snider | Daniel \"Dee\" Snider (born March 15, 1955) is an American singer-songwriter, screenwriter, radio personality, and actor.  Snider came to prominence in the early 1980s as lead singer of the heavy metal band Twisted Sister.  He was ranked 83 in the \"Hit Parader\"<nowiki>'</nowiki>s Top 100 Metal Vocalists of All Time.",
+       "Keep Away (song) | \"Keep Away\" is the second single by alternative metal band Godsmack.  It was released on the band's first studio album \"Godsmack\".  \"Keep Away\" was inducted into the \"Top 100 Greatest Rock\" songs labeled under \"Guitar Legends\".  The song is ranked No. 54 in Hit Parader's 100 heavy metal top songs all-time.  An acoustic version was included on \"The Other Side\".  A live version is included on the album from Woodstock 1999."
+      ],
+      "reasoning": "The claim contains inaccuracies. While the Hit Parader magazine (an American publication, not Austrian) did feature Antix's \"Daze Gone By\" on its 1984 compilation \"The Wild Bunch\" (passage [2]), the claim incorrectly attributes the ranking of Ann Wilson as a \"Top Heavy Metal Vocalist\" to this album. Passage [1] clarifies that Ann Wilson was ranked in Hit Parader's \"Top Heavy Metal Vocalists of All Time\" list in **2006**, not in connection to the 1984 album. The claim also misrepresents the magazine's origin (Austrian vs. American) and conflates the album's release year with the ranking date.",
+      "summary": "The Hit Parader (American, 1942–2008) included Antix's \"Daze Gone By\" on its 1984 compilation \"The Wild Bunch,\" but Ann Wilson's 2006 ranking as a \"Top Heavy Metal Vocalist\" (per passage [1]) is unrelated to the album. The claim incorrectly identifies the magazine as Austrian and links the ranking to the 1984 album."
+     },
+     {
+      "augmented": true,
+      "claim": "The album Violent Restitution is dedicated to the late actor whose birth name was Charles Dennis Buchinsky. He was part of the Leslie Nielsen comedy.",
+      "passages": [
+       "Violent Restitution | Violent Restitution is the fifth full-length album from the Canadian speed/thrash metal band Razor released in 1988.  It is the first album to feature Rob Mills on drums and Dave Carlo's brother Adam on bass and the last one to feature Stace \"Sheepdog\" McLaren on vocals.  The album is dedicated to late actor Charles Bronson.",
+       "Charles Bronson | Charles Bronson (born Charles Dennis Buchinsky; Lithuanian: \"Karolis Dionyzas Bučinskis\" ; November 3, 1921 – August 30, 2003) was an American actor.",
+       "Stage 13 | Stage 13, is a 30-minute American anthology television series produced and directed and hosted by Wyllis Cooper.  Ten episodes aired on CBS in 1950.  Featured actors included Leslie Nielsen.  Actor Dennis Patrick played one of the first vampires on TV, in an episode of \"Stage 13\".",
+       "The Waterman Movie | The Waterman Movie is an unfinished independent Flash animated comedy film based on the web series \"Waterman\" and was in a state of financial difficulty.  The film was announced on March 16, 2007 via a blog which was posted on Waterman Studios' official site, stating that a film of the popular series \"Waterman\" would be made.  The film will feature the voice of comedic actor Leslie Nielsen.  Nielsen died on November 28, 2010, but had already completed recording for his part in the film.",
+       "Leslie Nielsen | Leslie William Nielsen, OC (11 February 192628 November 2010) was a Canadian actor, comedian, and producer.  He appeared in more than 100 films and 150 television programs, portraying more than 220 characters.",
+       "Allan A. Goldstein | Allan A. Goldstein (born May 23, 1949) is an American film director and screenwriter, perhaps best known for directing the Charles Bronson vehicle \"\" and the Leslie Nielsen comedy \"\".",
+       "Erik Nielsen | Erik Hersholt Nielsen PC DFC QC (February 24, 1924 – September 4, 2008) was a Canadian politician, and longtime Progressive Conservative Member of Parliament for Yukon.  He was brother of actor Leslie Nielsen."
+      ],
+      "reasoning": "The claim states that the album \"Violent Restitution\" is dedicated to an actor whose birth name was Charles Dennis Buchinsky and who was part of the Leslie Nielsen comedy. Passage 1 confirms the album is dedicated to Charles Bronson, and passage 2 explicitly states Charles Bronson's birth name was Charles Dennis Buchinsky. However, there is no direct evidence in the passages linking Charles Bronson to Leslie Nielsen's comedy work. While Leslie Nielsen is mentioned in passages 3, 5, and 7, and Charles Bronson is referenced in passage 6, the connection between them as \"part of the Leslie Nielsen comedy\" is not substantiated by the provided texts. The claim conflates Charles Bronson's dedication to the album with an unverified association to Leslie Nielsen's comedy.",
+      "summary": "The album \"Violent Restitution\" is dedicated to Charles Bronson, whose birth name was Charles Dennis Buchinsky. However, the assertion that he was part of the Leslie Nielsen comedy is not supported by the provided passages, as no direct connection between Bronson and Nielsen's comedic work is explicitly stated."
+     },
+     {
+      "augmented": true,
+      "claim": "The route that runs along East Jaffrey Historic District runs between two districts, one of which is found in Cheshire County, New Hampshire, United States with the population of about 2000 and is named Marlborough.",
+      "passages": [
+       "East Jaffrey Historic District | The East Jaffrey Historic District is a historic district running roughly along NH Route 124 (Main Street) through Jaffrey, New Hampshire.  It encompasses what is now the economic and civic heart of the town, centered on the Jaffrey Mills and the crossing of the Contoocook River by Route 124.  It extends as far west as St. Patrick's Church beyond Charlonne Street and as far east as the US Post Office building at Route 124 and Ellison Street.  To the north it extends along Peterborough Street (United States Route 202) to Christian Court, and to the south it extends along River Street (also US 202) and School Street to their junction.  The district includes early 19th-century residential structures, as well as industrial buildings and housing associated with the Jaffrey Mills which arose in the mid-19th century.  The area was known as \"East Jaffrey\" prior to its rise in economic ascendancy over what is now Jaffrey Center, the center of Jaffrey when it was chartered in 1773.",
+       "Jaffrey Airport–Silver Ranch | Jaffrey Airport–Silver Ranch is a public use airport in Cheshire County, New Hampshire, United States.  It is owned by the Jaffrey Municipal Airport Development Corp. and is located one nautical mile (1.85 km) southeast of the central business district of Jaffrey, New Hampshire.  It is included in the Federal Aviation Administration (FAA) National Plan of Integrated Airport Systems for 2017–2021, in which it is categorized as a general aviation facility.",
+       "Jaffrey Center Historic District | The Jaffrey Center Historic District encompasses the traditional civic heart of the small town of Jaffrey, New Hampshire.  The district lies to the west of the Jaffrey's main business district, extending along Main Street (New Hampshire Route 124) from Harkness Road to the Jaffrey Common, and along Thorndike Pond Road northward from Main Street.  The district retains the feel of an 18th-19th century rural village, and includes elements dating to shortly after the town's incorporation in 1773.  The old burying ground was established in 1774, and the old meeting house (now a cultural center) was raised in 1775.  The district includes 19th century school houses, and houses that were built in the 18th and 19th centuries, in predominantly Georgian, Federal, and Greek Revival styles.  One of the town's early industries is also represented, in the remnants of a tannery established c. 1810 at the east end of the district.",
+       "Dublin Pond | Dublin Pond or Dublin Lake is a 236 acre water body located in Cheshire County in southwestern New Hampshire, United States, in the town of Dublin.  The pond lies at an elevation of 451 m above sea level, near the height of land between the Connecticut River/Long Island Sound watershed to the west and the Merrimack River/Gulf of Maine watershed to the east.  Water from Dublin Pond flows west through a series of lakes into Minnewawa Brook, a tributary of the Ashuelot River, which flows to the Connecticut River at Hinsdale, New Hampshire.  New Hampshire Route 101, a two-lane highway, runs along the northern shore of the lake, and the town center of Dublin is less than one mile to the east.",
+       "Jaffrey, New Hampshire | Jaffrey is a town in Cheshire County, New Hampshire, United States.  The population was 5,457 at the 2010 census.",
+       "Jaffrey (CDP), New Hampshire | Jaffrey is a census-designated place (CDP) and the main village in the town of Jaffrey in Cheshire County, New Hampshire, United States.  The population of the CDP was 2,757 at the 2010 census, out of 5,457 people in the entire town of Jaffrey.",
+       "New Hampshire Route 124 | New Hampshire Route 124 (abbreviated NH 124) is a 28.083 mi east–west highway in southern New Hampshire, United States.  It runs from Marlborough to the Massachusetts border."
+      ],
+      "reasoning": "The claim states that the East Jaffrey Historic District route runs between two districts, one of which is Marlborough in Cheshire County with a population of ~2000. Passage 7 confirms that NH Route 124 (the route in question) runs from Marlborough to the Massachusetts border, supporting Marlborough as a terminus. However, the population of Marlborough is not explicitly stated in the passages. Passage 6 notes Jaffrey (CDP) has 2,757 residents, and passage 5 states the town of Jaffrey has 5,457 residents, but no specific population figure for Marlborough is provided. The claim’s population detail is unverified. The route connects East Jaffrey (within Jaffrey) to Jaffrey Center (another district in Jaffrey), both in Cheshire County, so the claim’s reference to \"two districts\" is accurate but does not involve a district outside Cheshire County.",
+      "summary": "The East Jaffrey Historic District route (NH Route 124) runs from Marlborough to the Massachusetts border, as stated in passage 7. While Marlborough is in Cheshire County, the population of ~2000 is not explicitly confirmed in the passages. The route connects East Jaffrey to Jaffrey Center, both within Cheshire County, making the claim’s reference to \"two districts\" accurate but the population detail unverified."
+     }
+    ],
+    "summarize2.predict": [
+     {
+      "augmented": true,
+      "claim": "The man that is linked to both the American Revolution film that has Hal Stalmaster in the lead role, and Magic Kingdom is Walt Disney Creative Entertainment.",
+      "context": "The claim is incorrect because \"Walt Disney Creative Entertainment\" is a company, not a person. While the company is linked to Magic Kingdom through events like \"Celebrate America\" and \"Wishes,\" there is no evidence in the passages that Hal Stalmaster (linked to *Johnny Tremain*) is connected to the company. The confusion arises from misidentifying an organization as an individual.",
+      "passages": [
+       "Hal Stalmaster | Harry Lapidus Stalmaster, known as Hal Stalmaster (born March 29, 1940), is an American former actor, known for his lead role in the 1957 Walt Disney film of the American Revolution \"Johnny Tremain\", based on the 1943 Esther Forbes novel of the same name.",
+       "Wishes: A Magical Gathering of Disney Dreams | Wishes: A Magical Gathering of Disney Dreams was a fireworks show at the Magic Kingdom theme park of Walt Disney World.  The show debuted at the park on October 9, 2003, and was developed by Walt Disney Creative Entertainment, under the direction of VP Parades & Spectaculars, Steve Davison, who was assigned to create a replacement for the 32-year-old \"Fantasy in the Sky\" fireworks.  Several variations of the show at Walt Disney World include \"Happy HalloWishes\" during \"Mickey's Not-So-Scary Halloween Party\", \"Holiday Wishes\" during \"Mickey's Very Merry Christmas Party\", and \"Magic, Music and Mayhem\" during the 2007 event \"Disney's Pirate and Princess Party\".  The version at Disneyland Park in Disneyland Paris premiered on July 16, 2005 and had its final show on August 25, 2007.  The show at the Magic Kingdom was sponsored by Pandora Jewelry.  On February 9, 2017 it was announced by the Disney Parks Blog that \"Wishes\" would conclude its 13 year run at the Magic Kingdom.  The show was presented for the last time on May 11, 2017 at the Magic Kingdom Park and was replaced by \"Happily Ever After\" on May 12, 2017.",
+       "Walt Disney Creative Entertainment | Walt Disney Creative Entertainment is the theatrical live entertainment production division of Walt Disney Imagineering, the design and development arm of Walt Disney Parks and Resorts, a segment and direct subsidiary of The Walt Disney Company.",
+       "Disney's Celebrate America | Disney's Celebrate America is a seasonal fireworks show that premiered on July 3, 2008 at the Magic Kingdom theme park in the Walt Disney World outside Orlando, Florida, and on July 4 of that same year at Disneyland in Anaheim, California.  The 15-minute show, produced by Walt Disney Creative Entertainment under creative director Steve Davison, celebrates the traditions, spirit and music of the United States of America, and is shown in lieu of the regular fireworks shows on both July 3 and 4 at Walt Disney World and Disneyland.  While both parks use the same soundtrack, the fireworks used are different, due to Anaheim's fireworks laws being more strict.",
+       "Magic Kingdom Resort Area | The Magic Kingdom Resort Area includes five resorts located along the shores of the Seven Seas Lagoon and Bay Lake, near the Magic Kingdom at the Walt Disney World Resort.  The area began with the opening of Disney's Contemporary Resort, Disney's Polynesian Resort and Disney's Fort Wilderness Resort & Campground.  The Walt Disney World Monorail System connects Disney's Contemporary Resort, Disney's Polynesian Village Resort and Disney's Grand Floridian Resort & Spa to the Transportation and Ticket Center and the Magic Kingdom.",
+       "Steve Davison | Steven \"Steve\" Davison is Lead Creative Executive of Parades and Spectaculars for Walt Disney Creative Entertainment, and is responsible for the overall creative direction of daytime parades, firework displays, and nighttime spectaculars at Walt Disney Parks and Resorts worldwide.  He created such shows as \"Believe... There's Magic in the Stars\", \"\", \"World of Color\", and \"Disney Dreams! \".",
+       "Magic Kingdom | Magic Kingdom is a theme park at the Walt Disney World Resort in Bay Lake, Florida, near Orlando.  Owned and operated by The Walt Disney Company through its Parks and Resorts division, the park opened on October 1, 1971, as the first of four theme parks at the resort.  Initialized by Walt Disney and designed by WED Enterprises, its layout and attractions are based on Disneyland Park in Anaheim, California, and is dedicated to fairy tales and Disney characters."
+      ],
+      "reasoning": "The claim is incorrect because it conflates an organization with an individual. Walt Disney Creative Entertainment is a company, not a person, and there is no evidence in the passages that Hal Stalmaster is connected to this organization. Hal Stalmaster is linked to the film *Johnny Tremain* (a Disney production), while Walt Disney Creative Entertainment is associated with Magic Kingdom through events like \"Wishes\" and \"Celebrate America.\" The confusion arises from misidentifying an organization as a person.",
+      "summary": "The claim incorrectly identifies Walt Disney Creative Entertainment (a company) as a person linked to both the *Johnny Tremain* film (featuring Hal Stalmaster) and Magic Kingdom. In reality, Hal Stalmaster is a person associated with Disney films, while Walt Disney Creative Entertainment is a corporate entity involved in Magic Kingdom events. The passages confirm no direct connection between Hal Stalmaster and the company."
+     },
+     {
+      "augmented": true,
+      "claim": "The logo that appears alongside the  slogan Dan Wieden coined has a value of $26 billion.",
+      "context": "The Nike Swoosh logo, which appears alongside the \"Just Do It\" slogan coined by Dan Wieden, is valued at $26 billion, as stated in passage [3].",
+      "passages": [
+       "Just Do It | Just Do It (stylized as JUST DO IT.)  is a trademark of shoe company Nike, and one of the core components of Nike's brand.  The slogan was coined in 1988 at an advertising agency meeting.  The founder of Wieden+Kennedy agency, Dan Wieden credits the inspiration for his \"Just Do It\" Nike slogan to Gary Gilmore’s last words: \"Let's do it.\"  The \"Just Do It\" campaign allowed Nike to further increase its share of the North American domestic sport-shoe business from 18% to 43%, (from $877 million to $9.2 billion in worldwide sales) from 1988 to 1998.  In many Nike-related situations, \"Just Do It\" appears alongside the Nike logo, known as the Swoosh.",
+       "Dan Wieden | Dan Wieden (born 1945) Pronounced \"Why-den,\" is an American advertising executive who co-founded Wieden+Kennedy and coined the Nike tagline \"Just Do It.\"",
+       "Swoosh | The Swoosh is the logo of American athletic shoe and clothing manufacturer Nike, Inc. Today, it has become one of the most recognizable brand logos in the world, and the most profitable, having a worth of $26 billion alone.",
+       "Carolyn Davidson | Carolyn Davidson is a graphic designer best known for designing the Nike \"swoosh\" logo.",
+       "Wieden+Kennedy | Wieden+Kennedy (W+K; pronounced WHY-den and KEN-edy; earlier spelled \"Wieden & Kennedy\") is an independently owned American advertising agency best known for its work for Nike.  Founded by Dan Wieden and David Kennedy, and headquartered in Portland, Oregon, it is one of the largest independently owned advertising agencies in the world.",
+       "Tag (advertisement) | Tag is a television and cinema advertisement launched by Nike Inc. in 2001 to promote its line of sportswear in the United States.  It was one of four pieces forming the television component of the $25m \"Play\" campaign, which had been running for several months.  \"Tag\" was created by advertising agency Wieden+Kennedy.  Production was handled by production company Gorgeous Enterprises, who assigned director Frank Budgen to oversee the project.  Filming took place in Toronto, Ontario.",
+       "Where do you want to go today? | “Where do you want to go today?”  was the title of Microsoft’s 2nd global image advertising campaign.  The broadcast, print and outdoor advertising campaign was launched in November 1994 through the advertising agency Wieden+Kennedy, the firm best known for its work on behalf of Nike, Inc..  The campaign, which \"The New York Times\" described as taking “a winsome, humanistic approach to demystifying technology”, had Microsoft spending $100 million through July 1995, of which $25 million would be spent during the holiday shopping season ending in December 1994."
+      ],
+      "reasoning": "The claim states that the logo accompanying the slogan coined by Dan Wieden has a value of $26 billion. The context explicitly identifies this logo as the Nike Swoosh, paired with the \"Just Do It\" slogan, and attributes the $26 billion valuation to passage [3]. Passage [3] directly states that the Swoosh is worth $26 billion, while passage [1] confirms the \"Just Do It\" slogan was coined by Dan Wieden and is associated with the Swoosh. Thus, the claim is supported by the explicit valuation in passage [3] and the contextual linkage between the slogan and logo.",
+      "summary": "The Nike Swoosh logo, which accompanies the \"Just Do It\" slogan coined by Dan Wieden, is valued at $26 billion, as stated in passage [3]."
+     },
+     {
+      "augmented": true,
+      "claim": "The album Violent Restitution is dedicated to the late actor whose birth name was Charles Dennis Buchinsky. He was part of the Leslie Nielsen comedy.",
+      "context": "The album \"Violent Restitution\" is dedicated to Charles Bronson, whose birth name was Charles Dennis Buchinsky. However, the assertion that he was part of the Leslie Nielsen comedy is not supported by the provided passages, as no direct connection between Bronson and Nielsen's comedic work is explicitly stated.",
+      "passages": [
+       "Violent Restitution | Violent Restitution is the fifth full-length album from the Canadian speed/thrash metal band Razor released in 1988.  It is the first album to feature Rob Mills on drums and Dave Carlo's brother Adam on bass and the last one to feature Stace \"Sheepdog\" McLaren on vocals.  The album is dedicated to late actor Charles Bronson.",
+       "Allan A. Goldstein | Allan A. Goldstein (born May 23, 1949) is an American film director and screenwriter, perhaps best known for directing the Charles Bronson vehicle \"\" and the Leslie Nielsen comedy \"\".",
+       "GLC: The Carnage Continues... | \"GLC: The Carnage Continues\" is an episode of the British television comedy series \"The Comic Strip Presents...\" broadcast on BBC2 in 1990.  It parodied a Hollywood telling of the 1980s takeover of the Greater London Council by Ken Livingstone and the subsequent disbanding of that body by Prime Minister Margaret Thatcher, re-imagining the story as a Charles Bronson / Sylvester Stallone-style action movie.  It is a spiritual successor to \"The Strike\", which involved the creation of a Hollywood version of the 1984 miners' strike (and actually features a joke about making a film on the GLC as a sequel to \"Strike\" - \"Don't tell me, you're going to get Charles Bronson to play Ken Livingstone\").",
+       "Criticism of the World Trade Organization | The stated aim of the World Trade Organization (WTO) is to \"ensure that trade flows as smoothly, predictably and freely as possible\".  However, it is important to note that the WTO does not claim to be a \"free market\" organization.  According to the WTO, it is \"sometimes described as a 'free trade' institution, but that is not entirely accurate.  The system does allow tariffs and, in limited circumstances, other forms of protection.  More accurately, it is a system of rules dedicated to open, fair and undistorted economic competition.\"  This compatibility to a certain degree of protection is proved, for example, by the fact that cartels like the OPEC have never been involved in trade disputes with the WTO, despite the evident contrast between their objectives.",
+       "The Waterman Movie | The Waterman Movie is an unfinished independent Flash animated comedy film based on the web series \"Waterman\" and was in a state of financial difficulty.  The film was announced on March 16, 2007 via a blog which was posted on Waterman Studios' official site, stating that a film of the popular series \"Waterman\" would be made.  The film will feature the voice of comedic actor Leslie Nielsen.  Nielsen died on November 28, 2010, but had already completed recording for his part in the film.",
+       "Kevin of the North | Kevin of the North is a 2001 Canadian comedy film directed by Bob Spiers.  It stars Skeet Ulrich, Natasha Henstridge, Leslie Nielsen, and Rik Mayall and is about an Alaskan Iditarod Trail Sled Dog Race in which Kevin Manley, whose grandfather has passed on and now must participate in the state's Iditarod Trail Sled Dog Race in order to prove he's worthy enough for his grandfather's estate.  The film was released to DVD in the United States with the alternate title of \"Chilly Dogs\" on February 4, 2003.",
+       "Bronson (film) | Bronson is a 2008 British fictionalized biographical crime film co-written and directed by Nicolas Winding Refn and starring Tom Hardy.  The film follows the life of notorious prisoner Michael Gordon Peterson, who was renamed Charles Bronson by his fight promoter.  Born into a respectable middle-class family, Peterson would nevertheless become one of the United Kingdom's most dangerous criminals, and is known for having spent almost his entire adult life in solitary confinement.  \"Bronson\" is narrated with humour, blurring the line between comedy and horror."
+      ],
+      "reasoning": "The claim states that the album \"Violent Restitution\" is dedicated to an actor whose birth name was Charles Dennis Buchinsky and who was part of the Leslie Nielsen comedy. Passage 1 confirms that the album is dedicated to Charles Bronson, whose birth name is indeed Charles Dennis Buchinsky. However, the assertion about Bronson being part of a Leslie Nielsen comedy is not supported by the passages. While Leslie Nielsen is mentioned in passages 5 and 6 (e.g., in *The Waterman Movie* and *Kevin of the North*), there is no direct connection between Bronson and Nielsen's comedic work in the provided text. Passage 7 references a film titled *Bronson*, but it is a crime biopic starring Tom Hardy, not a comedy involving Nielsen. Thus, the claim's second part lacks evidentiary support from the passages.",
+      "summary": "The album \"Violent Restitution\" is dedicated to Charles Bronson (born Charles Dennis Buchinsky), as confirmed by Passage 1. However, the claim that Bronson was part of a Leslie Nielsen comedy is unsupported by the passages, as no direct link between Bronson and Nielsen's comedic projects is provided."
+     },
+     {
+      "claim": "Willard Huyck directed a 1986 American science-fiction comedy. This film starred the director and star of A Thousand Junkies.",
+      "supporting_facts": [
+       {
+        "key": "Tommy Swerdlow",
+        "value": 0
+       },
+       {
+        "key": "Tommy Swerdlow",
+        "value": 1
+       },
+       {
+        "key": "Howard the Duck (film)",
+        "value": 0
+       },
+       {
+        "key": "A Thousand Junkies",
+        "value": 0
+       }
+      ],
+      "label": 1
+     }
+    ]
+   }
+  },
+  "G+D": {
+   "instructions": {
+    "create_query_hop2.predict": "Your task is to generate a query that identifies discrepancies or unsupported claims in the `claim` by cross-referencing it with the `summary_1`. Follow these steps to ensure precision, relevance, and retrieval of evidence:  \n\n### **Core Requirements**  \n1. **Identify Discrepancies or Unsupported Claims**:  \n   - If the `summary_1` confirms part of the `claim` but refutes another, prioritize the refuted component in the query.  \n   - If the `summary_1` lacks evidence for a specific detail (e.g., \"Space Cowboy\" in Example 2), explicitly include that detail in the query to target relevant documents.  \n\n2. **Focus on the Evidence Gap**:  \n   - Highlight the specific gap in the `summary_1` (e.g., missing connections, unsupported assertions, or conflicting information) that needs verification.  \n   - Use precise phrasing to bridge the gap (e.g., \"Is there evidence that [specific term] is linked to [claim element]?\" or \"Does [summary term] support or refute [claim element]?\").  \n\n3. **Incorporate Key Terms**:  \n   - Explicitly include **named entities** (e.g., names, titles, dates, works) and **contextual relationships** (e.g., authorship, collaboration, media titles) from the `summary_1` to ensure the query retrieves relevant evidence documents.  \n   - Ensure **both the claim’s subject** (e.g., \"actor,\" \"album,\" \"biography\") and **the summary’s key terms** (e.g., \"recurring character,\" \"Live on Stage,\" \"25 million copies\") are referenced.  \n\n4. **Explicitly Connect Claim Elements to Summary Context**:  \n   - Even if certain details (e.g., \"Lucille Ball\" in Example 3) are implied but not explicitly stated, explicitly link them to the summary’s context.  \n   - If the summary confirms the claim, focus on verifying the connection between the claim’s elements and the summary’s terms (e.g., \"Does the summary’s mention of [term] confirm [claim element] as stated?\").  \n\n### **Generalizable Strategy**  \n- **Prioritize Refuted Components**: When the summary confirms part of the claim but refutes another, structure the query to focus on the refuted part (e.g., \"Does [summary term] contradict [claim element]?\").  \n- **Include Specific Details**: If the summary lacks evidence for a specific detail (e.g., \"Vilnius Airport ceased operations in 2015\"), include that detail in the query to target relevant documents.  \n- **Use Precise Phrasing**: Frame the query to explicitly ask about the evidence gap (e.g., \"Is there evidence that [specific term] is linked to [claim element]?\" or \"Does [summary term] support [claim element] as stated?\").  \n\n### **Domain-Specific Notes**  \n- **Named Entities**: Always include names, titles, dates, and specific works from the summary (e.g., \"Beulah Annan,\" \"The King of Chutzpah,\" \"Lucy in the Afternoon\").  \n- **Contextual Relationships**: Explicitly reference relationships (e.g., authorship, collaboration, media titles) to ensure the query aligns with the summary’s context.  \n- **Avoid Omissions**: Ensure all key terms from the summary are included in the query, even if they are not explicitly mentioned in the claim (e.g., include \"Georges Bataille\" in Example 3 to retrieve evidence about his nationality).  \n\n### **Example of Effective Query Structure**  \n\"Is there evidence that [specific term from summary] supports or refutes [claim element], and does [key term from summary] confirm [claim’s subject] as stated?\"  \n```",
+    "create_query_hop3.predict": "Given the fields `claim`, `summary_1`, and `summary_2`, generate a precise `query` that identifies the **specific evidence** required to validate or refute the claim.  \n\n### Task Details:  \n1. **Analyze the claim** and the two summaries to identify **discrepancies**, **missing evidence**, or **conflicting interpretations**.  \n2. **Focus on key entities** (e.g., names, dates, roles, relationships) mentioned in the summaries that are **unverified** or **not explicitly confirmed** in the claim.  \n3. **Formulate a query** that explicitly asks about these entities or their relationships, ensuring it retrieves the **critical evidence** from the source material (e.g., \"Was Martin Flavin confirmed as a novelist?\" or \"Did the passages state Peter Benchley’s authorship?\").  \n4. **Avoid vague phrasing** (e.g., \"Is the claim supported?\") and instead **target specific gaps** highlighted in the summaries.  \n\n### Domain-Specific Guidance:  \n- **Prioritize entities** like names, titles, dates, or roles that are **central to the claim** but **unverified** in the summaries.  \n- If summaries conflict (e.g., one says \"partially supported\" and another says \"unsupported\"), the query should address the **conflicting points** directly (e.g., \"Did the passages explicitly confirm David Loughery’s membership in the Iowa Playwrights Workshop?\").  \n- Use **precise language** to ensure the query aligns with the **evidence retrieval needs** of the summaries (e.g., \"Were the directors of *Batman: Mask of the Phantasm* listed as producers of *Avengers Assemble*?\").  \n\n### Generalizable Strategy:  \n- **Extract key elements** from the claim and summaries.  \n- **Identify unconfirmed or missing details** in the summaries.  \n- **Frame the query** as a direct question about these elements to ensure the evidence is retrieved."
+   },
+   "demos": {
+    "create_query_hop2.predict": [
+     {
+      "augmented": true,
+      "claim": "Sandi Simcha DuBowski directed a documentary released in 2001. The horror film Zeitgeist was not also released in 2001.",
+      "summary_1": "Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, as confirmed by the passages. However, there is no mention of the film *Zeitgeist* in the provided passages, so its release year cannot be confirmed or denied.",
+      "reasoning": "The summary confirms that Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, aligning with the claim. However, the summary does not mention *Zeitgeist* at all, so there is no evidence to support or refute its release year. The claim’s second assertion about *Zeitgeist* cannot be verified from the provided information.",
+      "query": "Based on the summary, can we confirm or deny the release year of the film *Zeitgeist*?"
+     },
+     {
+      "claim": "The film Roger Yuan appeared in was the directorial debut of an American film director. The director's other credits include Showtime, and Marmaduke.",
+      "supporting_facts": [
+       {
+        "key": "Shanghai Noon",
+        "value": 2
+       },
+       {
+        "key": "Tom Dey",
+        "value": 0
+       },
+       {
+        "key": "Tom Dey",
+        "value": 1
+       },
+       {
+        "key": "Roger Yuan",
+        "value": 1
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "The actor who starred in a main role on A Lua Me Disse received the Netflix nomination for playing the lead role of \"The King of Cocaine\".",
+      "supporting_facts": [
+       {
+        "key": "Wagner Moura",
+        "value": 3
+       },
+       {
+        "key": "Pablo Escobar",
+        "value": 2
+       },
+       {
+        "key": "A Lua Me Disse",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "A songwriter who was born in 1964 wrote  the title song for an album by Audra McDonald. Elana Shaddow appeared in this songwriter's play Best Score and Best Orchestrations.",
+      "supporting_facts": [
+       {
+        "key": "How Glory Goes",
+        "value": 0
+       },
+       {
+        "key": "How Glory Goes",
+        "value": 2
+       },
+       {
+        "key": "Adam Guettel",
+        "value": 0
+       },
+       {
+        "key": "Elena Shaddow",
+        "value": 6
+       }
+      ],
+      "label": 0
+     }
+    ],
+    "create_query_hop3.predict": [
+     {
+      "augmented": true,
+      "claim": "Richard Dafydd Vivian Llewellyn was born before the author of the historical-mystery novel Stone's Fall.",
+      "summary_1": "The claim cannot be confirmed due to lack of Iain Pears' birth date in the provided passages. Richard Llewellyn's birth year (1906) is known, but the author of \"Stone's Fall\" (Iain Pears) lacks a stated birth date for comparison.",
+      "summary_2": "The claim cannot be confirmed because the name \"Richard Dafydd Vivian Llewellyn\" is not explicitly linked to Richard Llewellyn's birth year (1906), and while Iain Pears' birth date (1955) is known, the relationship between the names remains unclear.",
+      "reasoning": "The claim cannot be confirmed because the birth date of Iain Pears (the author of \"Stone's Fall\") is not explicitly provided in the summaries, despite references to Richard Llewellyn's birth year (1906) and later inferred information about Iain Pears' birth year (1955). The name \"Richard Dafydd Vivian Llewellyn\" remains ambiguously linked to Richard Llewellyn, creating uncertainty about whether the claim involves a direct comparison between the two individuals.",
+      "query": "What is the exact birth date of Iain Pears, and how is \"Richard Dafydd Vivian Llewellyn\" definitively connected to Richard Llewellyn or the author of \"Stone's Fall\"?"
+     },
+     {
+      "claim": "Boris Diaw partner in the 1980 French Open – Mixed Doubles and Larisa Neiland are former professional athletes of professional tennis.",
+      "supporting_facts": [
+       {
+        "key": "Renáta Tomanová",
+        "value": 0
+       },
+       {
+        "key": "Larisa Neiland",
+        "value": 0
+       },
+       {
+        "key": "1980 French Open – Mixed Doubles",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "The railway that reopened the Broadfield train station line is part of Summerseat and does not run between Heywood and Rawtenstall.",
+      "supporting_facts": [
+       {
+        "key": "Summerseat railway station",
+        "value": 0
+       },
+       {
+        "key": "Summerseat railway station",
+        "value": 1
+       },
+       {
+        "key": "East Lancashire Railway",
+        "value": 0
+       },
+       {
+        "key": "Broadfield railway station",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "AirBaltic's has bases at Tallinn Airport and the airport that ceased operations in 2015, with the airport code of IATA: VNO, ICAO: EYVI.",
+      "supporting_facts": [
+       {
+        "key": "Air Lituanica",
+        "value": 0
+       },
+       {
+        "key": "Air Lituanica",
+        "value": 1
+       },
+       {
+        "key": "Vilnius Airport",
+        "value": 0
+       },
+       {
+        "key": "AirBaltic",
+        "value": 1
+       }
+      ],
+      "label": 1
+     }
+    ],
+    "summarize1.predict": [
+     {
+      "augmented": true,
+      "claim": "The city containing the Parafield railway station is not very near the airport and the Mawson Lakes campus of the University of South Australia.",
+      "passages": [
+       "Parafield Airport | Parafield Airport (ICAO: YPPF) is on the edge of the residential suburb of Parafield, South Australia, 18 km north of the Adelaide city centre and adjacent to the Mawson Lakes campus of the University of South Australia.  It is Adelaide's second airport and the fifth busiest airport in Australia by aircraft movements.  Although owned by the Government of Australia, the airport is leased to and managed independently by Parafield Airport Ltd., a wholly owned subsidiary of Adelaide Airport Limited.",
+       "Mawson Lakes, South Australia | Mawson Lakes is a residential suburb in the City of Salisbury, Adelaide, Australia.  Named in honor of Sir Douglas Mawson, it has a census area population of 10,872 people.  The suburb is located in the northern suburbs of Adelaide around 12 km north of the Central business district.  Much of the suburb was previously known as The Levels, and was a non-residential area, housing a campus of the University of South Australia and Technology Park Adelaide.",
+       "Parafield Gardens railway station | Parafield Gardens railway station is located on the Gawler Central line.  Situated adjacent to Parafield Airport, in the northern Adelaide suburb of Parafield Gardens, it is 16.6 km from Adelaide station.",
+       "Greenfields railway station | Greenfields railway station is located on the Gawler Central line.  Situated adjacent to Parafield Airport, in the northern Adelaide suburb of Parafield, it is 15.5 km from Adelaide station.",
+       "Arkaroola | Arkaroola is the common name for the \"Arkaroola Wilderness Sanctuary\", a wildlife sanctuary situated on 610 km2 of freehold and pastoral lease land in South Australia.  It is located 700 km north of the Adelaide city centre in the Northern Flinders Ranges, adjacent to the Vulkathunha-Gammon Ranges National Park and the Mawson Plateau.  The most common way to get there is by car, but air travel can be chartered from Parafield Airport, Adelaide Airport or Aldinga Airfield.  It was used as a location set the 2002 film \"The Tracker\".",
+       "Parafield, South Australia | Parafield is a non-residential suburb of Adelaide approximately 15 km to 18 km north of the CBD.  The suburb is essentially contiguous with Parafield Airport.  There are airport related businesses in the terminal and hangar area of the airport, and a general commercial area in the corner of Kings and Main North Roads.",
+       "Future Industries Institute | The Future Industries Institute is a research institute created by the University of South Australia in 2015 in academic partnership with University College London.  It is housed on the University of South Australia's Mawson Lakes campus, and was created to deliver \"informed, industry-connected research and innovation in engineering and the physical sciences.\""
+      ],
+      "reasoning": "The claim states that the city containing the Parafield railway station is not near the airport and the Mawson Lakes campus. However, the passages clarify that Parafield Airport is adjacent to the Mawson Lakes campus and located 18 km north of Adelaide's city centre. Parafield Gardens and Greenfields railway stations are explicitly described as being adjacent to Parafield Airport. Since Parafield is part of Adelaide, the railway station is geographically close to both the airport and the campus. The claim is therefore false.",
+      "summary": "The city of Adelaide, which contains the Parafield railway station, is actually very near both Parafield Airport and the Mawson Lakes campus of the University of South Australia. The railway stations are adjacent to the airport, and the airport is adjacent to the campus, making the claim incorrect."
+     },
+     {
+      "augmented": true,
+      "claim": "The Austrian music magazine Hit Parader that ran from 1942 to 2008 had a compilation album \"The Wild Bunch\" by Antix (band) in May 1984. It ranked Ann Wilson as one of the \"Top Heavy Metal Vocalists of All Time\".",
+      "passages": [
+       "Ann Wilson | Ann Dustin Wilson (born June 19, 1950) is an American musician, best known as the lead singer and songwriter of the hard rock band Heart.  Wilson was listed as one of the \"Top Heavy Metal Vocalists of All Time\" by \"Hit Parader\" magazine in 2006.  Wilson has a dramatic soprano vocal range.",
+       "Antix (band) | Antix was a band from Los Angeles California that formed in 1982 and signed with then Great White roadie Jeff Gordon.  In 1984 the band had managed to secure a deal to do an EP (Get Up Get Happy) and have it marketed by Enigma Records.  On top of that they got Don Dokken and Jeff Pilson to produce it.  Dokken was recording \"Tooth and Nail\" during the day and Don and Pilson would work with Antix in the evening.  In 1984 the song \"Daze Gone By\" appeared on Hit Parader magazine's compilation album \"The Wild Bunch\" along with such bands as Slayer, Lizzy Borden, Megadeth, Anthrax, Raven and Grim Reaper.  In 1986 the band recruited bass player Robin Houde and guitarists Jesse (J.R.) Curtis and Jaye Paul into the band replacing B.J. Norris, Greg Clewley, and eventually Jace White, who went on to form the band \"Serious Pleasure\", which he was the lead singer and lead guitarist for.  J.R. Curtis had been playing in the band Brazil with vocalist Scott Kidd \"aka\"",
+       "Geoff Tate | Geoff Tate (born Jeffrey Wayne Tate, January 14, 1959; he later changed his first name to Geoffery or Geoffrey) is a German-born American singer and musician.  He rose to fame with the progressive metal band Queensrÿche, who had commercial success with their 1988 album \"\" and 1990 album \"Empire\".  Tate is ranked fourteenth on \"Hit Parader\"' s list of the 100 Greatest Metal Vocalists of All Time.  He was voted No. 2 on \"That Metal Show's\" top 5 hard rock vocalists of the 1980s.  In 2012, he won the Vegas Rocks!  Magazine Music Award for \"Voice in Progressive Heavy Metal\".  In 2015, he placed ninth on OC Weekly's list of the 10 Best High-Pitched Metal Singers.  After his farewell tour as Queensrÿche, he renamed his band , after the Queensrÿche .",
+       "Klaus Meine | Klaus Meine (born 25 May 1948) is a German vocalist, best known as the lead singer of the hard rock band Scorpions.  He and guitarist Rudolf Schenker are the only two members of the group to appear on every Scorpions album.  Meine was placed at #22 on Hit Parader's Top Heavy Metal Vocalists of All Time list in 2006.",
+       "Hit Parader | Hit Parader was an American music magazine that operated between 1942 and 2008.  A monthly publication, it was a general popular music title until the 1980s, when its focus turned to the genres of hard rock and heavy metal. <ref name=\"RBP/HP\"> </ref> The magazine reached its peak during the 1980s as heavy metal music achieved high levels of popularity and commercial success.",
+       "Dee Snider | Daniel \"Dee\" Snider (born March 15, 1955) is an American singer-songwriter, screenwriter, radio personality, and actor.  Snider came to prominence in the early 1980s as lead singer of the heavy metal band Twisted Sister.  He was ranked 83 in the \"Hit Parader\"<nowiki>'</nowiki>s Top 100 Metal Vocalists of All Time.",
+       "Keep Away (song) | \"Keep Away\" is the second single by alternative metal band Godsmack.  It was released on the band's first studio album \"Godsmack\".  \"Keep Away\" was inducted into the \"Top 100 Greatest Rock\" songs labeled under \"Guitar Legends\".  The song is ranked No. 54 in Hit Parader's 100 heavy metal top songs all-time.  An acoustic version was included on \"The Other Side\".  A live version is included on the album from Woodstock 1999."
+      ],
+      "reasoning": "The claim contains inaccuracies. While the Hit Parader magazine (an American publication, not Austrian) did feature Antix's \"Daze Gone By\" on its 1984 compilation \"The Wild Bunch\" (passage [2]), the claim incorrectly attributes the ranking of Ann Wilson as a \"Top Heavy Metal Vocalist\" to this album. Passage [1] clarifies that Ann Wilson was ranked in Hit Parader's \"Top Heavy Metal Vocalists of All Time\" list in **2006**, not in connection to the 1984 album. The claim also misrepresents the magazine's origin (Austrian vs. American) and conflates the album's release year with the ranking date.",
+      "summary": "The Hit Parader (American, 1942–2008) included Antix's \"Daze Gone By\" on its 1984 compilation \"The Wild Bunch,\" but Ann Wilson's 2006 ranking as a \"Top Heavy Metal Vocalist\" (per passage [1]) is unrelated to the album. The claim incorrectly identifies the magazine as Austrian and links the ranking to the 1984 album."
+     },
+     {
+      "augmented": true,
+      "claim": "The album Violent Restitution is dedicated to the late actor whose birth name was Charles Dennis Buchinsky. He was part of the Leslie Nielsen comedy.",
+      "passages": [
+       "Violent Restitution | Violent Restitution is the fifth full-length album from the Canadian speed/thrash metal band Razor released in 1988.  It is the first album to feature Rob Mills on drums and Dave Carlo's brother Adam on bass and the last one to feature Stace \"Sheepdog\" McLaren on vocals.  The album is dedicated to late actor Charles Bronson.",
+       "Charles Bronson | Charles Bronson (born Charles Dennis Buchinsky; Lithuanian: \"Karolis Dionyzas Bučinskis\" ; November 3, 1921 – August 30, 2003) was an American actor.",
+       "Stage 13 | Stage 13, is a 30-minute American anthology television series produced and directed and hosted by Wyllis Cooper.  Ten episodes aired on CBS in 1950.  Featured actors included Leslie Nielsen.  Actor Dennis Patrick played one of the first vampires on TV, in an episode of \"Stage 13\".",
+       "The Waterman Movie | The Waterman Movie is an unfinished independent Flash animated comedy film based on the web series \"Waterman\" and was in a state of financial difficulty.  The film was announced on March 16, 2007 via a blog which was posted on Waterman Studios' official site, stating that a film of the popular series \"Waterman\" would be made.  The film will feature the voice of comedic actor Leslie Nielsen.  Nielsen died on November 28, 2010, but had already completed recording for his part in the film.",
+       "Leslie Nielsen | Leslie William Nielsen, OC (11 February 192628 November 2010) was a Canadian actor, comedian, and producer.  He appeared in more than 100 films and 150 television programs, portraying more than 220 characters.",
+       "Allan A. Goldstein | Allan A. Goldstein (born May 23, 1949) is an American film director and screenwriter, perhaps best known for directing the Charles Bronson vehicle \"\" and the Leslie Nielsen comedy \"\".",
+       "Erik Nielsen | Erik Hersholt Nielsen PC DFC QC (February 24, 1924 – September 4, 2008) was a Canadian politician, and longtime Progressive Conservative Member of Parliament for Yukon.  He was brother of actor Leslie Nielsen."
+      ],
+      "reasoning": "The claim states that the album \"Violent Restitution\" is dedicated to an actor whose birth name was Charles Dennis Buchinsky and who was part of the Leslie Nielsen comedy. Passage 1 confirms the album is dedicated to Charles Bronson, and passage 2 explicitly states Charles Bronson's birth name was Charles Dennis Buchinsky. However, there is no direct evidence in the passages linking Charles Bronson to Leslie Nielsen's comedy work. While Leslie Nielsen is mentioned in passages 3, 5, and 7, and Charles Bronson is referenced in passage 6, the connection between them as \"part of the Leslie Nielsen comedy\" is not substantiated by the provided texts. The claim conflates Charles Bronson's dedication to the album with an unverified association to Leslie Nielsen's comedy.",
+      "summary": "The album \"Violent Restitution\" is dedicated to Charles Bronson, whose birth name was Charles Dennis Buchinsky. However, the assertion that he was part of the Leslie Nielsen comedy is not supported by the provided passages, as no direct connection between Bronson and Nielsen's comedic work is explicitly stated."
+     },
+     {
+      "augmented": true,
+      "claim": "The route that runs along East Jaffrey Historic District runs between two districts, one of which is found in Cheshire County, New Hampshire, United States with the population of about 2000 and is named Marlborough.",
+      "passages": [
+       "East Jaffrey Historic District | The East Jaffrey Historic District is a historic district running roughly along NH Route 124 (Main Street) through Jaffrey, New Hampshire.  It encompasses what is now the economic and civic heart of the town, centered on the Jaffrey Mills and the crossing of the Contoocook River by Route 124.  It extends as far west as St. Patrick's Church beyond Charlonne Street and as far east as the US Post Office building at Route 124 and Ellison Street.  To the north it extends along Peterborough Street (United States Route 202) to Christian Court, and to the south it extends along River Street (also US 202) and School Street to their junction.  The district includes early 19th-century residential structures, as well as industrial buildings and housing associated with the Jaffrey Mills which arose in the mid-19th century.  The area was known as \"East Jaffrey\" prior to its rise in economic ascendancy over what is now Jaffrey Center, the center of Jaffrey when it was chartered in 1773.",
+       "Jaffrey Airport–Silver Ranch | Jaffrey Airport–Silver Ranch is a public use airport in Cheshire County, New Hampshire, United States.  It is owned by the Jaffrey Municipal Airport Development Corp. and is located one nautical mile (1.85 km) southeast of the central business district of Jaffrey, New Hampshire.  It is included in the Federal Aviation Administration (FAA) National Plan of Integrated Airport Systems for 2017–2021, in which it is categorized as a general aviation facility.",
+       "Jaffrey Center Historic District | The Jaffrey Center Historic District encompasses the traditional civic heart of the small town of Jaffrey, New Hampshire.  The district lies to the west of the Jaffrey's main business district, extending along Main Street (New Hampshire Route 124) from Harkness Road to the Jaffrey Common, and along Thorndike Pond Road northward from Main Street.  The district retains the feel of an 18th-19th century rural village, and includes elements dating to shortly after the town's incorporation in 1773.  The old burying ground was established in 1774, and the old meeting house (now a cultural center) was raised in 1775.  The district includes 19th century school houses, and houses that were built in the 18th and 19th centuries, in predominantly Georgian, Federal, and Greek Revival styles.  One of the town's early industries is also represented, in the remnants of a tannery established c. 1810 at the east end of the district.",
+       "Dublin Pond | Dublin Pond or Dublin Lake is a 236 acre water body located in Cheshire County in southwestern New Hampshire, United States, in the town of Dublin.  The pond lies at an elevation of 451 m above sea level, near the height of land between the Connecticut River/Long Island Sound watershed to the west and the Merrimack River/Gulf of Maine watershed to the east.  Water from Dublin Pond flows west through a series of lakes into Minnewawa Brook, a tributary of the Ashuelot River, which flows to the Connecticut River at Hinsdale, New Hampshire.  New Hampshire Route 101, a two-lane highway, runs along the northern shore of the lake, and the town center of Dublin is less than one mile to the east.",
+       "Jaffrey, New Hampshire | Jaffrey is a town in Cheshire County, New Hampshire, United States.  The population was 5,457 at the 2010 census.",
+       "Jaffrey (CDP), New Hampshire | Jaffrey is a census-designated place (CDP) and the main village in the town of Jaffrey in Cheshire County, New Hampshire, United States.  The population of the CDP was 2,757 at the 2010 census, out of 5,457 people in the entire town of Jaffrey.",
+       "New Hampshire Route 124 | New Hampshire Route 124 (abbreviated NH 124) is a 28.083 mi east–west highway in southern New Hampshire, United States.  It runs from Marlborough to the Massachusetts border."
+      ],
+      "reasoning": "The claim states that the East Jaffrey Historic District route runs between two districts, one of which is Marlborough in Cheshire County with a population of ~2000. Passage 7 confirms that NH Route 124 (the route in question) runs from Marlborough to the Massachusetts border, supporting Marlborough as a terminus. However, the population of Marlborough is not explicitly stated in the passages. Passage 6 notes Jaffrey (CDP) has 2,757 residents, and passage 5 states the town of Jaffrey has 5,457 residents, but no specific population figure for Marlborough is provided. The claim’s population detail is unverified. The route connects East Jaffrey (within Jaffrey) to Jaffrey Center (another district in Jaffrey), both in Cheshire County, so the claim’s reference to \"two districts\" is accurate but does not involve a district outside Cheshire County.",
+      "summary": "The East Jaffrey Historic District route (NH Route 124) runs from Marlborough to the Massachusetts border, as stated in passage 7. While Marlborough is in Cheshire County, the population of ~2000 is not explicitly confirmed in the passages. The route connects East Jaffrey to Jaffrey Center, both within Cheshire County, making the claim’s reference to \"two districts\" accurate but the population detail unverified."
+     }
+    ],
+    "summarize2.predict": [
+     {
+      "augmented": true,
+      "claim": "The man that is linked to both the American Revolution film that has Hal Stalmaster in the lead role, and Magic Kingdom is Walt Disney Creative Entertainment.",
+      "context": "The claim is incorrect because \"Walt Disney Creative Entertainment\" is a company, not a person. While the company is linked to Magic Kingdom through events like \"Celebrate America\" and \"Wishes,\" there is no evidence in the passages that Hal Stalmaster (linked to *Johnny Tremain*) is connected to the company. The confusion arises from misidentifying an organization as an individual.",
+      "passages": [
+       "Hal Stalmaster | Harry Lapidus Stalmaster, known as Hal Stalmaster (born March 29, 1940), is an American former actor, known for his lead role in the 1957 Walt Disney film of the American Revolution \"Johnny Tremain\", based on the 1943 Esther Forbes novel of the same name.",
+       "Wishes: A Magical Gathering of Disney Dreams | Wishes: A Magical Gathering of Disney Dreams was a fireworks show at the Magic Kingdom theme park of Walt Disney World.  The show debuted at the park on October 9, 2003, and was developed by Walt Disney Creative Entertainment, under the direction of VP Parades & Spectaculars, Steve Davison, who was assigned to create a replacement for the 32-year-old \"Fantasy in the Sky\" fireworks.  Several variations of the show at Walt Disney World include \"Happy HalloWishes\" during \"Mickey's Not-So-Scary Halloween Party\", \"Holiday Wishes\" during \"Mickey's Very Merry Christmas Party\", and \"Magic, Music and Mayhem\" during the 2007 event \"Disney's Pirate and Princess Party\".  The version at Disneyland Park in Disneyland Paris premiered on July 16, 2005 and had its final show on August 25, 2007.  The show at the Magic Kingdom was sponsored by Pandora Jewelry.  On February 9, 2017 it was announced by the Disney Parks Blog that \"Wishes\" would conclude its 13 year run at the Magic Kingdom.  The show was presented for the last time on May 11, 2017 at the Magic Kingdom Park and was replaced by \"Happily Ever After\" on May 12, 2017.",
+       "Walt Disney Creative Entertainment | Walt Disney Creative Entertainment is the theatrical live entertainment production division of Walt Disney Imagineering, the design and development arm of Walt Disney Parks and Resorts, a segment and direct subsidiary of The Walt Disney Company.",
+       "Disney's Celebrate America | Disney's Celebrate America is a seasonal fireworks show that premiered on July 3, 2008 at the Magic Kingdom theme park in the Walt Disney World outside Orlando, Florida, and on July 4 of that same year at Disneyland in Anaheim, California.  The 15-minute show, produced by Walt Disney Creative Entertainment under creative director Steve Davison, celebrates the traditions, spirit and music of the United States of America, and is shown in lieu of the regular fireworks shows on both July 3 and 4 at Walt Disney World and Disneyland.  While both parks use the same soundtrack, the fireworks used are different, due to Anaheim's fireworks laws being more strict.",
+       "Magic Kingdom Resort Area | The Magic Kingdom Resort Area includes five resorts located along the shores of the Seven Seas Lagoon and Bay Lake, near the Magic Kingdom at the Walt Disney World Resort.  The area began with the opening of Disney's Contemporary Resort, Disney's Polynesian Resort and Disney's Fort Wilderness Resort & Campground.  The Walt Disney World Monorail System connects Disney's Contemporary Resort, Disney's Polynesian Village Resort and Disney's Grand Floridian Resort & Spa to the Transportation and Ticket Center and the Magic Kingdom.",
+       "Steve Davison | Steven \"Steve\" Davison is Lead Creative Executive of Parades and Spectaculars for Walt Disney Creative Entertainment, and is responsible for the overall creative direction of daytime parades, firework displays, and nighttime spectaculars at Walt Disney Parks and Resorts worldwide.  He created such shows as \"Believe... There's Magic in the Stars\", \"\", \"World of Color\", and \"Disney Dreams! \".",
+       "Magic Kingdom | Magic Kingdom is a theme park at the Walt Disney World Resort in Bay Lake, Florida, near Orlando.  Owned and operated by The Walt Disney Company through its Parks and Resorts division, the park opened on October 1, 1971, as the first of four theme parks at the resort.  Initialized by Walt Disney and designed by WED Enterprises, its layout and attractions are based on Disneyland Park in Anaheim, California, and is dedicated to fairy tales and Disney characters."
+      ],
+      "reasoning": "The claim is incorrect because it conflates an organization with an individual. Walt Disney Creative Entertainment is a company, not a person, and there is no evidence in the passages that Hal Stalmaster is connected to this organization. Hal Stalmaster is linked to the film *Johnny Tremain* (a Disney production), while Walt Disney Creative Entertainment is associated with Magic Kingdom through events like \"Wishes\" and \"Celebrate America.\" The confusion arises from misidentifying an organization as a person.",
+      "summary": "The claim incorrectly identifies Walt Disney Creative Entertainment (a company) as a person linked to both the *Johnny Tremain* film (featuring Hal Stalmaster) and Magic Kingdom. In reality, Hal Stalmaster is a person associated with Disney films, while Walt Disney Creative Entertainment is a corporate entity involved in Magic Kingdom events. The passages confirm no direct connection between Hal Stalmaster and the company."
+     },
+     {
+      "augmented": true,
+      "claim": "The logo that appears alongside the  slogan Dan Wieden coined has a value of $26 billion.",
+      "context": "The Nike Swoosh logo, which appears alongside the \"Just Do It\" slogan coined by Dan Wieden, is valued at $26 billion, as stated in passage [3].",
+      "passages": [
+       "Just Do It | Just Do It (stylized as JUST DO IT.)  is a trademark of shoe company Nike, and one of the core components of Nike's brand.  The slogan was coined in 1988 at an advertising agency meeting.  The founder of Wieden+Kennedy agency, Dan Wieden credits the inspiration for his \"Just Do It\" Nike slogan to Gary Gilmore’s last words: \"Let's do it.\"  The \"Just Do It\" campaign allowed Nike to further increase its share of the North American domestic sport-shoe business from 18% to 43%, (from $877 million to $9.2 billion in worldwide sales) from 1988 to 1998.  In many Nike-related situations, \"Just Do It\" appears alongside the Nike logo, known as the Swoosh.",
+       "Dan Wieden | Dan Wieden (born 1945) Pronounced \"Why-den,\" is an American advertising executive who co-founded Wieden+Kennedy and coined the Nike tagline \"Just Do It.\"",
+       "Swoosh | The Swoosh is the logo of American athletic shoe and clothing manufacturer Nike, Inc. Today, it has become one of the most recognizable brand logos in the world, and the most profitable, having a worth of $26 billion alone.",
+       "Carolyn Davidson | Carolyn Davidson is a graphic designer best known for designing the Nike \"swoosh\" logo.",
+       "Wieden+Kennedy | Wieden+Kennedy (W+K; pronounced WHY-den and KEN-edy; earlier spelled \"Wieden & Kennedy\") is an independently owned American advertising agency best known for its work for Nike.  Founded by Dan Wieden and David Kennedy, and headquartered in Portland, Oregon, it is one of the largest independently owned advertising agencies in the world.",
+       "Tag (advertisement) | Tag is a television and cinema advertisement launched by Nike Inc. in 2001 to promote its line of sportswear in the United States.  It was one of four pieces forming the television component of the $25m \"Play\" campaign, which had been running for several months.  \"Tag\" was created by advertising agency Wieden+Kennedy.  Production was handled by production company Gorgeous Enterprises, who assigned director Frank Budgen to oversee the project.  Filming took place in Toronto, Ontario.",
+       "Where do you want to go today? | “Where do you want to go today?”  was the title of Microsoft’s 2nd global image advertising campaign.  The broadcast, print and outdoor advertising campaign was launched in November 1994 through the advertising agency Wieden+Kennedy, the firm best known for its work on behalf of Nike, Inc..  The campaign, which \"The New York Times\" described as taking “a winsome, humanistic approach to demystifying technology”, had Microsoft spending $100 million through July 1995, of which $25 million would be spent during the holiday shopping season ending in December 1994."
+      ],
+      "reasoning": "The claim states that the logo accompanying the slogan coined by Dan Wieden has a value of $26 billion. The context explicitly identifies this logo as the Nike Swoosh, paired with the \"Just Do It\" slogan, and attributes the $26 billion valuation to passage [3]. Passage [3] directly states that the Swoosh is worth $26 billion, while passage [1] confirms the \"Just Do It\" slogan was coined by Dan Wieden and is associated with the Swoosh. Thus, the claim is supported by the explicit valuation in passage [3] and the contextual linkage between the slogan and logo.",
+      "summary": "The Nike Swoosh logo, which accompanies the \"Just Do It\" slogan coined by Dan Wieden, is valued at $26 billion, as stated in passage [3]."
+     },
+     {
+      "augmented": true,
+      "claim": "The album Violent Restitution is dedicated to the late actor whose birth name was Charles Dennis Buchinsky. He was part of the Leslie Nielsen comedy.",
+      "context": "The album \"Violent Restitution\" is dedicated to Charles Bronson, whose birth name was Charles Dennis Buchinsky. However, the assertion that he was part of the Leslie Nielsen comedy is not supported by the provided passages, as no direct connection between Bronson and Nielsen's comedic work is explicitly stated.",
+      "passages": [
+       "Violent Restitution | Violent Restitution is the fifth full-length album from the Canadian speed/thrash metal band Razor released in 1988.  It is the first album to feature Rob Mills on drums and Dave Carlo's brother Adam on bass and the last one to feature Stace \"Sheepdog\" McLaren on vocals.  The album is dedicated to late actor Charles Bronson.",
+       "Allan A. Goldstein | Allan A. Goldstein (born May 23, 1949) is an American film director and screenwriter, perhaps best known for directing the Charles Bronson vehicle \"\" and the Leslie Nielsen comedy \"\".",
+       "GLC: The Carnage Continues... | \"GLC: The Carnage Continues\" is an episode of the British television comedy series \"The Comic Strip Presents...\" broadcast on BBC2 in 1990.  It parodied a Hollywood telling of the 1980s takeover of the Greater London Council by Ken Livingstone and the subsequent disbanding of that body by Prime Minister Margaret Thatcher, re-imagining the story as a Charles Bronson / Sylvester Stallone-style action movie.  It is a spiritual successor to \"The Strike\", which involved the creation of a Hollywood version of the 1984 miners' strike (and actually features a joke about making a film on the GLC as a sequel to \"Strike\" - \"Don't tell me, you're going to get Charles Bronson to play Ken Livingstone\").",
+       "Criticism of the World Trade Organization | The stated aim of the World Trade Organization (WTO) is to \"ensure that trade flows as smoothly, predictably and freely as possible\".  However, it is important to note that the WTO does not claim to be a \"free market\" organization.  According to the WTO, it is \"sometimes described as a 'free trade' institution, but that is not entirely accurate.  The system does allow tariffs and, in limited circumstances, other forms of protection.  More accurately, it is a system of rules dedicated to open, fair and undistorted economic competition.\"  This compatibility to a certain degree of protection is proved, for example, by the fact that cartels like the OPEC have never been involved in trade disputes with the WTO, despite the evident contrast between their objectives.",
+       "The Waterman Movie | The Waterman Movie is an unfinished independent Flash animated comedy film based on the web series \"Waterman\" and was in a state of financial difficulty.  The film was announced on March 16, 2007 via a blog which was posted on Waterman Studios' official site, stating that a film of the popular series \"Waterman\" would be made.  The film will feature the voice of comedic actor Leslie Nielsen.  Nielsen died on November 28, 2010, but had already completed recording for his part in the film.",
+       "Kevin of the North | Kevin of the North is a 2001 Canadian comedy film directed by Bob Spiers.  It stars Skeet Ulrich, Natasha Henstridge, Leslie Nielsen, and Rik Mayall and is about an Alaskan Iditarod Trail Sled Dog Race in which Kevin Manley, whose grandfather has passed on and now must participate in the state's Iditarod Trail Sled Dog Race in order to prove he's worthy enough for his grandfather's estate.  The film was released to DVD in the United States with the alternate title of \"Chilly Dogs\" on February 4, 2003.",
+       "Bronson (film) | Bronson is a 2008 British fictionalized biographical crime film co-written and directed by Nicolas Winding Refn and starring Tom Hardy.  The film follows the life of notorious prisoner Michael Gordon Peterson, who was renamed Charles Bronson by his fight promoter.  Born into a respectable middle-class family, Peterson would nevertheless become one of the United Kingdom's most dangerous criminals, and is known for having spent almost his entire adult life in solitary confinement.  \"Bronson\" is narrated with humour, blurring the line between comedy and horror."
+      ],
+      "reasoning": "The claim states that the album \"Violent Restitution\" is dedicated to an actor whose birth name was Charles Dennis Buchinsky and who was part of the Leslie Nielsen comedy. Passage 1 confirms that the album is dedicated to Charles Bronson, whose birth name is indeed Charles Dennis Buchinsky. However, the assertion about Bronson being part of a Leslie Nielsen comedy is not supported by the passages. While Leslie Nielsen is mentioned in passages 5 and 6 (e.g., in *The Waterman Movie* and *Kevin of the North*), there is no direct connection between Bronson and Nielsen's comedic work in the provided text. Passage 7 references a film titled *Bronson*, but it is a crime biopic starring Tom Hardy, not a comedy involving Nielsen. Thus, the claim's second part lacks evidentiary support from the passages.",
+      "summary": "The album \"Violent Restitution\" is dedicated to Charles Bronson (born Charles Dennis Buchinsky), as confirmed by Passage 1. However, the claim that Bronson was part of a Leslie Nielsen comedy is unsupported by the passages, as no direct link between Bronson and Nielsen's comedic projects is provided."
+     },
+     {
+      "claim": "Willard Huyck directed a 1986 American science-fiction comedy. This film starred the director and star of A Thousand Junkies.",
+      "supporting_facts": [
+       {
+        "key": "Tommy Swerdlow",
+        "value": 0
+       },
+       {
+        "key": "Tommy Swerdlow",
+        "value": 1
+       },
+       {
+        "key": "Howard the Duck (film)",
+        "value": 0
+       },
+       {
+        "key": "A Thousand Junkies",
+        "value": 0
+       }
+      ],
+      "label": 1
+     }
+    ]
+   }
+  },
+  "B+D": {
+   "demos": {
+    "create_query_hop2.predict": [
+     {
+      "augmented": true,
+      "claim": "Sandi Simcha DuBowski directed a documentary released in 2001. The horror film Zeitgeist was not also released in 2001.",
+      "summary_1": "Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, as confirmed by the passages. However, there is no mention of the film *Zeitgeist* in the provided passages, so its release year cannot be confirmed or denied.",
+      "reasoning": "The summary confirms that Sandi Simcha DuBowski directed the 2001 documentary *Trembling Before G-d*, aligning with the claim. However, the summary does not mention *Zeitgeist* at all, so there is no evidence to support or refute its release year. The claim’s second assertion about *Zeitgeist* cannot be verified from the provided information.",
+      "query": "Based on the summary, can we confirm or deny the release year of the film *Zeitgeist*?"
+     },
+     {
+      "claim": "The film Roger Yuan appeared in was the directorial debut of an American film director. The director's other credits include Showtime, and Marmaduke.",
+      "supporting_facts": [
+       {
+        "key": "Shanghai Noon",
+        "value": 2
+       },
+       {
+        "key": "Tom Dey",
+        "value": 0
+       },
+       {
+        "key": "Tom Dey",
+        "value": 1
+       },
+       {
+        "key": "Roger Yuan",
+        "value": 1
+       }
+      ],
+      "label": 1
+     },
+     {
+      "claim": "The actor who starred in a main role on A Lua Me Disse received the Netflix nomination for playing the lead role of \"The King of Cocaine\".",
+      "supporting_facts": [
+       {
+        "key": "Wagner Moura",
+        "value": 3
+       },
+       {
+        "key": "Pablo Escobar",
+        "value": 2
+       },
+       {
+        "key": "A Lua Me Disse",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "A songwriter who was born in 1964 wrote  the title song for an album by Audra McDonald. Elana Shaddow appeared in this songwriter's play Best Score and Best Orchestrations.",
+      "supporting_facts": [
+       {
+        "key": "How Glory Goes",
+        "value": 0
+       },
+       {
+        "key": "How Glory Goes",
+        "value": 2
+       },
+       {
+        "key": "Adam Guettel",
+        "value": 0
+       },
+       {
+        "key": "Elena Shaddow",
+        "value": 6
+       }
+      ],
+      "label": 0
+     }
+    ],
+    "create_query_hop3.predict": [
+     {
+      "augmented": true,
+      "claim": "Richard Dafydd Vivian Llewellyn was born before the author of the historical-mystery novel Stone's Fall.",
+      "summary_1": "The claim cannot be confirmed due to lack of Iain Pears' birth date in the provided passages. Richard Llewellyn's birth year (1906) is known, but the author of \"Stone's Fall\" (Iain Pears) lacks a stated birth date for comparison.",
+      "summary_2": "The claim cannot be confirmed because the name \"Richard Dafydd Vivian Llewellyn\" is not explicitly linked to Richard Llewellyn's birth year (1906), and while Iain Pears' birth date (1955) is known, the relationship between the names remains unclear.",
+      "reasoning": "The claim cannot be confirmed because the birth date of Iain Pears (the author of \"Stone's Fall\") is not explicitly provided in the summaries, despite references to Richard Llewellyn's birth year (1906) and later inferred information about Iain Pears' birth year (1955). The name \"Richard Dafydd Vivian Llewellyn\" remains ambiguously linked to Richard Llewellyn, creating uncertainty about whether the claim involves a direct comparison between the two individuals.",
+      "query": "What is the exact birth date of Iain Pears, and how is \"Richard Dafydd Vivian Llewellyn\" definitively connected to Richard Llewellyn or the author of \"Stone's Fall\"?"
+     },
+     {
+      "claim": "Boris Diaw partner in the 1980 French Open – Mixed Doubles and Larisa Neiland are former professional athletes of professional tennis.",
+      "supporting_facts": [
+       {
+        "key": "Renáta Tomanová",
+        "value": 0
+       },
+       {
+        "key": "Larisa Neiland",
+        "value": 0
+       },
+       {
+        "key": "1980 French Open – Mixed Doubles",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "The railway that reopened the Broadfield train station line is part of Summerseat and does not run between Heywood and Rawtenstall.",
+      "supporting_facts": [
+       {
+        "key": "Summerseat railway station",
+        "value": 0
+       },
+       {
+        "key": "Summerseat railway station",
+        "value": 1
+       },
+       {
+        "key": "East Lancashire Railway",
+        "value": 0
+       },
+       {
+        "key": "Broadfield railway station",
+        "value": 1
+       }
+      ],
+      "label": 0
+     },
+     {
+      "claim": "AirBaltic's has bases at Tallinn Airport and the airport that ceased operations in 2015, with the airport code of IATA: VNO, ICAO: EYVI.",
+      "supporting_facts": [
+       {
+        "key": "Air Lituanica",
+        "value": 0
+       },
+       {
+        "key": "Air Lituanica",
+        "value": 1
+       },
+       {
+        "key": "Vilnius Airport",
+        "value": 0
+       },
+       {
+        "key": "AirBaltic",
+        "value": 1
+       }
+      ],
+      "label": 1
+     }
+    ],
+    "summarize1.predict": [
+     {
+      "augmented": true,
+      "claim": "The city containing the Parafield railway station is not very near the airport and the Mawson Lakes campus of the University of South Australia.",
+      "passages": [
+       "Parafield Airport | Parafield Airport (ICAO: YPPF) is on the edge of the residential suburb of Parafield, South Australia, 18 km north of the Adelaide city centre and adjacent to the Mawson Lakes campus of the University of South Australia.  It is Adelaide's second airport and the fifth busiest airport in Australia by aircraft movements.  Although owned by the Government of Australia, the airport is leased to and managed independently by Parafield Airport Ltd., a wholly owned subsidiary of Adelaide Airport Limited.",
+       "Mawson Lakes, South Australia | Mawson Lakes is a residential suburb in the City of Salisbury, Adelaide, Australia.  Named in honor of Sir Douglas Mawson, it has a census area population of 10,872 people.  The suburb is located in the northern suburbs of Adelaide around 12 km north of the Central business district.  Much of the suburb was previously known as The Levels, and was a non-residential area, housing a campus of the University of South Australia and Technology Park Adelaide.",
+       "Parafield Gardens railway station | Parafield Gardens railway station is located on the Gawler Central line.  Situated adjacent to Parafield Airport, in the northern Adelaide suburb of Parafield Gardens, it is 16.6 km from Adelaide station.",
+       "Greenfields railway station | Greenfields railway station is located on the Gawler Central line.  Situated adjacent to Parafield Airport, in the northern Adelaide suburb of Parafield, it is 15.5 km from Adelaide station.",
+       "Arkaroola | Arkaroola is the common name for the \"Arkaroola Wilderness Sanctuary\", a wildlife sanctuary situated on 610 km2 of freehold and pastoral lease land in South Australia.  It is located 700 km north of the Adelaide city centre in the Northern Flinders Ranges, adjacent to the Vulkathunha-Gammon Ranges National Park and the Mawson Plateau.  The most common way to get there is by car, but air travel can be chartered from Parafield Airport, Adelaide Airport or Aldinga Airfield.  It was used as a location set the 2002 film \"The Tracker\".",
+       "Parafield, South Australia | Parafield is a non-residential suburb of Adelaide approximately 15 km to 18 km north of the CBD.  The suburb is essentially contiguous with Parafield Airport.  There are airport related businesses in the terminal and hangar area of the airport, and a general commercial area in the corner of Kings and Main North Roads.",
+       "Future Industries Institute | The Future Industries Institute is a research institute created by the University of South Australia in 2015 in academic partnership with University College London.  It is housed on the University of South Australia's Mawson Lakes campus, and was created to deliver \"informed, industry-connected research and innovation in engineering and the physical sciences.\""
+      ],
+      "reasoning": "The claim states that the city containing the Parafield railway station is not near the airport and the Mawson Lakes campus. However, the passages clarify that Parafield Airport is adjacent to the Mawson Lakes campus and located 18 km north of Adelaide's city centre. Parafield Gardens and Greenfields railway stations are explicitly described as being adjacent to Parafield Airport. Since Parafield is part of Adelaide, the railway station is geographically close to both the airport and the campus. The claim is therefore false.",
+      "summary": "The city of Adelaide, which contains the Parafield railway station, is actually very near both Parafield Airport and the Mawson Lakes campus of the University of South Australia. The railway stations are adjacent to the airport, and the airport is adjacent to the campus, making the claim incorrect."
+     },
+     {
+      "augmented": true,
+      "claim": "The Austrian music magazine Hit Parader that ran from 1942 to 2008 had a compilation album \"The Wild Bunch\" by Antix (band) in May 1984. It ranked Ann Wilson as one of the \"Top Heavy Metal Vocalists of All Time\".",
+      "passages": [
+       "Ann Wilson | Ann Dustin Wilson (born June 19, 1950) is an American musician, best known as the lead singer and songwriter of the hard rock band Heart.  Wilson was listed as one of the \"Top Heavy Metal Vocalists of All Time\" by \"Hit Parader\" magazine in 2006.  Wilson has a dramatic soprano vocal range.",
+       "Antix (band) | Antix was a band from Los Angeles California that formed in 1982 and signed with then Great White roadie Jeff Gordon.  In 1984 the band had managed to secure a deal to do an EP (Get Up Get Happy) and have it marketed by Enigma Records.  On top of that they got Don Dokken and Jeff Pilson to produce it.  Dokken was recording \"Tooth and Nail\" during the day and Don and Pilson would work with Antix in the evening.  In 1984 the song \"Daze Gone By\" appeared on Hit Parader magazine's compilation album \"The Wild Bunch\" along with such bands as Slayer, Lizzy Borden, Megadeth, Anthrax, Raven and Grim Reaper.  In 1986 the band recruited bass player Robin Houde and guitarists Jesse (J.R.) Curtis and Jaye Paul into the band replacing B.J. Norris, Greg Clewley, and eventually Jace White, who went on to form the band \"Serious Pleasure\", which he was the lead singer and lead guitarist for.  J.R. Curtis had been playing in the band Brazil with vocalist Scott Kidd \"aka\"",
+       "Geoff Tate | Geoff Tate (born Jeffrey Wayne Tate, January 14, 1959; he later changed his first name to Geoffery or Geoffrey) is a German-born American singer and musician.  He rose to fame with the progressive metal band Queensrÿche, who had commercial success with their 1988 album \"\" and 1990 album \"Empire\".  Tate is ranked fourteenth on \"Hit Parader\"' s list of the 100 Greatest Metal Vocalists of All Time.  He was voted No. 2 on \"That Metal Show's\" top 5 hard rock vocalists of the 1980s.  In 2012, he won the Vegas Rocks!  Magazine Music Award for \"Voice in Progressive Heavy Metal\".  In 2015, he placed ninth on OC Weekly's list of the 10 Best High-Pitched Metal Singers.  After his farewell tour as Queensrÿche, he renamed his band , after the Queensrÿche .",
+       "Klaus Meine | Klaus Meine (born 25 May 1948) is a German vocalist, best known as the lead singer of the hard rock band Scorpions.  He and guitarist Rudolf Schenker are the only two members of the group to appear on every Scorpions album.  Meine was placed at #22 on Hit Parader's Top Heavy Metal Vocalists of All Time list in 2006.",
+       "Hit Parader | Hit Parader was an American music magazine that operated between 1942 and 2008.  A monthly publication, it was a general popular music title until the 1980s, when its focus turned to the genres of hard rock and heavy metal. <ref name=\"RBP/HP\"> </ref> The magazine reached its peak during the 1980s as heavy metal music achieved high levels of popularity and commercial success.",
+       "Dee Snider | Daniel \"Dee\" Snider (born March 15, 1955) is an American singer-songwriter, screenwriter, radio personality, and actor.  Snider came to prominence in the early 1980s as lead singer of the heavy metal band Twisted Sister.  He was ranked 83 in the \"Hit Parader\"<nowiki>'</nowiki>s Top 100 Metal Vocalists of All Time.",
+       "Keep Away (song) | \"Keep Away\" is the second single by alternative metal band Godsmack.  It was released on the band's first studio album \"Godsmack\".  \"Keep Away\" was inducted into the \"Top 100 Greatest Rock\" songs labeled under \"Guitar Legends\".  The song is ranked No. 54 in Hit Parader's 100 heavy metal top songs all-time.  An acoustic version was included on \"The Other Side\".  A live version is included on the album from Woodstock 1999."
+      ],
+      "reasoning": "The claim contains inaccuracies. While the Hit Parader magazine (an American publication, not Austrian) did feature Antix's \"Daze Gone By\" on its 1984 compilation \"The Wild Bunch\" (passage [2]), the claim incorrectly attributes the ranking of Ann Wilson as a \"Top Heavy Metal Vocalist\" to this album. Passage [1] clarifies that Ann Wilson was ranked in Hit Parader's \"Top Heavy Metal Vocalists of All Time\" list in **2006**, not in connection to the 1984 album. The claim also misrepresents the magazine's origin (Austrian vs. American) and conflates the album's release year with the ranking date.",
+      "summary": "The Hit Parader (American, 1942–2008) included Antix's \"Daze Gone By\" on its 1984 compilation \"The Wild Bunch,\" but Ann Wilson's 2006 ranking as a \"Top Heavy Metal Vocalist\" (per passage [1]) is unrelated to the album. The claim incorrectly identifies the magazine as Austrian and links the ranking to the 1984 album."
+     },
+     {
+      "augmented": true,
+      "claim": "The album Violent Restitution is dedicated to the late actor whose birth name was Charles Dennis Buchinsky. He was part of the Leslie Nielsen comedy.",
+      "passages": [
+       "Violent Restitution | Violent Restitution is the fifth full-length album from the Canadian speed/thrash metal band Razor released in 1988.  It is the first album to feature Rob Mills on drums and Dave Carlo's brother Adam on bass and the last one to feature Stace \"Sheepdog\" McLaren on vocals.  The album is dedicated to late actor Charles Bronson.",
+       "Charles Bronson | Charles Bronson (born Charles Dennis Buchinsky; Lithuanian: \"Karolis Dionyzas Bučinskis\" ; November 3, 1921 – August 30, 2003) was an American actor.",
+       "Stage 13 | Stage 13, is a 30-minute American anthology television series produced and directed and hosted by Wyllis Cooper.  Ten episodes aired on CBS in 1950.  Featured actors included Leslie Nielsen.  Actor Dennis Patrick played one of the first vampires on TV, in an episode of \"Stage 13\".",
+       "The Waterman Movie | The Waterman Movie is an unfinished independent Flash animated comedy film based on the web series \"Waterman\" and was in a state of financial difficulty.  The film was announced on March 16, 2007 via a blog which was posted on Waterman Studios' official site, stating that a film of the popular series \"Waterman\" would be made.  The film will feature the voice of comedic actor Leslie Nielsen.  Nielsen died on November 28, 2010, but had already completed recording for his part in the film.",
+       "Leslie Nielsen | Leslie William Nielsen, OC (11 February 192628 November 2010) was a Canadian actor, comedian, and producer.  He appeared in more than 100 films and 150 television programs, portraying more than 220 characters.",
+       "Allan A. Goldstein | Allan A. Goldstein (born May 23, 1949) is an American film director and screenwriter, perhaps best known for directing the Charles Bronson vehicle \"\" and the Leslie Nielsen comedy \"\".",
+       "Erik Nielsen | Erik Hersholt Nielsen PC DFC QC (February 24, 1924 – September 4, 2008) was a Canadian politician, and longtime Progressive Conservative Member of Parliament for Yukon.  He was brother of actor Leslie Nielsen."
+      ],
+      "reasoning": "The claim states that the album \"Violent Restitution\" is dedicated to an actor whose birth name was Charles Dennis Buchinsky and who was part of the Leslie Nielsen comedy. Passage 1 confirms the album is dedicated to Charles Bronson, and passage 2 explicitly states Charles Bronson's birth name was Charles Dennis Buchinsky. However, there is no direct evidence in the passages linking Charles Bronson to Leslie Nielsen's comedy work. While Leslie Nielsen is mentioned in passages 3, 5, and 7, and Charles Bronson is referenced in passage 6, the connection between them as \"part of the Leslie Nielsen comedy\" is not substantiated by the provided texts. The claim conflates Charles Bronson's dedication to the album with an unverified association to Leslie Nielsen's comedy.",
+      "summary": "The album \"Violent Restitution\" is dedicated to Charles Bronson, whose birth name was Charles Dennis Buchinsky. However, the assertion that he was part of the Leslie Nielsen comedy is not supported by the provided passages, as no direct connection between Bronson and Nielsen's comedic work is explicitly stated."
+     },
+     {
+      "augmented": true,
+      "claim": "The route that runs along East Jaffrey Historic District runs between two districts, one of which is found in Cheshire County, New Hampshire, United States with the population of about 2000 and is named Marlborough.",
+      "passages": [
+       "East Jaffrey Historic District | The East Jaffrey Historic District is a historic district running roughly along NH Route 124 (Main Street) through Jaffrey, New Hampshire.  It encompasses what is now the economic and civic heart of the town, centered on the Jaffrey Mills and the crossing of the Contoocook River by Route 124.  It extends as far west as St. Patrick's Church beyond Charlonne Street and as far east as the US Post Office building at Route 124 and Ellison Street.  To the north it extends along Peterborough Street (United States Route 202) to Christian Court, and to the south it extends along River Street (also US 202) and School Street to their junction.  The district includes early 19th-century residential structures, as well as industrial buildings and housing associated with the Jaffrey Mills which arose in the mid-19th century.  The area was known as \"East Jaffrey\" prior to its rise in economic ascendancy over what is now Jaffrey Center, the center of Jaffrey when it was chartered in 1773.",
+       "Jaffrey Airport–Silver Ranch | Jaffrey Airport–Silver Ranch is a public use airport in Cheshire County, New Hampshire, United States.  It is owned by the Jaffrey Municipal Airport Development Corp. and is located one nautical mile (1.85 km) southeast of the central business district of Jaffrey, New Hampshire.  It is included in the Federal Aviation Administration (FAA) National Plan of Integrated Airport Systems for 2017–2021, in which it is categorized as a general aviation facility.",
+       "Jaffrey Center Historic District | The Jaffrey Center Historic District encompasses the traditional civic heart of the small town of Jaffrey, New Hampshire.  The district lies to the west of the Jaffrey's main business district, extending along Main Street (New Hampshire Route 124) from Harkness Road to the Jaffrey Common, and along Thorndike Pond Road northward from Main Street.  The district retains the feel of an 18th-19th century rural village, and includes elements dating to shortly after the town's incorporation in 1773.  The old burying ground was established in 1774, and the old meeting house (now a cultural center) was raised in 1775.  The district includes 19th century school houses, and houses that were built in the 18th and 19th centuries, in predominantly Georgian, Federal, and Greek Revival styles.  One of the town's early industries is also represented, in the remnants of a tannery established c. 1810 at the east end of the district.",
+       "Dublin Pond | Dublin Pond or Dublin Lake is a 236 acre water body located in Cheshire County in southwestern New Hampshire, United States, in the town of Dublin.  The pond lies at an elevation of 451 m above sea level, near the height of land between the Connecticut River/Long Island Sound watershed to the west and the Merrimack River/Gulf of Maine watershed to the east.  Water from Dublin Pond flows west through a series of lakes into Minnewawa Brook, a tributary of the Ashuelot River, which flows to the Connecticut River at Hinsdale, New Hampshire.  New Hampshire Route 101, a two-lane highway, runs along the northern shore of the lake, and the town center of Dublin is less than one mile to the east.",
+       "Jaffrey, New Hampshire | Jaffrey is a town in Cheshire County, New Hampshire, United States.  The population was 5,457 at the 2010 census.",
+       "Jaffrey (CDP), New Hampshire | Jaffrey is a census-designated place (CDP) and the main village in the town of Jaffrey in Cheshire County, New Hampshire, United States.  The population of the CDP was 2,757 at the 2010 census, out of 5,457 people in the entire town of Jaffrey.",
+       "New Hampshire Route 124 | New Hampshire Route 124 (abbreviated NH 124) is a 28.083 mi east–west highway in southern New Hampshire, United States.  It runs from Marlborough to the Massachusetts border."
+      ],
+      "reasoning": "The claim states that the East Jaffrey Historic District route runs between two districts, one of which is Marlborough in Cheshire County with a population of ~2000. Passage 7 confirms that NH Route 124 (the route in question) runs from Marlborough to the Massachusetts border, supporting Marlborough as a terminus. However, the population of Marlborough is not explicitly stated in the passages. Passage 6 notes Jaffrey (CDP) has 2,757 residents, and passage 5 states the town of Jaffrey has 5,457 residents, but no specific population figure for Marlborough is provided. The claim’s population detail is unverified. The route connects East Jaffrey (within Jaffrey) to Jaffrey Center (another district in Jaffrey), both in Cheshire County, so the claim’s reference to \"two districts\" is accurate but does not involve a district outside Cheshire County.",
+      "summary": "The East Jaffrey Historic District route (NH Route 124) runs from Marlborough to the Massachusetts border, as stated in passage 7. While Marlborough is in Cheshire County, the population of ~2000 is not explicitly confirmed in the passages. The route connects East Jaffrey to Jaffrey Center, both within Cheshire County, making the claim’s reference to \"two districts\" accurate but the population detail unverified."
+     }
+    ],
+    "summarize2.predict": [
+     {
+      "augmented": true,
+      "claim": "The man that is linked to both the American Revolution film that has Hal Stalmaster in the lead role, and Magic Kingdom is Walt Disney Creative Entertainment.",
+      "context": "The claim is incorrect because \"Walt Disney Creative Entertainment\" is a company, not a person. While the company is linked to Magic Kingdom through events like \"Celebrate America\" and \"Wishes,\" there is no evidence in the passages that Hal Stalmaster (linked to *Johnny Tremain*) is connected to the company. The confusion arises from misidentifying an organization as an individual.",
+      "passages": [
+       "Hal Stalmaster | Harry Lapidus Stalmaster, known as Hal Stalmaster (born March 29, 1940), is an American former actor, known for his lead role in the 1957 Walt Disney film of the American Revolution \"Johnny Tremain\", based on the 1943 Esther Forbes novel of the same name.",
+       "Wishes: A Magical Gathering of Disney Dreams | Wishes: A Magical Gathering of Disney Dreams was a fireworks show at the Magic Kingdom theme park of Walt Disney World.  The show debuted at the park on October 9, 2003, and was developed by Walt Disney Creative Entertainment, under the direction of VP Parades & Spectaculars, Steve Davison, who was assigned to create a replacement for the 32-year-old \"Fantasy in the Sky\" fireworks.  Several variations of the show at Walt Disney World include \"Happy HalloWishes\" during \"Mickey's Not-So-Scary Halloween Party\", \"Holiday Wishes\" during \"Mickey's Very Merry Christmas Party\", and \"Magic, Music and Mayhem\" during the 2007 event \"Disney's Pirate and Princess Party\".  The version at Disneyland Park in Disneyland Paris premiered on July 16, 2005 and had its final show on August 25, 2007.  The show at the Magic Kingdom was sponsored by Pandora Jewelry.  On February 9, 2017 it was announced by the Disney Parks Blog that \"Wishes\" would conclude its 13 year run at the Magic Kingdom.  The show was presented for the last time on May 11, 2017 at the Magic Kingdom Park and was replaced by \"Happily Ever After\" on May 12, 2017.",
+       "Walt Disney Creative Entertainment | Walt Disney Creative Entertainment is the theatrical live entertainment production division of Walt Disney Imagineering, the design and development arm of Walt Disney Parks and Resorts, a segment and direct subsidiary of The Walt Disney Company.",
+       "Disney's Celebrate America | Disney's Celebrate America is a seasonal fireworks show that premiered on July 3, 2008 at the Magic Kingdom theme park in the Walt Disney World outside Orlando, Florida, and on July 4 of that same year at Disneyland in Anaheim, California.  The 15-minute show, produced by Walt Disney Creative Entertainment under creative director Steve Davison, celebrates the traditions, spirit and music of the United States of America, and is shown in lieu of the regular fireworks shows on both July 3 and 4 at Walt Disney World and Disneyland.  While both parks use the same soundtrack, the fireworks used are different, due to Anaheim's fireworks laws being more strict.",
+       "Magic Kingdom Resort Area | The Magic Kingdom Resort Area includes five resorts located along the shores of the Seven Seas Lagoon and Bay Lake, near the Magic Kingdom at the Walt Disney World Resort.  The area began with the opening of Disney's Contemporary Resort, Disney's Polynesian Resort and Disney's Fort Wilderness Resort & Campground.  The Walt Disney World Monorail System connects Disney's Contemporary Resort, Disney's Polynesian Village Resort and Disney's Grand Floridian Resort & Spa to the Transportation and Ticket Center and the Magic Kingdom.",
+       "Steve Davison | Steven \"Steve\" Davison is Lead Creative Executive of Parades and Spectaculars for Walt Disney Creative Entertainment, and is responsible for the overall creative direction of daytime parades, firework displays, and nighttime spectaculars at Walt Disney Parks and Resorts worldwide.  He created such shows as \"Believe... There's Magic in the Stars\", \"\", \"World of Color\", and \"Disney Dreams! \".",
+       "Magic Kingdom | Magic Kingdom is a theme park at the Walt Disney World Resort in Bay Lake, Florida, near Orlando.  Owned and operated by The Walt Disney Company through its Parks and Resorts division, the park opened on October 1, 1971, as the first of four theme parks at the resort.  Initialized by Walt Disney and designed by WED Enterprises, its layout and attractions are based on Disneyland Park in Anaheim, California, and is dedicated to fairy tales and Disney characters."
+      ],
+      "reasoning": "The claim is incorrect because it conflates an organization with an individual. Walt Disney Creative Entertainment is a company, not a person, and there is no evidence in the passages that Hal Stalmaster is connected to this organization. Hal Stalmaster is linked to the film *Johnny Tremain* (a Disney production), while Walt Disney Creative Entertainment is associated with Magic Kingdom through events like \"Wishes\" and \"Celebrate America.\" The confusion arises from misidentifying an organization as a person.",
+      "summary": "The claim incorrectly identifies Walt Disney Creative Entertainment (a company) as a person linked to both the *Johnny Tremain* film (featuring Hal Stalmaster) and Magic Kingdom. In reality, Hal Stalmaster is a person associated with Disney films, while Walt Disney Creative Entertainment is a corporate entity involved in Magic Kingdom events. The passages confirm no direct connection between Hal Stalmaster and the company."
+     },
+     {
+      "augmented": true,
+      "claim": "The logo that appears alongside the  slogan Dan Wieden coined has a value of $26 billion.",
+      "context": "The Nike Swoosh logo, which appears alongside the \"Just Do It\" slogan coined by Dan Wieden, is valued at $26 billion, as stated in passage [3].",
+      "passages": [
+       "Just Do It | Just Do It (stylized as JUST DO IT.)  is a trademark of shoe company Nike, and one of the core components of Nike's brand.  The slogan was coined in 1988 at an advertising agency meeting.  The founder of Wieden+Kennedy agency, Dan Wieden credits the inspiration for his \"Just Do It\" Nike slogan to Gary Gilmore’s last words: \"Let's do it.\"  The \"Just Do It\" campaign allowed Nike to further increase its share of the North American domestic sport-shoe business from 18% to 43%, (from $877 million to $9.2 billion in worldwide sales) from 1988 to 1998.  In many Nike-related situations, \"Just Do It\" appears alongside the Nike logo, known as the Swoosh.",
+       "Dan Wieden | Dan Wieden (born 1945) Pronounced \"Why-den,\" is an American advertising executive who co-founded Wieden+Kennedy and coined the Nike tagline \"Just Do It.\"",
+       "Swoosh | The Swoosh is the logo of American athletic shoe and clothing manufacturer Nike, Inc. Today, it has become one of the most recognizable brand logos in the world, and the most profitable, having a worth of $26 billion alone.",
+       "Carolyn Davidson | Carolyn Davidson is a graphic designer best known for designing the Nike \"swoosh\" logo.",
+       "Wieden+Kennedy | Wieden+Kennedy (W+K; pronounced WHY-den and KEN-edy; earlier spelled \"Wieden & Kennedy\") is an independently owned American advertising agency best known for its work for Nike.  Founded by Dan Wieden and David Kennedy, and headquartered in Portland, Oregon, it is one of the largest independently owned advertising agencies in the world.",
+       "Tag (advertisement) | Tag is a television and cinema advertisement launched by Nike Inc. in 2001 to promote its line of sportswear in the United States.  It was one of four pieces forming the television component of the $25m \"Play\" campaign, which had been running for several months.  \"Tag\" was created by advertising agency Wieden+Kennedy.  Production was handled by production company Gorgeous Enterprises, who assigned director Frank Budgen to oversee the project.  Filming took place in Toronto, Ontario.",
+       "Where do you want to go today? | “Where do you want to go today?”  was the title of Microsoft’s 2nd global image advertising campaign.  The broadcast, print and outdoor advertising campaign was launched in November 1994 through the advertising agency Wieden+Kennedy, the firm best known for its work on behalf of Nike, Inc..  The campaign, which \"The New York Times\" described as taking “a winsome, humanistic approach to demystifying technology”, had Microsoft spending $100 million through July 1995, of which $25 million would be spent during the holiday shopping season ending in December 1994."
+      ],
+      "reasoning": "The claim states that the logo accompanying the slogan coined by Dan Wieden has a value of $26 billion. The context explicitly identifies this logo as the Nike Swoosh, paired with the \"Just Do It\" slogan, and attributes the $26 billion valuation to passage [3]. Passage [3] directly states that the Swoosh is worth $26 billion, while passage [1] confirms the \"Just Do It\" slogan was coined by Dan Wieden and is associated with the Swoosh. Thus, the claim is supported by the explicit valuation in passage [3] and the contextual linkage between the slogan and logo.",
+      "summary": "The Nike Swoosh logo, which accompanies the \"Just Do It\" slogan coined by Dan Wieden, is valued at $26 billion, as stated in passage [3]."
+     },
+     {
+      "augmented": true,
+      "claim": "The album Violent Restitution is dedicated to the late actor whose birth name was Charles Dennis Buchinsky. He was part of the Leslie Nielsen comedy.",
+      "context": "The album \"Violent Restitution\" is dedicated to Charles Bronson, whose birth name was Charles Dennis Buchinsky. However, the assertion that he was part of the Leslie Nielsen comedy is not supported by the provided passages, as no direct connection between Bronson and Nielsen's comedic work is explicitly stated.",
+      "passages": [
+       "Violent Restitution | Violent Restitution is the fifth full-length album from the Canadian speed/thrash metal band Razor released in 1988.  It is the first album to feature Rob Mills on drums and Dave Carlo's brother Adam on bass and the last one to feature Stace \"Sheepdog\" McLaren on vocals.  The album is dedicated to late actor Charles Bronson.",
+       "Allan A. Goldstein | Allan A. Goldstein (born May 23, 1949) is an American film director and screenwriter, perhaps best known for directing the Charles Bronson vehicle \"\" and the Leslie Nielsen comedy \"\".",
+       "GLC: The Carnage Continues... | \"GLC: The Carnage Continues\" is an episode of the British television comedy series \"The Comic Strip Presents...\" broadcast on BBC2 in 1990.  It parodied a Hollywood telling of the 1980s takeover of the Greater London Council by Ken Livingstone and the subsequent disbanding of that body by Prime Minister Margaret Thatcher, re-imagining the story as a Charles Bronson / Sylvester Stallone-style action movie.  It is a spiritual successor to \"The Strike\", which involved the creation of a Hollywood version of the 1984 miners' strike (and actually features a joke about making a film on the GLC as a sequel to \"Strike\" - \"Don't tell me, you're going to get Charles Bronson to play Ken Livingstone\").",
+       "Criticism of the World Trade Organization | The stated aim of the World Trade Organization (WTO) is to \"ensure that trade flows as smoothly, predictably and freely as possible\".  However, it is important to note that the WTO does not claim to be a \"free market\" organization.  According to the WTO, it is \"sometimes described as a 'free trade' institution, but that is not entirely accurate.  The system does allow tariffs and, in limited circumstances, other forms of protection.  More accurately, it is a system of rules dedicated to open, fair and undistorted economic competition.\"  This compatibility to a certain degree of protection is proved, for example, by the fact that cartels like the OPEC have never been involved in trade disputes with the WTO, despite the evident contrast between their objectives.",
+       "The Waterman Movie | The Waterman Movie is an unfinished independent Flash animated comedy film based on the web series \"Waterman\" and was in a state of financial difficulty.  The film was announced on March 16, 2007 via a blog which was posted on Waterman Studios' official site, stating that a film of the popular series \"Waterman\" would be made.  The film will feature the voice of comedic actor Leslie Nielsen.  Nielsen died on November 28, 2010, but had already completed recording for his part in the film.",
+       "Kevin of the North | Kevin of the North is a 2001 Canadian comedy film directed by Bob Spiers.  It stars Skeet Ulrich, Natasha Henstridge, Leslie Nielsen, and Rik Mayall and is about an Alaskan Iditarod Trail Sled Dog Race in which Kevin Manley, whose grandfather has passed on and now must participate in the state's Iditarod Trail Sled Dog Race in order to prove he's worthy enough for his grandfather's estate.  The film was released to DVD in the United States with the alternate title of \"Chilly Dogs\" on February 4, 2003.",
+       "Bronson (film) | Bronson is a 2008 British fictionalized biographical crime film co-written and directed by Nicolas Winding Refn and starring Tom Hardy.  The film follows the life of notorious prisoner Michael Gordon Peterson, who was renamed Charles Bronson by his fight promoter.  Born into a respectable middle-class family, Peterson would nevertheless become one of the United Kingdom's most dangerous criminals, and is known for having spent almost his entire adult life in solitary confinement.  \"Bronson\" is narrated with humour, blurring the line between comedy and horror."
+      ],
+      "reasoning": "The claim states that the album \"Violent Restitution\" is dedicated to an actor whose birth name was Charles Dennis Buchinsky and who was part of the Leslie Nielsen comedy. Passage 1 confirms that the album is dedicated to Charles Bronson, whose birth name is indeed Charles Dennis Buchinsky. However, the assertion about Bronson being part of a Leslie Nielsen comedy is not supported by the passages. While Leslie Nielsen is mentioned in passages 5 and 6 (e.g., in *The Waterman Movie* and *Kevin of the North*), there is no direct connection between Bronson and Nielsen's comedic work in the provided text. Passage 7 references a film titled *Bronson*, but it is a crime biopic starring Tom Hardy, not a comedy involving Nielsen. Thus, the claim's second part lacks evidentiary support from the passages.",
+      "summary": "The album \"Violent Restitution\" is dedicated to Charles Bronson (born Charles Dennis Buchinsky), as confirmed by Passage 1. However, the claim that Bronson was part of a Leslie Nielsen comedy is unsupported by the passages, as no direct link between Bronson and Nielsen's comedic projects is provided."
+     },
+     {
+      "claim": "Willard Huyck directed a 1986 American science-fiction comedy. This film starred the director and star of A Thousand Junkies.",
+      "supporting_facts": [
+       {
+        "key": "Tommy Swerdlow",
+        "value": 0
+       },
+       {
+        "key": "Tommy Swerdlow",
+        "value": 1
+       },
+       {
+        "key": "Howard the Duck (film)",
+        "value": 0
+       },
+       {
+        "key": "A Thousand Junkies",
+        "value": 0
+       }
+      ],
+      "label": 1
+     }
+    ]
+   }
+  },
+  "M-D": {
+   "instructions": {
+    "create_query_hop2.predict": "Given the claim and the first summary, generate a query that challenges or clarifies the claim by incorporating insights from the summary. The query should present a nuanced question that probes the claim's validity, explicitly referencing key facts from the summary to guide further evidence retrieval. Structure the query to ask for confirmation or contradiction of specific assertions mentioned in the summary.",
+    "create_query_hop3.predict": "Given the fields `claim`, `summary_1`, and `summary_2`, generate a structured reasoning process that connects the claim to the evidence in the summaries, identifying logical relationships and potential gaps. Then formulate a focused query that tests the claim's validity based on the accumulated evidence, ensuring it directly addresses the claim's assertions and leverages the summaries' key points.",
+    "summarize1.predict": "You are a fact-checker tasked with evaluating the validity of a claim by analyzing it in conjunction with provided passages. Given the fields `claim` and `passages`, generate a detailed reasoning process that systematically examines the claim's accuracy, identifies contradictions or supporting evidence from the passages, and produce a concise summary that captures the key findings and conclusions of your analysis.",
+    "summarize2.predict": "Given the fields `claim`, `context`, and `passages`, analyze the claim's validity by cross-referencing the context and supporting passages. Identify supporting evidence, conflicting information, and numerical values (0-3) in the passages. Construct a structured summary that explicitly states whether the claim is supported or corrected, incorporating multi-hop reasoning to reconcile discrepancies and cite specific passage details to justify your conclusion."
+   }
+  }
+ }
+}
