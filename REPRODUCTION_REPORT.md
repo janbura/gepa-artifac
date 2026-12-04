@@ -610,7 +610,8 @@ optimizers win about 10 points and lose 3 to 4, a net of about two problems, whi
 On these three tasks many answers cannot be read at all: 7 to 8 % on IFBench, 10 to 15 % on LiveBench and 19 to 27 %
 of the AIME tries, for the baseline, MIPROv2 and GEPA alike, so neither optimizer solves this. In the baseline runs
 every one of these failures is the same error: a field the program needs, such as the answer, is missing from the
-model's output (we did not check why).
+model's output. On AIME and LiveBench this is mostly thinking that is still unfinished at the 16,384-token limit
+(§3, F84); on IFBench we did not check why.
 
 ![Figure 5](analysis/extension_summary/report_figures/fig5_gain_made_of.png)
 
