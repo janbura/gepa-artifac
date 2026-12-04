@@ -44,6 +44,10 @@ def parse_args():
     p.add_argument("--mode", required=True, choices=["cache", "server"])
     p.add_argument("--port", type=int, default=None, help="server port (mode server); qwen_job.sh fills in {portnum}")
     p.add_argument("--variants", default="all", help="comma list, e.g. B,G,B+final_answer (default: all)")
+    p.add_argument("--extra", action="append", default=[],
+                   help="extra program NAME=MODULE:FILE = B with the instruction in FILE for MODULE "
+                        "(plan 2.17 B2, e.g. B+C=final_answer.predict:analysis/module_swap/control_answer_instruction.txt)")
+    p.add_argument("--require_ok", action="store_true", help="exit 1 if a check fails")
     p.add_argument("--num_threads", type=int, default=32)
     p.add_argument("--out", required=True)
     return p.parse_args()
@@ -83,7 +87,8 @@ def main():
     cache_dir = os.path.join(os.path.abspath(os.path.expanduser(args.cache)), ".dspy_cache")
     if not os.path.isdir(cache_dir):
         sys.exit(f"no .dspy_cache in {args.cache}")
-    if "/scur0934/" in cache_dir:
+    # the original run caches live in experiment_cache_dirs/ (on scur0934 and in copies of it); never write there
+    if "/experiment_cache_dirs/" in cache_dir:
         sys.exit("use our own copy of the cache, not the original folder")
     for var in ["DSPY_CACHEDIR", "DSP_CACHEDIR", "DSPY_NOTEBOOK_CACHEDIR", "DSP_NOTEBOOK_CACHEDIR"]:
         os.environ[var] = cache_dir
@@ -120,6 +125,14 @@ def main():
         short = name.replace(".predict", "")
         variants[f"B+{short}"] = {name: gepa_instr[name]}
         variants[f"G-{short}"] = {k: v for k, v in gepa_instr.items() if k != name}
+    # plan 2.17 B2: B with a hand-written instruction in one module
+    for spec in args.extra:
+        vname, rest = spec.split("=", 1)
+        module, path = rest.split(":", 1)
+        if module not in base_instr or vname in variants:
+            sys.exit(f"bad --extra {spec}")
+        text = open(path, encoding="utf-8").read().strip()
+        variants[vname] = {module: text}
     if args.variants != "all":
         wanted = args.variants.split(",")
         missing = [v for v in wanted if v not in variants]
@@ -229,6 +242,8 @@ def main():
         json.dump(out, f, indent=1, ensure_ascii=False)
     for c in out["checks"]:
         print(("OK  " if c["ok"] else "FAIL"), c["check"], {k: v for k, v in c.items() if k not in ("check", "ok", "examples_not_logged")})
+    if args.require_ok and not all(c["ok"] for c in out["checks"]):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
