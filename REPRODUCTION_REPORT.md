@@ -555,6 +555,58 @@ requests on one H100 per task (two jobs, 438 SBU, no lost request). Outputs: `an
   agree, on HoVer they differ. New requests were sampled anew (temperature 0.6). Six test examples have a cached
   answer that no longer parses although the original run logged a wrong answer; they score 0 either way (§2.16).
 
+## 5d. Extension: the cost in tokens, and the answer format (plan §2.17)
+
+Method fixed and pushed on 2026-12-04 17:01, before any token was counted, any F1 computed or the control program
+scored; one more descriptive question (T5) was added at 17:31, while the count ran and before any of it was read.
+Part A counts the tokens of the 30 Table 1 optimizer jobs (15 GEPA + GEPA+Merge pair jobs, 15 MIPROv2 jobs) from the
+servers' request and response logs, with the Qwen3-8B tokenizer: input tokens = the chat template of each request,
+output tokens = the answer with its thinking block. Every request is put in a phase by its content: writing new
+prompts (GEPA's reflection, MIPROv2's proposer), runs on train, validation or test examples. CPU only (4.3 SBU).
+The counter was tested first on three jobs outside Table 1. Our input count equals the server's own prompt length
+for every prompt it rejected as too long (17 in a test job, and IFBench GEPA seed 0's reflection prompt of 32,946
+tokens). Our output count is within 0.015 % of the server's count in 27 of the 30 jobs. Part B asks whether the HotpotQA answer-module gain of §5c is answer format. Outputs:
+`analysis/outputs/token_accounting.*`, `answer_format.*`, `control_answer.*`.
+
+- **Checks that failed, and why (before the numbers were used).** IFBench GEPA seed 2 is 3.1 % below the server's
+  count of generated tokens. The server finished 192 requests whose answers were lost in failed batches (F68, F106);
+  their tokens were generated but never logged. For AIME GEPA, 1 or 2 reflection requests per job were answered by
+  the DSPy cache. On AIME and LiveBench there are more requests than metric calls. A run whose answer does not parse
+  (often cut at the token limit) scores 0 without a metric call, so its request has no metric-log line. The cache
+  share (T4) is therefore reported for HotpotQA, HoVer and IFBench only.
+- **Most of GEPA's tokens go to checking, as in the calls.** Validation passes take 81 % of GEPA's optimization
+  tokens on average (52 to 93 % per job), against 84 % of its metric calls in the same jobs. HotpotQA, HoVer and
+  IFBench are at 89 %, LiveBench at 82 % and AIME at 56 % (long answers on a 45-example validation set). Writing new
+  prompts takes only 1 to 4 % of the tokens. So the supervisor's point holds in general, but here tokens tell the
+  same story as calls.
+- **At the paper's equal budget, GEPA used fewer tokens than MIPROv2 on four of five tasks.** Optimization tokens
+  of a GEPA run against the MIPROv2 run of the same task and seed: HotpotQA 0.44, HoVer 0.43, IFBench 0.63, LiveBench
+  0.93; over all 15 pairs 0.59 (289 M against 489 M tokens). The metric calls are nearly equal (GEPA 1.01 to 1.07
+  times MIPROv2's), but GEPA sends fewer requests (on HotpotQA 52 to 54 % of its module calls reach the server, against
+  83 to 84 % for MIPROv2) and shorter ones (1,087 against 1,930 input tokens per request, because MIPROv2's prompts
+  carry few-shot examples). Part of the saving is the cache GEPA inherits from MIPROv2 (the artifact's setup). On AIME
+  GEPA used 1.76 times MIPROv2's tokens, because its budget there is 1.7 to 1.8 times our MIPROv2 runs' metric calls
+  (F75).
+- **About three quarters of the model's output is thinking** (78 % for GEPA, 76 % for MIPROv2), so output tokens
+  depend strongly on Qwen3's thinking mode.
+- **After optimization.** One test question costs MIPROv2's program 8,657 input tokens on HotpotQA and 13,048 on HoVer,
+  and GEPA's about 3,800 to 5,300 (partly lower bounds, because some of GEPA's test calls were answered by the cache).
+  Output per question is similar (about 2,000 to 3,000). On IFBench the two are close (2,652 against 2,701 input).
+- **The HotpotQA answer-module gain is mostly answer format (B1).** With GEPA's answer instruction the plain program
+  scores 16.0 points more in exact match, but the gold answer appears in its answers equally often (61.9 % → 61.8 %).
+  What changes is the length: median 4 → 2 words. Of the 157 example-seed pairs that turn from wrong to right, 140
+  (89 %) already contained the gold answer; only 17 are content fixes, against 13 right → wrong. F1, which gives
+  partial credit, still gains 13.8 points, since long answers lose precision. GEPA's real content gain is in the
+  other modules: the gold answer is inside 69 to 71 % of the answers of GEPA's programs, against 62 % for the plain
+  program.
+- **B2 (a hand-written short-answer instruction):** pending (control job 30162950 waits for a GPU).
+- **What this means for the paper.** Equal metric calls are not equal cost. In tokens GEPA was the cheaper optimizer
+  on four of the five tasks, but partly because it reuses MIPROv2's cache. On HotpotQA, much of what GEPA "learns" in
+  the answer module is the output format that exact match rewards.
+- **Limits.** One model with thinking on; token counts depend on the tokenizer and on the cache setup of the artifact.
+  The GEPA-family numbers are pair jobs divided by two. T4 and T5 are partly undefined on AIME and LiveBench (failed
+  runs, cache). B1 uses the answers saved in §5c; "contains" is a simple string test.
+
 ## 6. GRPO (analysis of the authors' runs)
 
 We ran no GRPO training: a faithful run needs 24,000 rollouts per benchmark. At the authors' speed (12.0–24.1 h on 3
