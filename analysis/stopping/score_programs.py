@@ -144,7 +144,21 @@ def main():
                                  display_progress=False, max_errors=len(test_set) * 10,
                                  provide_traceback=False, return_all_scores=True, return_outputs=True)
         t0 = time.time()
+        try:
+            lm.history.clear()
+        except Exception:
+            pass
         score, results, per_example = evaluate(Recorder(prog, name))
+        tokens = {}
+        try:   # prompt and answer lengths of the calls that reached the server (a cache hit carries no usage)
+            used_tokens = [h.get("usage") or {} for h in lm.history]
+            pt = [u["prompt_tokens"] for u in used_tokens if u.get("prompt_tokens")]
+            ct = [u["completion_tokens"] for u in used_tokens if u.get("completion_tokens")]
+            if pt:
+                tokens = {"calls_with_usage": len(pt), "prompt_tokens_mean": round(sum(pt) / len(pt), 1), "prompt_tokens_max": max(pt),
+                          "completion_tokens_mean": round(sum(ct) / max(1, len(ct)), 1)}
+        except Exception as e:
+            tokens = {"error": type(e).__name__}
         err = {index_of.get(k, -1): etype for k, etype in errors.get(name, {}).items()}
         preds = []
         for ex, pred, sc in results:
@@ -157,10 +171,10 @@ def main():
             "score": float(score), "per_example": [float(s) for s in per_example],
             "errors": {str(k): v for k, v in sorted(err.items())}, "n_errors": len(err),
             "instructions": used, "n_demos": demo_counts, "demos_that_are_test_examples": demo_in_test,
-            "predictions": preds, "seconds": round(time.time() - t0, 1),
+            "predictions": preds, "seconds": round(time.time() - t0, 1), "tokens": tokens,
         }
         print(f"{name}: score {float(score):.2f}, demos {demo_counts}, demos that are test examples {demo_in_test}, "
-              f"examples that raised {len(err)} ({', '.join(sorted(set(err.values()))) or '-'}), {time.time() - t0:.0f} s", flush=True)
+              f"examples that raised {len(err)} ({', '.join(sorted(set(err.values()))) or '-'}), tokens {tokens}, {time.time() - t0:.0f} s", flush=True)
         with open(args.out + ".partial", "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False)
 
