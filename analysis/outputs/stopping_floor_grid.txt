@@ -1,0 +1,39 @@
+18 calibration runs. cell = rollouts saved % / mean val loss / same program of 18
+
+patience in share:                   0.05              0.1             0.15              0.2             0.25              0.3
+  floor 0.0 of budget    81% / 4.80 / 2   72% / 3.12 / 3   65% / 2.67 / 4   54% / 1.85 / 6  41% / 1.06 / 10  34% / 0.97 / 11
+  floor 0.2 of budget    74% / 3.34 / 2   70% / 2.99 / 3   65% / 2.67 / 4   54% / 1.85 / 6  41% / 1.06 / 10  34% / 0.97 / 11
+  floor 0.3 of budget    65% / 2.19 / 5   61% / 2.16 / 6   58% / 2.16 / 6   51% / 1.82 / 7  41% / 1.06 / 10  34% / 0.97 / 11
+  floor 0.4 of budget    57% / 1.76 / 5   54% / 1.69 / 7   51% / 1.69 / 7   46% / 1.50 / 8  39% / 1.06 / 10  34% / 0.97 / 11
+  floor 0.5 of budget    47% / 1.42 / 8   45% / 1.38 / 9   43% / 1.38 / 9   41% / 1.38 / 9  36% / 1.06 / 10  31% / 0.97 / 11
+  floor 0.6 of budget   38% / 1.11 / 10  36% / 1.07 / 11  35% / 1.07 / 11  33% / 1.07 / 11  29% / 0.75 / 12  24% / 0.65 / 13
+
+patience in rollouts:                    100              200              300              500             1000             1500
+  floor 0.0 of budget    82% / 4.80 / 2   78% / 4.25 / 2   73% / 3.93 / 3   60% / 3.46 / 5   36% / 1.98 / 9  20% / 0.81 / 14
+  floor 0.2 of budget    74% / 3.34 / 2   73% / 3.34 / 2   69% / 3.02 / 3   59% / 2.87 / 5   36% / 1.98 / 9  20% / 0.81 / 14
+  floor 0.3 of budget    65% / 2.19 / 5   63% / 2.16 / 6   62% / 2.16 / 6   56% / 2.04 / 7  34% / 1.50 / 10  20% / 0.81 / 14
+  floor 0.4 of budget    57% / 1.86 / 5   56% / 1.82 / 6   55% / 1.82 / 6   50% / 1.57 / 8  30% / 1.04 / 11  17% / 0.50 / 15
+  floor 0.5 of budget    48% / 1.51 / 8   47% / 1.51 / 8   46% / 1.51 / 8   43% / 1.38 / 9  29% / 1.04 / 11  17% / 0.50 / 15
+  floor 0.6 of budget   38% / 1.11 / 10  38% / 1.11 / 10  37% / 1.11 / 10  34% / 1.07 / 11  22% / 0.73 / 13  14% / 0.30 / 16
+
+patience in proposals:                      5               10               15               20               30               40
+  floor 0.0 of budget    84% / 6.27 / 2   63% / 4.66 / 6   51% / 2.33 / 7   44% / 2.12 / 8  25% / 0.98 / 14  20% / 0.67 / 14
+  floor 0.2 of budget    73% / 3.34 / 2   56% / 2.68 / 6   51% / 2.33 / 7   44% / 2.12 / 8  25% / 0.98 / 14  20% / 0.67 / 14
+  floor 0.3 of budget    63% / 2.24 / 5   51% / 1.85 / 8   47% / 1.85 / 8   41% / 1.64 / 9  22% / 0.67 / 14  20% / 0.67 / 14
+  floor 0.4 of budget    56% / 1.91 / 5   45% / 1.42 / 8   41% / 1.38 / 9  35% / 1.18 / 10  21% / 0.67 / 14  19% / 0.67 / 14
+  floor 0.5 of budget    46% / 1.51 / 8   40% / 1.42 / 8   37% / 1.38 / 9  32% / 1.18 / 10  19% / 0.67 / 14  17% / 0.67 / 14
+  floor 0.6 of budget   37% / 1.11 / 10  32% / 1.11 / 10  28% / 1.07 / 11  26% / 1.07 / 11  17% / 0.67 / 14  15% / 0.67 / 14
+
+LOTO, all three units: held-out saved 33.7%, val loss 1.27, same 10/18; picks [(0.6, 'rollouts', 100), (0.3, 'share', 0.3), (0.2, 'share', 0.25), (0.6, 'rollouts', 100), (0.6, 'share', 0.25), (0.6, 'share', 0.25)]; on all 18: (0.3, 'share', 0.3) saves 34.2%
+
+LOTO, share only: held-out saved 33.7%, val loss 1.27, same 10/18; picks [(0.6, 'share', 0.05), (0.3, 'share', 0.3), (0.2, 'share', 0.25), (0.6, 'share', 0.05), (0.6, 'share', 0.25), (0.6, 'share', 0.25)]; on all 18: (0.3, 'share', 0.3) saves 34.2%
+
+LOTO, rollouts only: held-out saved 29.3%, val loss 1.26, same 11/18; picks [(0.6, 'rollouts', 100), (0.6, 'rollouts', 1000), (0.4, 'rollouts', 1000), (0.6, 'rollouts', 100), (0.6, 'rollouts', 1000), (0.6, 'rollouts', 1000)]; on all 18: (0.6, 'rollouts', 1000) saves 22.4%
+
+LOTO, proposals only: held-out saved 25.4%, val loss 1.31, same 13/18; picks [(0.6, 'proposals', 5), (0.2, 'proposals', 30), (0.3, 'proposals', 30), (0.6, 'proposals', 5), (0.3, 'proposals', 30), (0.3, 'proposals', 30)]; on all 18: (0.0, 'proposals', 30) saves 24.8%
+
+LOTO, floor 0, share only (the frozen rule's family): held-out saved 23.2%, val loss 0.87, same 13/18; picks [(0.0, 'share', 0.25), (0.0, 'share', 0.3), (0.0, 'share', 0.25), None, None, None]; on all 18: (0.0, 'share', 0.3) saves 34.2%
+
+57 waits before a new best in 18 runs: median 0.09, 75% 0.24, 90% 0.42, max 0.80 of the budget
+share of new bests that arrive within a wait of: 0.05: 19%, 0.10: 58%, 0.15: 65%, 0.20: 74%, 0.25: 75%, 0.30: 86%, 0.35: 88%, 0.40: 89%
+budget left idle after the last new best: mean 43%, median 42%

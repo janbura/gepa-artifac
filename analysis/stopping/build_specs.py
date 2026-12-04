@@ -56,7 +56,9 @@ def main():
     ap.add_argument("--group", required=True, choices=["calibration", "fresh"])
     ap.add_argument("--outdir", required=True)
     args = ap.parse_args()
-    runs = json.load(open(args.replay, encoding="utf-8"))["runs"][args.group]
+    replay = json.load(open(args.replay, encoding="utf-8"))
+    runs = replay["runs"][args.group]
+    unified = f"{replay['choice']['all_calibration']['p']:.2f}"   # one setting for all tasks (addendum to plan 2.17)
     os.makedirs(args.outdir, exist_ok=True)
     for r in runs:
         if r["task"] not in SHORT or r["opt"] != "GEPA":
@@ -67,13 +69,17 @@ def main():
         assert not ref["problems"] and len(cands) == r["n_candidates"], r["run_dir"]
         assert cands[r["returned"]] == ref["gepa_instructions"], r["run_dir"]
         tag = f"{SHORT[r['task']]}_s{r['seed']}"
-        if s["same_program"]:
+        u = r["by_p"][unified]
+        if s["same_program"] and u["same_program"]:
             print(f"{tag}: same program at the stop (candidate {r['returned']}), nothing to score")
             continue
         spec = {"task": SHORT[r["task"]], "seed": r["seed"], "lm_config_from": r["run_dir"],
                 "p": s["p"], "stop_candidate": s["returned"], "full_candidate": r["returned"],
                 "programs": {"stop": {"instructions": cands[s["returned"]]},
                              "full": {"instructions": cands[r["returned"]]}}}
+        if u["returned"] not in (s["returned"], r["returned"]):
+            spec["unified_p"], spec["unified_candidate"] = float(unified), u["returned"]
+            spec["programs"]["stop_unified"] = {"instructions": cands[u["returned"]]}
         path = os.path.join(args.outdir, f"{tag}.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=1, ensure_ascii=False)

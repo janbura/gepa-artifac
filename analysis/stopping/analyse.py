@@ -47,9 +47,25 @@ def main():
     assert len([r for r in runs if r["group"] == "calibration"]) == 6 and len([r for r in runs if r["group"] == "fresh"]) == 4
     assert all(not r["problems"] for r in runs)
 
+    unified = f"{rep['choice']['all_calibration']['p']:.2f}"
+    results = {}
+    for rule in ("unified", "held_out"):
+        results[rule] = one_rule(runs, args, rule, unified)
+    L = ["# Early stopping of GEPA (plan 2.17): test result\n"]
+    for rule, title in (("unified", f"One setting for all tasks: P = {float(unified)} (chosen on all 18 calibration runs; addendum of 2026-12-04)"),
+                        ("held_out", "Leave one task out: each task with the P chosen on the other tasks (as registered)")):
+        L += [f"## {title}\n"] + results[rule]["lines"] + [""]
+    with open(args.out, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(L) + "\n")
+    with open(args.json, "w", encoding="utf-8") as fh:
+        json.dump({k: {x: v[x] for x in ("verdict", "summary", "runs")} for k, v in results.items()}, fh, indent=1)
+    print("\n".join(L))
+
+
+def one_rule(runs, args, rule, unified):
     rows, diffs = [], {}
     for r in runs:
-        s = r["held_out"]
+        s = r["held_out"] if rule == "held_out" else dict(r["by_p"][unified], p=float(unified))
         row = {"task": r["task"], "seed": r["seed"], "group": r["group"], "p": s["p"], "same": s["same_program"],
                "rollouts_saved": s["rollouts_saved"], "reflections_saved": s["reflections_saved"], "val_loss": s["val_loss"],
                "stop_iteration": s["stop_before_iteration"], "iterations": r["iterations"], "logged_full": reported(r["run_dir"])}
@@ -58,14 +74,19 @@ def main():
             row.update(stop=None, full=None)
         else:
             sc = json.load(open(os.path.join(args.scores, f"stop_{SHORT[r['task']]}_s{r['seed']}.json"), encoding="utf-8"))
-            assert sc["mode"] == "server" and sc["new_cache"] and sc["n_test"] == N and list(sc["programs"]) == ["stop", "full"]
-            d = [100 * (a - b) for a, b in zip(sc["programs"]["stop"]["per_example"], sc["programs"]["full"]["per_example"])]
-            row.update(stop=sc["programs"]["stop"]["score"], full=sc["programs"]["full"]["score"])
+            assert sc["mode"] == "server" and sc["new_cache"] and sc["n_test"] == N and list(sc["programs"])[:2] == ["stop", "full"]
+            name = "stop" if s["returned"] == r["held_out"]["returned"] else "stop_unified"
+            d = [100 * (a - b) for a, b in zip(sc["programs"][name]["per_example"], sc["programs"]["full"]["per_example"])]
+            row.update(stop=sc["programs"][name]["score"], full=sc["programs"]["full"]["score"])
         row["diff"] = statistics.mean(d)
         if r["group"] == "fresh":
             marker_path = os.path.join(r["run_dir"], "stop_marker.json")
             times = json.load(open(os.path.join(r["run_dir"], "stop_times.json")))
-            if os.path.exists(marker_path):
+            # the optimizer recorded the stop of the leave-one-task-out P; another P has no live record
+            live = abs(s["p"] - r["held_out"]["p"]) < 1e-9
+            if not live:
+                row["live_agrees"], row["time_saved"] = None, None
+            elif os.path.exists(marker_path):
                 m = json.load(open(marker_path))
                 row["live_agrees"] = (m["stop_before_iteration"] == s["stop_before_iteration"] and m["counter"] == s["counter"]
                                       and m["returned"] == s["returned"])
@@ -99,32 +120,31 @@ def main():
     verdict = ("positive" if a["rollouts_saved"] >= MIN_SAVING else "safe but small") if non_inferior else "negative"
     fresh_rows = [r for r in rows if r["group"] == "fresh"]
 
-    L = ["# Early stopping of GEPA (plan 2.17): test result\n",
-         f"Verdict: **{verdict}**. Stopped minus full over the 600 example-units of HotpotQA and HoVer: {a['mean']:+.2f} points "
+    L = [f"Verdict: **{verdict}**. Stopped minus full over the 600 example-units of HotpotQA and HoVer: {a['mean']:+.2f} points "
          f"(95 % interval {a['lo']:+.2f} to {a['hi']:+.2f}; non-inferiority margin {MARGIN:+.1f}), with {100 * a['rollouts_saved']:.1f} % "
          f"of the rollouts and {100 * a['reflections_saved']:.1f} % of the reflection calls saved (mean of {a['runs']} runs; "
          f"{a['same_program']} of them return the same program at the stop).\n",
          "| Runs | stopped - full (points) | 95 % interval | rollouts saved | reflection calls saved | same program |", "|---|---|---|---|---|---|"]
-    for name, key in [("all ten runs (primary)", "all"), ("six held-out Table 1 runs", "table1_held_out"), ("four fresh-seed runs", "fresh")]:
+    for name, key in [("all ten runs", "all"), ("six Table 1 runs", "table1_held_out"), ("four fresh-seed runs", "fresh")]:
         r = res[key]
         L.append(f"| {name} | {r['mean']:+.2f} | {r['lo']:+.2f} to {r['hi']:+.2f} | {100 * r['rollouts_saved']:.1f} % | "
                  f"{100 * r['reflections_saved']:.1f} % | {r['same_program']} of {r['runs']} |")
-    L += ["", "## Per run\n",
-          "| Task | seed | P | stop before iteration (of) | rollouts saved | validation loss | test: stop | test: full (same job) | "
-          "full, logged by the run | stop - full | wall-clock saved | live stop = replay |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["", "| Task | seed | P | stop before iteration (of) | rollouts saved | validation loss | test: stop | test: full (same job) | "
+              "full, logged by the run | stop - full | wall-clock saved | live stop = replay |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: (r["task"], r["seed"])):
         f = lambda x: "same program" if x is None else f"{x:.2f}"
+        if r["group"] != "fresh" or r["time_saved"] is None:
+            live = "- | - |"
+        else:
+            live = f"{100 * r['time_saved']:.1f} % | {'yes' if r['live_agrees'] else 'NO'} |"
         L.append(f"| {r['task']} | {r['seed']} | {r['p']} | {r['stop_iteration']} ({r['iterations']}) | {100 * r['rollouts_saved']:.1f} % | "
-                 f"{r['val_loss']:.2f} | {f(r['stop'])} | {f(r['full'])} | {r['logged_full']:.2f} | {r['diff']:+.2f} | "
-                 + (f"{100 * r['time_saved']:.1f} % | {'yes' if r['live_agrees'] else 'NO'} |" if r["group"] == "fresh" else "- | - |"))
-    if fresh_rows:
-        L += ["", f"Fresh seeds: mean wall-clock saving of the optimization loop {100 * statistics.mean(r['time_saved'] for r in fresh_rows):.1f} %; "
-                  f"the live stop point equals the replay in {sum(r['live_agrees'] for r in fresh_rows)} of {len(fresh_rows)} runs."]
-    with open(args.out, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(L) + "\n")
-    with open(args.json, "w", encoding="utf-8") as fh:
-        json.dump({"verdict": verdict, "summary": res, "runs": rows}, fh, indent=1)
-    print("\n".join(L))
+                 f"{r['val_loss']:.2f} | {f(r['stop'])} | {f(r['full'])} | {r['logged_full']:.2f} | {r['diff']:+.2f} | " + live)
+    timed = [r for r in fresh_rows if r["time_saved"] is not None]
+    if timed:
+        L += ["", f"Fresh seeds with a live record of this P ({len(timed)} runs): mean wall-clock saving of the optimization loop "
+                  f"{100 * statistics.mean(r['time_saved'] for r in timed):.1f} %; the live stop point equals the replay in "
+                  f"{sum(bool(r['live_agrees']) for r in timed)} of {len(timed)} runs."]
+    return {"verdict": verdict, "summary": res, "runs": rows, "lines": L}
 
 
 if __name__ == "__main__":
