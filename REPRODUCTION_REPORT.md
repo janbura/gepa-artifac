@@ -60,7 +60,9 @@ compute (plan §2.15) was run on 2026-11-30 (§5b). Each number points to its so
   reuses. On AIME, where GEPA's budget is larger (F75), it used 1.76 times as many. About three quarters of the output
   tokens are thinking. On HotpotQA, GEPA's answer instruction does not make the gold answer appear more often (62 %
   before and after). It makes the answers short (median 4 → 2 words), which exact match rewards: 140 of the 157
-  wrong → right changes are format fixes. B2 (a hand-written short-answer instruction): pending. 4.3 SBU (CPU).
+  wrong → right changes are format fixes. One hand-written sentence asking for a short answer gives the plain program
+  the same gain (exact match 56.3, against 54.8 with GEPA's answer instruction; B2). 4.3 SBU (CPU) and 45 SBU (one H100
+  job).
 - **Seeds matter.** The same method moves 10–19 points between seeds (AIME MIPROv2 44.67 / 26.00 / 32.00,
   LiveBench-Math GEPA+Merge 52.94 / 42.63 / 55.23). Single runs, as in the paper, cannot separate the methods on IFBench,
   AIME and LiveBench-Math.
@@ -607,7 +609,15 @@ tokens). Our output count is within 0.015 % of the server's count in 27 of the 3
   partial credit, still gains 13.8 points, since long answers lose precision. GEPA's real content gain is in the
   other modules: the gold answer is inside 69 to 71 % of the answers of GEPA's programs, against 62 % for the plain
   program.
-- **B2 (a hand-written short-answer instruction):** pending (control job 30162950 waits for a GPU).
+- **One plain sentence gives the same gain (B2).** We put a sentence of our own into the plain program's answer
+  module, written before we read GEPA's instructions again: "Answer the question using the two summaries. Write only
+  the answer itself, as short as possible: a name, a date, a number, a short phrase, or yes or no. Do not write a full
+  sentence and do not explain." (one H100 job, 14 min, 45 SBU; in the same job the plain program reproduced its Table 1
+  scores question by question). Exact match over 3 seeds: 56.33 with our sentence, 54.78 with GEPA's answer
+  instruction, 38.78 with neither. GEPA's instruction is not better than ours (-1.56 points [-3.78, +0.78], one-sided
+  p = 0.92), and our sentence gives r = 1.10 [0.96, 1.26] of the answer-module gain, so by the reading fixed in advance
+  a plain format instruction gives most of it (here all of it). Its answers are short (median 2 words), and the gold
+  answer is inside 59 % of them (62 % for the plain program).
 - **What this means for the paper.** Equal metric calls are not equal cost. In tokens GEPA was the cheaper optimizer
   on four of the five tasks, but partly because it reuses MIPROv2's cache. On HotpotQA, much of what GEPA "learns" in
   the answer module is the output format that exact match rewards.
@@ -779,7 +789,7 @@ cap 26,400 SBU). The plan expected about 16,500 SBU for the 24 runs.
 The per-job values are rounded; they sum to 23,548.
 
 **Extensions:** §2.16 (module swap) 438 SBU on a teammate's login (`begyed`); §2.17 (tokens and answer format) 4.3 SBU
-of CPU jobs on the course account, plus the B2 control job (pending).
+of CPU jobs on the course account, plus the B2 control job (one H100, 14 min, 45 SBU).
 
 ## 9. Limitations
 
