@@ -1,0 +1,13 @@
+{
+ "patience": 0.3,
+ "budget": 7051,
+ "mode": "record",
+ "stop_before_iteration": 83,
+ "counter": 6450,
+ "counter_at_last_best": 4092,
+ "n_candidates": 20,
+ "returned": 12,
+ "val_score": 48.67,
+ "time": 1796419062.6978178,
+ "loop_seconds": 19698.530829668045
+}

@@ -1,6 +1,6 @@
 # Stopping rule of plan 2.17: replay on the run logs
 
-Runs: 18 calibration (plain GEPA), 24 Table 3, 0 fresh seeds. Runs with a failed check: 0.
+Runs: 18 calibration (plain GEPA), 24 Table 3, 4 fresh seeds. Runs with a failed check: 0.
 
 
 ## P chosen leave-one-task-out (smallest P with mean validation loss <= 1.0 on the other tasks)
@@ -109,3 +109,9 @@ Mean over 24 runs: rollouts saved 20.6 %, reflections saved 24.2 %, validation l
 
 | task | optimizer | seed | P | candidates | new bests | returned found at | stops before iteration | program at stop | same program | val loss | rollouts saved | reflections saved |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HotpotQA | GEPA | 3 | 0.25 | 21 | 6 | 1.00 | 82 of 133 | 7 (full run: 20) | no | 2.00 | 34 % | 39 % |
+| HotpotQA | GEPA | 4 | 0.25 | 22 | 6 | 0.73 | never of 84 | 15 (full run: 15) | yes | 0.00 | 0 % | 0 % |
+| HoVer | GEPA | 3 | 0.30 | 22 | 5 | 0.58 | 83 of 88 | 12 (full run: 12) | yes | 0.00 | 9 % | 6 % |
+| HoVer | GEPA | 4 | 0.30 | 22 | 3 | 0.17 | 45 of 124 | 3 (full run: 3) | yes | 0.00 | 51 % | 63 % |
+
+Mean over 4 runs: rollouts saved 23.5 %, reflections saved 27.0 %, validation loss 0.50, same program in 3 of 4.
