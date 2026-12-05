@@ -79,7 +79,7 @@ def main():
         primary[t]["mean"] >= 3.0 and primary[t]["holm"] < 0.05 for t in TASKS)
 
     L = ["# MIPROv2's demos on GEPA's instructions (plan 2.18)\n",
-         "All six programs of a seed were scored on the 300 test examples in one job with a shared, initially empty cache. "
+         "All six programs of a seed were scored on the 300 test examples with one shared, initially empty cache (in one job, or in two where the last section says so). "
          "Per example: mean over seeds 0 to 2, in points. Intervals: 95 % bootstrap over examples (10,000 resamples); "
          "p: paired sign-flip test (10,000 flips).\n",
          "## Test scores (fresh; seeds 0 / 1 / 2, mean; Table 1 score of the same program in brackets)\n",
