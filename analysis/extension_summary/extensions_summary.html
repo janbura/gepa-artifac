@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GEPA extensions summary</title>
+<style>
+@page { size: A4; margin: 7mm 12mm 5mm 12mm; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 8.7pt; line-height: 1.19; color: #111; margin: 0; }
+h1 { font-size: 12.5pt; margin: 0 0 1pt 0; }
+.sub { font-size: 8.1pt; color: #444; margin: 0 0 3pt 0; }
+h2 { font-size: 9.8pt; margin: 4pt 0 2pt 0; border-bottom: 0.6pt solid #999; padding-bottom: 1pt; }
+p { margin: 2pt 0 2pt 0; }
+ul { margin: 1pt 0 2pt 0; padding-left: 13pt; }
+li { margin: 0 0 1.2pt 0; }
+img { width: 97%; display: block; margin: 3pt auto 1pt auto; }
+.cap { font-size: 7.7pt; color: #444; margin: 0 0 2pt 0; }
+b { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>GEPA extensions: where the budget goes, what it costs, and where the gain comes from</h1>
+<p class="sub">Reproduction of GEPA (arXiv 2507.19457) with Qwen3-8B, 4 December 2026. Data: our Table 1 and 3 runs, the authors' runs, the request logs of our 30 Table 1 optimizer jobs, and three new GPU jobs (483 SBU). Methods and success rules were written down first; each analysis ran once.</p>
+
+<h2>1. Where GEPA spends its budget (replay of 87 logged runs, no new runs)</h2>
+<ul>
+<li><b>Most of the budget is checking.</b> 89 % of GEPA's model calls (65 to 97 % per run) score new prompts on the validation set.</li>
+<li><b>The quick 3-example check before that is weak.</b> Only 43 % (95 % interval 39 to 48 %) of the new prompts that pass it are really better than their parent on the validation set (tested on 51 unseen runs).</li>
+<li><b>The two cheap fixes do not work.</b> Stopping a validation pass after 50 examples saves 32 % of the checking but throws away 22 % of the real improvements; using 100 instead of 300 validation examples flips 21 % of the keep/drop decisions. Both failed our pre-set rules, and our team's GPU runs of both fixes (E1, E2) gain nothing clear on test (+0.3 and +1.2 points, intervals include 0).</li>
+</ul>
+
+<h2>2. Where the gain comes from (swapping one step at a time)</h2>
+<p>The HotpotQA and HoVer programs have four steps (summaries, search queries, answer); GEPA rewrites their instructions. We scored the <b>plain program with GEPA's instruction in one step</b> and <b>GEPA's program with the plain one back in one step</b> (36 programs, 300 test questions, 3 seeds), after checking that the rebuilt programs give our Table 1 scores, question by question.</p>
+<img src="fig_module_swap.png" alt="effect of each step">
+<p class="cap">Figure 1. Test points of each step's GEPA instruction: added to the plain program (blue), taken out of GEPA's program (orange); dashed: whole gain.</p>
+<ul>
+<li><b>HotpotQA: about three quarters of the gain is the answer step.</b> GEPA gains 21.7 points. Its answer instruction alone adds 16.0 to the plain program, and taking it out of GEPA costs 16.8 (both pre-set tests pass). It does not change what is retrieved (recall 73 % with and without it). Most of the rest is the 1st summary (+4.1) and the 2nd query (+2.6).</li>
+<li><b>HoVer: the gain is in the search queries.</b> HoVer's score is retrieval itself. GEPA's 3rd-query instruction alone adds 10.4 of the 13.9 points, the 2nd query 7.4; the summaries add almost nothing.</li>
+</ul>
+
+<h2>3. The cost in tokens, and what the gain is made of</h2>
+<p>A model call is a poor unit of cost (cached calls are free, prompts differ in length, Qwen3 thinks before it answers), so we counted the tokens of every request in the server logs of our 30 Table 1 optimizer jobs (exact in 27 jobs; 3 jobs lost answers in failed batches).</p>
+<ul>
+<li><b>Tokens tell the same story as calls.</b> Scoring on the validation set takes 81 % of GEPA's optimization tokens (52 to 93 % per job; 84 % of its calls in the same jobs); writing new prompts only 1 to 4 % (Figure 2, left).</li>
+<li><b>At the paper's equal number of calls, GEPA used fewer tokens than MIPROv2 on four of five tasks.</b> A GEPA run used 0.44 (HotpotQA), 0.43 (HoVer), 0.63 (IFBench) and 0.93 (LiveBench) of the MIPROv2 run's tokens, and 1.76 on AIME (larger budget). Its prompts are shorter (no examples), and the cache, which starts with MIPROv2's requests, answers more of them.</li>
+<li><b>Per token, GEPA gained more where optimization helps.</b> HotpotQA: +21.7 points with 25 M tokens per run, against MIPROv2's +19.6 with 56 M; HoVer: +13.9 with 28 M against +8.7 with 66 M (2.5 to 3.7 times more points per token). On IFBench and LiveBench GEPA's prompts win about as many test points as they lose.</li>
+<li><b>On HotpotQA, GEPA's answer instruction mostly fixes the form of the answer.</b> With it, the gold answer is inside the answer just as often as before (62 %), but the answers get short (median 4 → 2 words), which exact match rewards: of the 157 answers that turn from wrong to right, 140 already contained the gold answer.</li>
+<li><b>A short instruction of our own does the same.</b> Three sentences asking for a short answer give the plain program 56.3 % exact match, against 54.8 % with GEPA's answer instruction (−1.6, 95 % interval −3.8 to +0.8; one H100 job). MIPROv2's HotpotQA gain is mostly answer form too (145 of its 221 wrong → right changes), but GEPA's program improves the content more: the gold answer is inside 69 % of its answers, 65 % for MIPROv2 (Figure 2, right).</li>
+</ul>
+<img src="fig_tokens_format.png" alt="where GEPA's tokens go, and exact match against gold answer inside the answer on HotpotQA">
+<p class="cap">Figure 2. Left: GEPA's tokens per phase. Right: HotpotQA exact match and gold answer inside the answer; rows 2 and 3: plain program with our or GEPA's answer instruction.</p>
+
+<h2>4. What this tells us</h2>
+<ul>
+<li>Checking is most of GEPA's cost, in calls and in tokens, but the easy ways to check less lose good prompts. Equal calls are not equal cost: in tokens GEPA was the cheaper optimizer on four of five tasks, partly through MIPROv2's cache.</li>
+<li>On HotpotQA most of the gain of both optimizers is the short answer form that exact match rewards, and one obvious instruction gives most of it (17.6 of GEPA's 21.7 points); GEPA's extra content comes from its other steps. On HoVer it writes better queries.</li>
+<li><b>Limits:</b> one model (with thinking), 3 seeds, one optimizer run per seed; intervals are over test questions, not over runs; token counts depend on the artifact's cache setup; our instruction was tested on HotpotQA only. Plan §2.15 to §2.17, report §5a to §5d.</li>
+</ul>
+</body>
+</html>

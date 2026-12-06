@@ -1,0 +1,35 @@
+[
+ {
+  "job": "28998534",
+  "bench": "HotpotQABench",
+  "seed": 1,
+  "kind": "mipro",
+  "runs": [
+   "HotpotQABench_HotpotMultiHop_MIPROv2-Heavy_qwen3-8b"
+  ],
+  "results": "results/a100_hardware_check",
+  "note": "A100 hardware-check run, not in Table 1"
+ },
+ {
+  "job": "28994830",
+  "bench": "hoverBench",
+  "seed": 0,
+  "kind": "mipro",
+  "runs": [
+   "hoverBench_HoverMultiHop_MIPROv2-Heavy_qwen3-8b"
+  ],
+  "results": "results/a100_hardware_check",
+  "note": "A100 hardware-check run, not in Table 1"
+ },
+ {
+  "job": "28995018",
+  "bench": "IFBench",
+  "seed": 2,
+  "kind": "mipro",
+  "runs": [
+   "IFBench_IFBenchCoT2StageProgram_MIPROv2-Heavy_qwen3-8b"
+  ],
+  "results": "results/table1_h100",
+  "note": "void run (F99), not in Table 1; module fields from the Table 1 run's config, its metric-log counts are not this job's"
+ }
+]

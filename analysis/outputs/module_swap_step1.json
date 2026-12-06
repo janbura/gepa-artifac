@@ -1,0 +1,399 @@
+{
+ "all_ok": true,
+ "rebuild": [
+  {
+   "task": "hotpot",
+   "seed": 0,
+   "program": "B",
+   "reported": 39.33,
+   "rebuilt": 39.33,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [],
+   "logged_scores_of_those": [],
+   "ok": true
+  },
+  {
+   "task": "hotpot",
+   "seed": 0,
+   "program": "G",
+   "reported": 62.33,
+   "rebuilt": 62.33,
+   "logged": 299,
+   "same": 299,
+   "request_errors": [],
+   "parse_errors_on_logged": [
+    225,
+    238
+   ],
+   "logged_scores_of_those": [
+    0.0,
+    0.0
+   ],
+   "ok": true
+  },
+  {
+   "task": "hotpot",
+   "seed": 1,
+   "program": "B",
+   "reported": 38.0,
+   "rebuilt": 38.0,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [
+    140
+   ],
+   "logged_scores_of_those": [
+    0.0
+   ],
+   "ok": true
+  },
+  {
+   "task": "hotpot",
+   "seed": 1,
+   "program": "G",
+   "reported": 57.33,
+   "rebuilt": 57.33,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [],
+   "logged_scores_of_those": [],
+   "ok": true
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "B",
+   "reported": 39.0,
+   "rebuilt": 39.0,
+   "logged": 299,
+   "same": 299,
+   "request_errors": [],
+   "parse_errors_on_logged": [
+    138,
+    279
+   ],
+   "logged_scores_of_those": [
+    0.0,
+    0.0
+   ],
+   "ok": true
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "G",
+   "reported": 61.67,
+   "rebuilt": 61.67,
+   "logged": 294,
+   "same": 294,
+   "request_errors": [],
+   "parse_errors_on_logged": [
+    172
+   ],
+   "logged_scores_of_those": [
+    0.0
+   ],
+   "ok": true
+  },
+  {
+   "task": "hover",
+   "seed": 0,
+   "program": "B",
+   "reported": 38.33,
+   "rebuilt": 38.33,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [],
+   "logged_scores_of_those": [],
+   "ok": true
+  },
+  {
+   "task": "hover",
+   "seed": 0,
+   "program": "G",
+   "reported": 48.67,
+   "rebuilt": 48.67,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [],
+   "logged_scores_of_those": [],
+   "ok": true
+  },
+  {
+   "task": "hover",
+   "seed": 1,
+   "program": "B",
+   "reported": 35.33,
+   "rebuilt": 35.33,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [],
+   "logged_scores_of_those": [],
+   "ok": true
+  },
+  {
+   "task": "hover",
+   "seed": 1,
+   "program": "G",
+   "reported": 51.0,
+   "rebuilt": 51.0,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [],
+   "logged_scores_of_those": [],
+   "ok": true
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "B",
+   "reported": 37.67,
+   "rebuilt": 37.67,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [],
+   "logged_scores_of_those": [],
+   "ok": true
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "G",
+   "reported": 53.33,
+   "rebuilt": 53.33,
+   "logged": 300,
+   "same": 300,
+   "request_errors": [],
+   "parse_errors_on_logged": [],
+   "logged_scores_of_those": [],
+   "ok": true
+  }
+ ],
+ "swaps": [
+  {
+   "task": "hotpot",
+   "seed": 0,
+   "program": "B+create_query_hop2",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hotpot",
+   "seed": 0,
+   "program": "G-create_query_hop2",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hotpot",
+   "seed": 0,
+   "program": "B+final_answer",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hotpot",
+   "seed": 0,
+   "program": "G-final_answer",
+   "examples_needing_server": 299
+  },
+  {
+   "task": "hotpot",
+   "seed": 0,
+   "program": "B+summarize1",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hotpot",
+   "seed": 0,
+   "program": "G-summarize1",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hotpot",
+   "seed": 1,
+   "program": "B+final_answer",
+   "examples_needing_server": 299
+  },
+  {
+   "task": "hotpot",
+   "seed": 1,
+   "program": "G-final_answer",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hotpot",
+   "seed": 1,
+   "program": "B+summarize1",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hotpot",
+   "seed": 1,
+   "program": "G-summarize1",
+   "examples_needing_server": 299
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "B+create_query_hop2",
+   "examples_needing_server": 298
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "G-create_query_hop2",
+   "examples_needing_server": 299
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "B+final_answer",
+   "examples_needing_server": 298
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "G-final_answer",
+   "examples_needing_server": 299
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "B+summarize1",
+   "examples_needing_server": 299
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "G-summarize1",
+   "examples_needing_server": 298
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "B+summarize2",
+   "examples_needing_server": 298
+  },
+  {
+   "task": "hotpot",
+   "seed": 2,
+   "program": "G-summarize2",
+   "examples_needing_server": 299
+  },
+  {
+   "task": "hover",
+   "seed": 0,
+   "program": "B+create_query_hop2",
+   "examples_needing_server": 295
+  },
+  {
+   "task": "hover",
+   "seed": 0,
+   "program": "G-create_query_hop2",
+   "examples_needing_server": 295
+  },
+  {
+   "task": "hover",
+   "seed": 0,
+   "program": "B+create_query_hop3",
+   "examples_needing_server": 295
+  },
+  {
+   "task": "hover",
+   "seed": 0,
+   "program": "G-create_query_hop3",
+   "examples_needing_server": 295
+  },
+  {
+   "task": "hover",
+   "seed": 1,
+   "program": "B+create_query_hop2",
+   "examples_needing_server": 293
+  },
+  {
+   "task": "hover",
+   "seed": 1,
+   "program": "G-create_query_hop2",
+   "examples_needing_server": 293
+  },
+  {
+   "task": "hover",
+   "seed": 1,
+   "program": "B+create_query_hop3",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 1,
+   "program": "G-create_query_hop3",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 1,
+   "program": "B+summarize2",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 1,
+   "program": "G-summarize2",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "B+create_query_hop2",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "G-create_query_hop2",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "B+create_query_hop3",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "G-create_query_hop3",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "B+summarize1",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "G-summarize1",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "B+summarize2",
+   "examples_needing_server": 300
+  },
+  {
+   "task": "hover",
+   "seed": 2,
+   "program": "G-summarize2",
+   "examples_needing_server": 300
+  }
+ ]
+}

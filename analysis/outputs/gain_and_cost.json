@@ -1,0 +1,795 @@
+{
+ "checks": [
+  {
+   "check": "1: every run rebuilds to its reported score (within 0.005 points)",
+   "ok": true,
+   "runs": 60,
+   "largest_gap": 0.004693877551027015
+  },
+  {
+   "check": "2: HotpotQA exact match recomputed from every logged answer equals the logged score",
+   "ok": true,
+   "lines": 3582,
+   "mismatches": [],
+   "n_mismatches": 0
+  }
+ ],
+ "C1": {
+  "programs": {
+   "Baseline": {
+    "em": 38.77777777777778,
+    "f1": 49.614268118327324,
+    "contains": 62.0,
+    "mean_words": 8.53726362625139,
+    "median_words": 4,
+    "answers": 899
+   },
+   "MIPROv2": {
+    "em": 58.333333333333336,
+    "f1": 66.04670871812839,
+    "contains": 65.33333333333333,
+    "mean_words": 4.2305122494432075,
+    "median_words": 2.0,
+    "answers": 898
+   },
+   "GEPA": {
+    "em": 60.44444444444444,
+    "f1": 69.11761726283252,
+    "contains": 69.11111111111111,
+    "mean_words": 3.1332586786114223,
+    "median_words": 2,
+    "answers": 893
+   },
+   "GEPA+Merge": {
+    "em": 57.55555555555556,
+    "f1": 64.8882335126805,
+    "contains": 62.55555555555555,
+    "mean_words": 2.725336322869955,
+    "median_words": 2.0,
+    "answers": 892
+   }
+  },
+  "transitions": {
+   "MIPROv2": {
+    "right -> right": 304,
+    "right -> wrong": 45,
+    "wrong -> wrong": 330,
+    "content fix": 76,
+    "format fix": 145
+   },
+   "GEPA": {
+    "right -> right": 318,
+    "right -> wrong": 31,
+    "content fix": 87,
+    "wrong -> wrong": 325,
+    "format fix": 139
+   },
+   "GEPA+Merge": {
+    "right -> right": 327,
+    "right -> wrong": 22,
+    "wrong -> wrong": 360,
+    "content fix": 49,
+    "format fix": 142
+   }
+  },
+  "format_share": {
+   "MIPROv2": 0.6561085972850679,
+   "GEPA": 0.6150442477876106,
+   "GEPA+Merge": 0.743455497382199
+  },
+  "reading": {
+   "MIPROv2": "mostly answer format",
+   "GEPA": "mostly answer format",
+   "GEPA+Merge": "mostly answer format"
+  },
+  "words": {
+   "Baseline": {
+    "1": 193,
+    "2": 164,
+    "3": 90,
+    "4": 38,
+    "5": 33,
+    "6": 24,
+    "7": 13,
+    "8": 12,
+    "9": 50,
+    "10": 23,
+    "11": 8,
+    "12": 13,
+    "13": 22,
+    "14": 11,
+    "15": 13,
+    "16": 17,
+    "17": 14,
+    "18": 15,
+    "19": 26,
+    "20": 9,
+    "21": 7,
+    "22": 8,
+    "23": 12,
+    "24": 11,
+    "25": 11,
+    "26": 7,
+    "27": 4,
+    "28": 5,
+    "29": 5,
+    "30": 41
+   },
+   "MIPROv2": {
+    "1": 285,
+    "2": 237,
+    "3": 119,
+    "4": 49,
+    "5": 25,
+    "6": 14,
+    "7": 8,
+    "8": 14,
+    "9": 55,
+    "10": 14,
+    "11": 6,
+    "12": 6,
+    "13": 7,
+    "14": 7,
+    "15": 2,
+    "16": 4,
+    "17": 6,
+    "18": 7,
+    "19": 7,
+    "20": 4,
+    "21": 6,
+    "22": 4,
+    "25": 1,
+    "26": 1,
+    "27": 1,
+    "28": 1,
+    "30": 8
+   },
+   "GEPA": {
+    "1": 288,
+    "2": 267,
+    "3": 132,
+    "4": 65,
+    "5": 29,
+    "6": 16,
+    "7": 12,
+    "8": 38,
+    "9": 11,
+    "10": 2,
+    "11": 5,
+    "12": 1,
+    "13": 3,
+    "14": 4,
+    "15": 2,
+    "16": 2,
+    "17": 2,
+    "18": 3,
+    "19": 3,
+    "20": 1,
+    "21": 1,
+    "22": 3,
+    "27": 1,
+    "29": 1,
+    "30": 1
+   },
+   "GEPA+Merge": {
+    "1": 311,
+    "2": 255,
+    "3": 160,
+    "4": 48,
+    "5": 25,
+    "6": 17,
+    "7": 8,
+    "8": 42,
+    "9": 11,
+    "10": 3,
+    "11": 4,
+    "13": 2,
+    "15": 1,
+    "18": 1,
+    "19": 2,
+    "21": 1,
+    "28": 1
+   }
+  }
+ },
+ "C2": {
+  "HotpotQA": {
+   "MIPROv2": {
+    "difference": 19.555555555555557,
+    "won": 22.777777777777775,
+    "lost": -3.2222222222222223,
+    "n_units": 300,
+    "units_better": 107,
+    "units_worse": 22,
+    "not_usable": 0.22222222222222365,
+    "score_of_usable": 58.463251670378625,
+    "usable_part": -0.05404675766387055,
+    "answer_part": 19.60960231321943
+   },
+   "GEPA": {
+    "difference": 21.666666666666668,
+    "won": 24.0,
+    "lost": -2.3333333333333335,
+    "n_units": 300,
+    "units_better": 112,
+    "units_worse": 16,
+    "not_usable": 0.7777777777777772,
+    "score_of_usable": 60.91825307950728,
+    "usable_part": -0.33246388401363597,
+    "answer_part": 21.9991305506803
+   },
+   "GEPA+Merge": {
+    "difference": 18.777777777777775,
+    "won": 20.444444444444446,
+    "lost": -1.6666666666666667,
+    "n_units": 300,
+    "units_better": 102,
+    "units_worse": 11,
+    "not_usable": 0.8888888888888835,
+    "score_of_usable": 58.07174887892377,
+    "usable_part": -0.37680479279141443,
+    "answer_part": 19.154582570569197
+   },
+   "Baseline": {
+    "not_usable": 0.11111111111110628,
+    "score_of_usable": 38.82091212458287
+   }
+  },
+  "HoVer": {
+   "MIPROv2": {
+    "difference": 8.666666666666668,
+    "won": 12.222222222222221,
+    "lost": -3.555555555555555,
+    "n_units": 300,
+    "units_better": 79,
+    "units_worse": 29,
+    "not_usable": 0.0,
+    "score_of_usable": 45.77777777777778,
+    "usable_part": 0.0,
+    "answer_part": 8.666666666666668
+   },
+   "GEPA": {
+    "difference": 13.88888888888889,
+    "won": 15.666666666666666,
+    "lost": -1.7777777777777775,
+    "n_units": 300,
+    "units_better": 99,
+    "units_worse": 13,
+    "not_usable": 0.0,
+    "score_of_usable": 51.0,
+    "usable_part": 0.0,
+    "answer_part": 13.88888888888889
+   },
+   "GEPA+Merge": {
+    "difference": 13.222222222222221,
+    "won": 15.77777777777778,
+    "lost": -2.5555555555555554,
+    "n_units": 300,
+    "units_better": 95,
+    "units_worse": 19,
+    "not_usable": 0.0,
+    "score_of_usable": 50.33333333333333,
+    "usable_part": 0.0,
+    "answer_part": 13.222222222222218
+   },
+   "Baseline": {
+    "not_usable": 0.0,
+    "score_of_usable": 37.111111111111114
+   }
+  },
+  "IFBench": {
+   "MIPROv2": {
+    "difference": 4.648526077097506,
+    "won": 10.487528344671201,
+    "lost": -5.839002267573696,
+    "n_units": 294,
+    "units_better": 71,
+    "units_worse": 43,
+    "not_usable": 7.3696145124716566,
+    "score_of_usable": 42.41126070991432,
+    "usable_part": 0.31796551624059555,
+    "answer_part": 4.330560560856911
+   },
+   "GEPA": {
+    "difference": -1.643990929705216,
+    "won": 7.993197278911564,
+    "lost": -9.63718820861678,
+    "n_units": 294,
+    "units_better": 60,
+    "units_worse": 61,
+    "not_usable": 7.029478458049887,
+    "score_of_usable": 35.48780487804878,
+    "usable_part": 0.41498783594537797,
+    "answer_part": -2.058978765650596
+   },
+   "GEPA+Merge": {
+    "difference": 0.45351473922902463,
+    "won": 9.467120181405894,
+    "lost": -9.013605442176871,
+    "n_units": 294,
+    "units_better": 63,
+    "units_worse": 66,
+    "not_usable": 9.297052154195008,
+    "score_of_usable": 38.6875,
+    "usable_part": -0.43312669718092905,
+    "answer_part": 0.8866414364099574
+   },
+   "Baseline": {
+    "not_usable": 8.163265306122447,
+    "score_of_usable": 37.71604938271605
+   }
+  },
+  "AIME": {
+   "MIPROv2": {
+    "difference": 6.444444444444445,
+    "won": 10.222222222222223,
+    "lost": -3.7777777777777777,
+    "n_units": 30,
+    "units_better": 11,
+    "units_worse": 6,
+    "not_usable": 27.333333333333332,
+    "score_of_usable": 47.09480122324159,
+    "usable_part": -3.0872317334997423,
+    "answer_part": 9.531676177944188
+   },
+   "GEPA": {
+    "difference": 6.888888888888889,
+    "won": 10.222222222222223,
+    "lost": -3.3333333333333344,
+    "n_units": 30,
+    "units_better": 12,
+    "units_worse": 6,
+    "not_usable": 19.333333333333336,
+    "score_of_usable": 42.97520661157025,
+    "usable_part": 0.17244721198385374,
+    "answer_part": 6.716441676905035
+   },
+   "GEPA+Merge": {
+    "difference": 5.555555555555555,
+    "won": 8.888888888888888,
+    "lost": -3.3333333333333344,
+    "n_units": 30,
+    "units_better": 9,
+    "units_worse": 6,
+    "not_usable": 16.666666666666664,
+    "score_of_usable": 40.0,
+    "usable_part": 1.1608494921514345,
+    "answer_part": 4.3947060634041195
+   },
+   "Baseline": {
+    "not_usable": 19.777777777777782,
+    "score_of_usable": 34.62603878116344
+   }
+  },
+  "LiveBench": {
+   "MIPROv2": {
+    "difference": -2.5819134734223437,
+    "won": 5.17114509402766,
+    "lost": -7.7530585674500045,
+    "n_units": 126,
+    "units_better": 25,
+    "units_worse": 30,
+    "not_usable": 10.317460317460315,
+    "score_of_usable": 54.52090699888252,
+    "usable_part": 1.3510263374893974,
+    "answer_part": -3.9329398109117353
+   },
+   "GEPA": {
+    "difference": -1.5599973221228642,
+    "won": 6.704592177366245,
+    "lost": -8.264589499489109,
+    "n_units": 126,
+    "units_better": 24,
+    "units_worse": 33,
+    "not_usable": 14.550264550264547,
+    "score_of_usable": 58.41755968362965,
+    "usable_part": -1.086878379943113,
+    "answer_part": -0.47311894217975037
+   },
+   "GEPA+Merge": {
+    "difference": -1.2083436024036962,
+    "won": 7.596695751870604,
+    "lost": -8.805039354274301,
+    "n_units": 126,
+    "units_better": 35,
+    "units_worse": 31,
+    "not_usable": 9.523809523809524,
+    "score_of_usable": 55.560809601948016,
+    "usable_part": 1.8178748405107101,
+    "answer_part": -3.0262184429144114
+   },
+   "Baseline": {
+    "not_usable": 12.698412698412698,
+    "score_of_usable": 58.96530535022673
+   }
+  }
+ },
+ "C3": {
+  "HotpotQA": {
+   "baseline_mean": 38.776666666666664,
+   "MIPROv2": {
+    "gains": [
+     17.553333333333335,
+     21.553333333333335,
+     19.553333333333335
+    ],
+    "tokens_M": [
+     51.494431,
+     49.511696,
+     67.254872
+    ],
+    "mean_gain": 19.553333333333335,
+    "mean_tokens_M": 56.08699966666667,
+    "points_per_M": 0.3486250548173674
+   },
+   "GEPA": {
+    "gains": [
+     23.553333333333335,
+     18.553333333333335,
+     22.893333333333338
+    ],
+    "tokens_M": [
+     23.906586,
+     25.0361015,
+     25.123136
+    ],
+    "mean_gain": 21.666666666666668,
+    "mean_tokens_M": 24.688607833333332,
+    "points_per_M": 0.8775977492507054
+   },
+   "GEPA+Merge": {
+    "gains": [
+     21.893333333333338,
+     16.223333333333336,
+     18.223333333333336
+    ],
+    "tokens_M": [
+     23.906586,
+     25.0361015,
+     25.123136
+    ],
+    "mean_gain": 18.780000000000005,
+    "mean_tokens_M": 24.688607833333332,
+    "points_per_M": 0.7606747260428424
+   }
+  },
+  "HoVer": {
+   "baseline_mean": 37.11,
+   "MIPROv2": {
+    "gains": [
+     5.219999999999999,
+     11.560000000000002,
+     9.219999999999999
+    ],
+    "tokens_M": [
+     65.017676,
+     58.843353,
+     74.59889
+    ],
+    "mean_gain": 8.666666666666666,
+    "mean_tokens_M": 66.15330633333333,
+    "points_per_M": 0.1310088209801194
+   },
+   "GEPA": {
+    "gains": [
+     11.560000000000002,
+     13.89,
+     16.22
+    ],
+    "tokens_M": [
+     28.653924,
+     29.918055,
+     26.728741
+    ],
+    "mean_gain": 13.89,
+    "mean_tokens_M": 28.43357333333333,
+    "points_per_M": 0.4885070137743269
+   },
+   "GEPA+Merge": {
+    "gains": [
+     11.560000000000002,
+     13.89,
+     14.219999999999999
+    ],
+    "tokens_M": [
+     28.653924,
+     29.918055,
+     26.728741
+    ],
+    "mean_gain": 13.223333333333334,
+    "mean_tokens_M": 28.43357333333333,
+    "points_per_M": 0.4650605528300348
+   }
+  },
+  "IFBench": {
+   "baseline_mean": 34.63333333333333,
+   "MIPROv2": {
+    "gains": [
+     0.9066666666666663,
+     6.866666666666667,
+     6.186666666666667
+    ],
+    "tokens_M": [
+     15.234383,
+     16.487025,
+     25.062462
+    ],
+    "mean_gain": 4.653333333333333,
+    "mean_tokens_M": 18.927956666666667,
+    "points_per_M": 0.24584446252078274
+   },
+   "GEPA": {
+    "gains": [
+     -0.9633333333333312,
+     -3.3433333333333337,
+     -0.6233333333333348
+    ],
+    "tokens_M": [
+     12.3925285,
+     12.4524145,
+     10.7801235
+    ],
+    "mean_gain": -1.6433333333333333,
+    "mean_tokens_M": 11.875022166666666,
+    "points_per_M": -0.13838570659229507
+   },
+   "GEPA+Merge": {
+    "gains": [
+     1.9266666666666694,
+     2.096666666666664,
+     -2.663333333333334
+    ],
+    "tokens_M": [
+     12.3925285,
+     12.4524145,
+     10.7801235
+    ],
+    "mean_gain": 0.45333333333333314,
+    "mean_tokens_M": 11.875022166666666,
+    "points_per_M": 0.038175367335805524
+   }
+  },
+  "AIME": {
+   "baseline_mean": 27.776666666666667,
+   "MIPROv2": {
+    "gains": [
+     16.893333333333334,
+     -1.7766666666666673,
+     4.223333333333333
+    ],
+    "tokens_M": [
+     13.840199,
+     12.367347,
+     13.377116
+    ],
+    "mean_gain": 6.446666666666666,
+    "mean_tokens_M": 13.194887333333334,
+    "points_per_M": 0.4885730740861195
+   },
+   "GEPA": {
+    "gains": [
+     6.893333333333334,
+     6.893333333333334,
+     6.893333333333334
+    ],
+    "tokens_M": [
+     23.4277975,
+     24.0296035,
+     22.3980665
+    ],
+    "mean_gain": 6.893333333333334,
+    "mean_tokens_M": 23.285155833333334,
+    "points_per_M": 0.2960398196461859
+   },
+   "GEPA+Merge": {
+    "gains": [
+     -3.1066666666666656,
+     8.223333333333333,
+     11.553333333333331
+    ],
+    "tokens_M": [
+     23.4277975,
+     24.0296035,
+     22.3980665
+    ],
+    "mean_gain": 5.556666666666666,
+    "mean_tokens_M": 23.285155833333334,
+    "points_per_M": 0.23863557995657242
+   }
+  },
+  "LiveBench": {
+   "baseline_mean": 51.480000000000004,
+   "MIPROv2": {
+    "gains": [
+     -3.000000000000007,
+     0.6799999999999926,
+     -5.430000000000007
+    ],
+    "tokens_M": [
+     8.662415,
+     8.817005,
+     8.205492
+    ],
+    "mean_gain": -2.5833333333333406,
+    "mean_tokens_M": 8.561637333333334,
+    "points_per_M": -0.3017335624899171
+   },
+   "GEPA": {
+    "gains": [
+     -0.5700000000000074,
+     -2.3700000000000045,
+     -1.750000000000007
+    ],
+    "tokens_M": [
+     7.9215765,
+     7.783876,
+     8.139867
+    ],
+    "mean_gain": -1.5633333333333397,
+    "mean_tokens_M": 7.9484398333333335,
+    "points_per_M": -0.19668430108474827
+   },
+   "GEPA+Merge": {
+    "gains": [
+     1.4599999999999937,
+     -8.850000000000001,
+     3.749999999999993
+    ],
+    "tokens_M": [
+     7.9215765,
+     7.783876,
+     8.139867
+    ],
+    "mean_gain": -1.2133333333333383,
+    "mean_tokens_M": 7.9484398333333335,
+    "points_per_M": -0.15265050233443148
+   }
+  }
+ },
+ "usable_runs": {
+  "HotpotQA Baseline seed 0": 1.0,
+  "HotpotQA Baseline seed 1": 1.0,
+  "HotpotQA Baseline seed 2": 0.9966666666666667,
+  "HotpotQA MIPROv2 seed 0": 0.9966666666666667,
+  "HotpotQA MIPROv2 seed 1": 1.0,
+  "HotpotQA MIPROv2 seed 2": 0.9966666666666667,
+  "HotpotQA GEPA seed 0": 0.9966666666666667,
+  "HotpotQA GEPA seed 1": 1.0,
+  "HotpotQA GEPA seed 2": 0.98,
+  "HotpotQA GEPA+Merge seed 0": 0.9966666666666667,
+  "HotpotQA GEPA+Merge seed 1": 0.9966666666666667,
+  "HotpotQA GEPA+Merge seed 2": 0.98,
+  "HoVer Baseline seed 0": 1.0,
+  "HoVer Baseline seed 1": 1.0,
+  "HoVer Baseline seed 2": 1.0,
+  "HoVer MIPROv2 seed 0": 1.0,
+  "HoVer MIPROv2 seed 1": 1.0,
+  "HoVer MIPROv2 seed 2": 1.0,
+  "HoVer GEPA seed 0": 1.0,
+  "HoVer GEPA seed 1": 1.0,
+  "HoVer GEPA seed 2": 1.0,
+  "HoVer GEPA+Merge seed 0": 1.0,
+  "HoVer GEPA+Merge seed 1": 1.0,
+  "HoVer GEPA+Merge seed 2": 1.0,
+  "IFBench Baseline seed 0": 0.9217687074829932,
+  "IFBench Baseline seed 1": 0.9217687074829932,
+  "IFBench Baseline seed 2": 0.9115646258503401,
+  "IFBench MIPROv2 seed 0": 0.9013605442176871,
+  "IFBench MIPROv2 seed 1": 0.9489795918367347,
+  "IFBench MIPROv2 seed 2": 0.9285714285714286,
+  "IFBench GEPA seed 0": 0.9183673469387755,
+  "IFBench GEPA seed 1": 0.935374149659864,
+  "IFBench GEPA seed 2": 0.935374149659864,
+  "IFBench GEPA+Merge seed 0": 0.9319727891156463,
+  "IFBench GEPA+Merge seed 1": 0.9421768707482994,
+  "IFBench GEPA+Merge seed 2": 0.8469387755102041,
+  "AIME Baseline seed 0": 0.7333333333333333,
+  "AIME Baseline seed 1": 0.86,
+  "AIME Baseline seed 2": 0.8133333333333334,
+  "AIME MIPROv2 seed 0": 0.72,
+  "AIME MIPROv2 seed 1": 0.6733333333333333,
+  "AIME MIPROv2 seed 2": 0.7866666666666666,
+  "AIME GEPA seed 0": 0.8733333333333333,
+  "AIME GEPA seed 1": 0.78,
+  "AIME GEPA seed 2": 0.7666666666666667,
+  "AIME GEPA+Merge seed 0": 0.8333333333333334,
+  "AIME GEPA+Merge seed 1": 0.8066666666666666,
+  "AIME GEPA+Merge seed 2": 0.86,
+  "LiveBench Baseline seed 0": 0.8888888888888888,
+  "LiveBench Baseline seed 1": 0.8809523809523809,
+  "LiveBench Baseline seed 2": 0.8492063492063492,
+  "LiveBench MIPROv2 seed 0": 0.8650793650793651,
+  "LiveBench MIPROv2 seed 1": 0.9285714285714286,
+  "LiveBench MIPROv2 seed 2": 0.8968253968253969,
+  "LiveBench GEPA seed 0": 0.8333333333333334,
+  "LiveBench GEPA seed 1": 0.8650793650793651,
+  "LiveBench GEPA seed 2": 0.8650793650793651,
+  "LiveBench GEPA+Merge seed 0": 0.8968253968253969,
+  "LiveBench GEPA+Merge seed 1": 0.9206349206349206,
+  "LiveBench GEPA+Merge seed 2": 0.8968253968253969
+ },
+ "baseline_errors": {
+  "HotpotQA seed 0": {
+   "failed": 0,
+   "kinds": {}
+  },
+  "HotpotQA seed 1": {
+   "failed": 0,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 1
+   }
+  },
+  "HotpotQA seed 2": {
+   "failed": 1,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 3
+   }
+  },
+  "HoVer seed 0": {
+   "failed": 0,
+   "kinds": {}
+  },
+  "HoVer seed 1": {
+   "failed": 0,
+   "kinds": {}
+  },
+  "HoVer seed 2": {
+   "failed": 0,
+   "kinds": {}
+  },
+  "IFBench seed 0": {
+   "failed": 23,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 23
+   }
+  },
+  "IFBench seed 1": {
+   "failed": 23,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 24
+   }
+  },
+  "IFBench seed 2": {
+   "failed": 26,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 26
+   }
+  },
+  "AIME seed 0": {
+   "failed": 40,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 43
+   }
+  },
+  "AIME seed 1": {
+   "failed": 21,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 24
+   }
+  },
+  "AIME seed 2": {
+   "failed": 28,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 31
+   }
+  },
+  "LiveBench seed 0": {
+   "failed": 14,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 17
+   }
+  },
+  "LiveBench seed 1": {
+   "failed": 15,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 18
+   }
+  },
+  "LiveBench seed 2": {
+   "failed": 19,
+   "kinds": {
+    "an output field is missing (Expected ... but got ...)": 24
+   }
+  }
+ }
+}
