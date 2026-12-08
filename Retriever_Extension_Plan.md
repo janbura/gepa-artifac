@@ -287,9 +287,16 @@ Stages 1–4 (scur0907, cap 1,000): **915.3 SBU**. Jobs 29955516 (encoding, `gpu
 
 From 2026-12-08: ids in `~/e5_runs/ledger.txt`. Check the actual total with `SBU_LEDGER=~/e5_runs/ledger.txt SBU_CAP=15000 bash scripts/snellius/sbu_guard.sh 0`.
 
+Submitted 2026-12-08 20:15–20:17 from commit `37c6d8e`; commands copies in `~/e5_runs/cmds/`. Guard total at submission: 13,280 (13,248 GPU + 32 for monitors and checks at their limits).
+
 | Job | Stage | Partition, limit | Max SBU | Actual SBU (elapsed, queue wait, MaxRSS) | Running total |
 |---|---|---|---|---|---|
-| | | | | | |
+| 30401689 | 5, HoVer s0 (monitor 30401690, check 30401691) | `gpu_h100`, 12 h | 2,304 | | |
+| 30401695 | 5, HoVer s1 (monitor 30401696, check 30401697) | `gpu_h100`, 12 h | 2,304 | | |
+| 30401702 | 5, HoVer s2 (monitor 30401703, check 30401704) | `gpu_h100`, 12 h | 2,304 | | |
+| 30401713 | 5, HotpotQA s0 (monitor 30401714, check 30401715) | `gpu_h100`, 11 h | 2,112 | | |
+| 30401719 | 5, HotpotQA s1 (monitor 30401720, check 30401721) | `gpu_h100`, 11 h | 2,112 | | |
+| 30401733 | 5, HotpotQA s2 (monitor 30401734, check 30401735) | `gpu_h100`, 11 h | 2,112 | | |
 
 ## 10. Data and access
 
