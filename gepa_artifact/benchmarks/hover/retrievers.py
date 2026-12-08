@@ -99,6 +99,10 @@ class DenseIndex:
             index.nprobe = self.nprobe
             model = SentenceTransformer(m["model"], revision=m["revision"], device=self.device)
             model.max_seq_length = m["max_seq_length"]
+            # One encode under the lock: the fast tokenizer sets its truncation and padding on its first call,
+            # and threads doing that at the same time can fail with "Already borrowed" (GEPA's val passes run
+            # 64 threads). Later calls use the same settings and change nothing.
+            model.encode([m["query_prefix"] + "warm-up"], normalize_embeddings=m["normalize"], show_progress_bar=False)
             self.corpus, self.index, self.model = corpus, index, model
             self.loaded = True
 
