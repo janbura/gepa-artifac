@@ -36,6 +36,76 @@ def get_metric_call_cap():
         raise ValueError(f"GEPA_MAX_METRIC_CALLS must be a positive integer, got {raw!r}.")
     return cap
 
+# Retriever extension (opt-in, Retriever_Extension_Plan.md). With GEPA_RETRIEVER unset or "bm25" none of the
+# functions below changes anything.
+def get_retriever():
+    """GEPA_RETRIEVER as hover_program reads it (bm25 when unset). Read from the environment, because importing
+    hover_program here would import dspy before the run's cache directory is set."""
+    return (os.environ.get("GEPA_RETRIEVER") or "bm25").strip().lower()
+
+def check_experiment_dir_retriever(base_dir, retriever):
+    """A file RETRIEVER in the experiment directory names the one retriever its runs may use. It is required for runs
+    on another retriever than BM25, so a command line that lost its GEPA_RETRIEVER (and silently runs BM25) is refused
+    there too. Without the file, BM25 runs behave as before."""
+    marker = os.path.join(base_dir, "RETRIEVER")
+    if os.path.exists(marker):
+        with open(marker) as f:
+            expected = f.read().strip().lower()
+        if expected != retriever:
+            raise ValueError(f"{marker} says {expected!r}, but this run uses GEPA_RETRIEVER={retriever!r} "
+                             "(is GEPA_RETRIEVER missing from the command line?)")
+    elif retriever != "bm25":
+        raise ValueError(f"GEPA_RETRIEVER={retriever} needs the file {marker} containing {retriever!r}, "
+                         f"which marks {base_dir} as the directory of {retriever} runs.")
+
+def check_run_retriever(run_dir, retriever):
+    """Refuses a run folder whose config.json names another retriever (Table 1 configs have no key: BM25), so a run
+    is never skipped as done, backed up or used as a cache source across retrievers."""
+    config_file = os.path.join(run_dir, "config.json")
+    if os.path.exists(config_file):
+        with open(config_file) as f:
+            other = json.load(f).get("retriever", "bm25")
+        if other != retriever:
+            raise ValueError(f"{run_dir} holds a run on {other!r}, not on GEPA_RETRIEVER={retriever!r}: "
+                             "use a separate GEPA_EXPERIMENT_DIR for every retriever.")
+
+def _search_functions():
+    from gepa_artifact.benchmarks.hover import hover_program
+    outer = hover_program.search  # what the programs call (wrapped by the search log if GEPA_SEARCH_LOG is set)
+    inner = outer  # the memoized dense search, which carries .dense and .cache_name; its own __wrapped__ is the raw function
+    while not hasattr(inner, "dense") and hasattr(inner, "__wrapped__"):
+        inner = inner.__wrapped__
+    return hover_program, outer, inner
+
+def retriever_provenance(retriever):
+    """Retriever fields for config.json, written only for runs on another retriever, so BM25 configs stay as they were."""
+    hover_program, _, inner = _search_functions()
+    dense = getattr(inner, "dense", None)
+    return {
+        "retriever": hover_program.RETRIEVER,
+        "retriever_memoize_name": getattr(inner, "cache_name", None),
+        "dense_index_dir": getattr(dense, "index_dir", None),
+        "dense_index_sha256": dense.manifest.get("index_sha256") if dense is not None else None,
+        "dense_nprobe": getattr(dense, "nprobe", None),
+        "search_log": os.environ.get("GEPA_SEARCH_LOG"),
+    }
+
+def load_retriever_now(retriever, program, logger):
+    """Checks that the program searches with the requested retriever, then loads the dense index. Loaded lazily, a
+    missing or broken index fails inside every example, every score is 0, and a GEPA run loops without spending its
+    budget (F57). Loaded here, it stops the run at once."""
+    hover_program, outer, inner = _search_functions()
+    if hover_program.RETRIEVER != retriever:
+        raise RuntimeError(f"hover_program uses {hover_program.RETRIEVER!r}, but GEPA_RETRIEVER={retriever!r}")
+    for attr in ("retrieve_k", "retrieve_10"):
+        f = getattr(program, attr, None)
+        if f is not None and f.func is not outer:
+            raise RuntimeError(f"program.{attr} does not call hover_program.search")
+    t0 = time.time()
+    inner.dense.load()
+    logger.log(f"GEPA_RETRIEVER={retriever}: {inner.cache_name}, index {inner.dense.index_dir}, "
+               f"loaded in {time.time() - t0:.0f} s, search log {os.environ.get('GEPA_SEARCH_LOG') or '<none>'}")
+
 def write_evaluation_result_to_path(evaluation_result, file_path):
     os.makedirs(file_path, exist_ok=True)
     file_name = f"evaluation_result"
@@ -139,11 +209,25 @@ def run_experiment_and_write_results_actual(
             )
         print(f"GEPA_MAX_METRIC_CALLS={metric_call_cap}: GEPA-family budgets are capped (other optimizers are unaffected).")
 
+    # Retriever extension (opt-in, Retriever_Extension_Plan.md): run names carry no retriever, so a run on
+    # another retriever must not land in the default directory, nor in a folder holding another retriever's run.
+    retriever = get_retriever()
+    if retriever != "bm25" and Path(base_experiment_dir).resolve() == DEFAULT_EXPERIMENT_DIR:
+        raise ValueError(
+            f"GEPA_RETRIEVER={retriever} is set, but runs would be written to the default experiment directory "
+            f"{DEFAULT_EXPERIMENT_DIR}. Set GEPA_EXPERIMENT_DIR to a directory for this retriever."
+        )
+    check_experiment_dir_retriever(base_experiment_dir, retriever)
+
     lm_name = lm_config["name"]
     print(f"Running {benchmark_name} with {prog_name} and {optim_name} on {lm_name}")
     runs_dir_basepath = os.path.join(base_experiment_dir, "experiment_runs", f"seed_{seed}")
     run_name = f"{benchmark_name}_{prog_name}_{optim_name}_{lm_name}"
     runs_dir = os.path.join(runs_dir_basepath, run_name)
+    if retriever != "bm25":
+        check_run_retriever(runs_dir, retriever)
+        if use_cache_from_opt is not None:
+            check_run_retriever(os.path.join(runs_dir_basepath, f"{benchmark_name}_{prog_name}_{use_cache_from_opt}_{lm_name}"), retriever)
 
     #######################
     # Cache Setup:
@@ -364,11 +448,15 @@ def run_experiment_and_write_results_actual(
                         "metric_lm_name": metric_lm_name,
                         "metric_lm": metric_lm,
                         **({"metric_call_cap": metric_call_cap} if metric_call_cap is not None else {}),
+                        **(retriever_provenance(retriever) if retriever != "bm25" else {}),
                     }, f, default=json_encoder)
 
             if directory_existed:
                 print(f"Run directory {runs_dir} already exists. Skipping...")
                 return
+
+            if retriever != "bm25":
+                load_retriever_now(retriever, program, logger)
 
             eval_results = EvaluationResult(
                 benchmark=benchmark_name,
