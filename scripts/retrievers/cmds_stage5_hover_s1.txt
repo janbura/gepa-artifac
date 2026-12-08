@@ -1,0 +1,21 @@
+# Stage 5 of Retriever_Extension_Plan.md: GEPA and GEPA+Merge optimized on E5, hover seed 1, one Arbor server.
+# Written by scripts/retrievers/make_cmds_stage5.sh; submitted by scripts/retrievers/submit_stage5.sh.
+# Preflight: corpus and BM25 index (else every BM25 evaluation would build its own), E5 index, the E5 directory marker.
+test -f gepa_artifact/benchmarks/hover/wiki.abstracts.2017.jsonl && test -d gepa_artifact/benchmarks/hover/bm25s_retriever && test -f $HOME/retrievers/e5-base-v2/manifest.json && test -f $HOME/retrievers/e5-base-v2/ivf8192_flat_ip.faiss && grep -qx e5 $HOME/e5_runs/RETRIEVER || exit 1
+# Smoke test (C9): 5 test examples of the unoptimized program on E5. Stops the job before the GEPA runs if the index,
+# the encoder or the server fails, or if any search is not e5.
+.venv/bin/python -m scripts.retrievers.eval_program --bench hover --port {portnum} --retriever e5 --index_dir $HOME/retrievers/e5-base-v2 --program baseline --limit 5 --strict --out $HOME/e5_runs/smoke/hover_s1_$SLURM_JOB_ID || exit 1
+# The pair, as in Table 1 but on E5: the same metric-call budget (known_max_calls), no --use_cache_from_opt (there is
+# no MIPROv2 run on E5, and the flag would wait for one forever), one search log per run outside the run folders.
+GEPA_EXPERIMENT_DIR=$HOME/e5_runs GEPA_RETRIEVER=e5 GEPA_DENSE_INDEX_DIR=$HOME/retrievers/e5-base-v2 GEPA_SEARCH_LOG=$HOME/e5_runs/search_logs/seed_1/hoverBench_HoverMultiHop_GEPA.jsonl .venv/bin/python -m scripts.run_experiments --bm_idx 0 --benchmark_name hoverBench --num_threads 32 --program_idx 0 --prog_name HoverMultiHop --opt_idx 3 --optim_name GEPA --lm_config '{"name": "qwen3-8b", "model": "openai/arbor:qwen/qwen3-8b", "api_key": "API_KEY", "api_base": "http://localhost:{portnum}/v1/", "temperature": 0.6, "top_p": 0.95, "top_k": 20, "launch_kwargs": {"max_context_length": 8192}}' --seed 1 &
+GEPA_EXPERIMENT_DIR=$HOME/e5_runs GEPA_RETRIEVER=e5 GEPA_DENSE_INDEX_DIR=$HOME/retrievers/e5-base-v2 GEPA_SEARCH_LOG=$HOME/e5_runs/search_logs/seed_1/hoverBench_HoverMultiHop_GEPA-MERGE.jsonl .venv/bin/python -m scripts.run_experiments --bm_idx 0 --benchmark_name hoverBench --num_threads 32 --program_idx 0 --prog_name HoverMultiHop --opt_idx 2 --optim_name GEPA-MERGE --lm_config '{"name": "qwen3-8b", "model": "openai/arbor:qwen/qwen3-8b", "api_key": "API_KEY", "api_base": "http://localhost:{portnum}/v1/", "temperature": 0.6, "top_p": 0.95, "top_k": 20, "launch_kwargs": {"max_context_length": 8192}}' --seed 1 &
+wait
+# Test evaluations, 2 at a time with 32 threads (the stage 2 design), outputs in results/retriever_transfer/hover/<label>/:
+# the E5-optimized programs on BM25 (the reverse transfer)
+.venv/bin/python -m scripts.retrievers.eval_program --bench hover --port {portnum} --retriever bm25 --program $HOME/e5_runs/experiment_runs/seed_1/hoverBench_HoverMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program --out results/retriever_transfer/hover/GEPAe5_s1_bm25 &
+.venv/bin/python -m scripts.retrievers.eval_program --bench hover --port {portnum} --retriever bm25 --program $HOME/e5_runs/experiment_runs/seed_1/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b/evaluation_results/optimized_program --out results/retriever_transfer/hover/GEPAMe5_s1_bm25 &
+wait
+# Table 1's GEPA+Merge program (optimized on BM25) on E5, and an E5 Baseline of this job (calibration against stage 2's)
+.venv/bin/python -m scripts.retrievers.eval_program --bench hover --port {portnum} --retriever e5 --index_dir $HOME/retrievers/e5-base-v2 --program results/table1_h100/seed_1/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b/evaluation_results/optimized_program --out results/retriever_transfer/hover/GEPAM_s1_e5 &
+.venv/bin/python -m scripts.retrievers.eval_program --bench hover --port {portnum} --retriever e5 --index_dir $HOME/retrievers/e5-base-v2 --program baseline --out results/retriever_transfer/hover/Baseline_r5_e5 &
+wait
