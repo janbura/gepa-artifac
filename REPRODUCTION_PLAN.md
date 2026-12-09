@@ -658,6 +658,36 @@ What the replay shows. (1) R1, R5 and R3d with `k` = 1 lie on R0's curve: they s
 
 *Fixed now.* Exactly these four runs are added; no further seed is run after their result is seen. A run that is void (crash, time limit) is run again once with the same seed. Analysis with the statistics of this section (per test example and task the mean over the runs of the task; 600 example-units; 95 % bootstrap interval, 10,000 resamples, seed 0; margin −2.0 points; saving target 25 %): (a) the eight fresh-seed runs, four per task: the figure for the rule on unseen runs, and the verdict is given for it; (b) the four new runs alone; (c) all 14 runs. Seeds 3 and 4 were seen before this decision, so (a) is not blind to half of its runs; (b) is the part nobody has seen, and both are reported as such.
 
+*Result of the addendum of 15:20 (2026-12-09 19:30; analysis run once; files `analysis/outputs/stopping_all_tasks.md` and `.json`, score files in `results/stopping_scores/`).* Jobs 30435942 (AIME seeds 0 and 2, LiveBench-Math seed 0; one H100, 1 h 21 min, 261 SBU) and 30444327 (PUPA seeds 1 and 2; two H100s, 42 min, 267 SBU), both exit 0, new caches. The scored instructions are those of the specs in all ten programs. Qwen3-8B: no failed request; the failed examples are answers whose thinking did not end (`ValueError`; AIME 11 and 10 for the stop programs, 15 and 16 for the full ones; LiveBench-Math 19 and 24), counted as wrong as in Table 1. PUPA: 3,299 requests to gpt-oss-120b, all answered with HTTP 200; no failed example, no failed metric call; one test example with empty fields in each stop program, none in the full ones, scored as they are.
+
+One setting for all tasks, `P` = 0.30 (stopped minus full in points, 95 % interval; the saving and the validation loss are those of the replay):
+
+| Task | Test examples (groups) | Stopped − full | 95 % interval | Rollouts saved | Validation loss | Same program |
+|---|---|---|---|---|---|---|
+| HotpotQA | 300 (300) | −0.67 | −1.56 to +0.22 | 28.8 % | 1.22 | 2 of 3 |
+| HoVer | 300 (300) | −0.78 | −1.78 to +0.22 | 28.5 % | 1.22 | 2 of 3 |
+| IFBench | 294 (294) | 0.00 | – | 14.2 % | 0.00 | 3 of 3 |
+| LiveBench-Math | 126 (126) | +0.01 | −2.38 to +2.44 | 28.6 % | 0.36 | 2 of 3 |
+| AIME | 150 (30) | +5.56 | +0.22 to +12.00 | 63.2 % | 2.22 | 1 of 3 |
+| PUPA | 221 (198) | −0.84 | −2.32 to +0.59 | 42.0 % | 0.78 | 1 of 3 |
+| Mean of the six task means | | **+0.55** | −0.49 to +1.75 | 34.2 % | 0.97 | 11 of 18 |
+
+Verdict by the fixed rule (descriptive, see the status above): **positive**. The lower end of the interval (−0.49) is above the margin of −2.0 points and 34.2 % of the rollouts are saved (target 25 %; reflection calls 34.4 %). Leave one task out: +0.19 points (−0.87 to +1.43), 35.6 % saved, 10 of 18 runs with the same program; also positive. Its only change against the table is HotpotQA at `P` = 0.25 (−2.78, −4.44 to −1.11), known from the result above.
+
+The five scored runs (test score of the stop-point program, of the returned program in the same job, and the score the run logged for the returned program):
+
+| Run | Stop before iteration (of) | Rollouts saved | Stop | Full, same job | Full, logged | Stop − full |
+|---|---|---|---|---|---|---|
+| AIME seed 0 | 72 (139) | 57.8 % | 31.33 | 21.33 | 34.67 | +10.00 |
+| AIME seed 2 | 49 (128) | 64.3 % | 34.00 | 27.33 | 34.67 | +6.67 |
+| LiveBench-Math seed 0 | 23 (40) | 55.8 % | 52.22 | 52.18 | 50.91 | +0.04 |
+| PUPA seed 1 | 50 (101) | 40.9 % | 90.49 | 89.41 | 90.73 | +1.08 |
+| PUPA seed 2 | 26 (104) | 61.1 % | 90.51 | 94.12 | 93.53 | −3.61 |
+
+How to read it. (1) **AIME is not a gain.** The fresh score of the two returned programs is 13.3 and 7.3 points under the score their runs logged, which is 4 and 2 problems: the five copies of a problem share the cache, so a program's AIME score is about 50 independent answers and one problem is 3.33 points (§2.2, F53). The difference between stop and full rests on few problems: in seed 0, two problems give 9 of the 15 examples; in seed 2, four problems are answered 5 of 5 by the stop program and 0 of 5 by the returned one, and the returned one is ahead on five others. The bootstrap draws problems, not new answers, so the interval of the AIME row is too narrow. What the row supports: stopping at about 60 % of the budget saved did not cost anything measurable on AIME, where no optimizer differed from the Baseline (§2.13). (2) **Without the AIME row** the mean of the other five task means is −0.46 points (computed after the result was seen; no interval). The verdict does not rest on AIME's sign: with AIME at 0 the six-task mean would be −0.38. (3) **PUPA**, the task of the four with a gain to lose (+6.16 over the Baseline): −0.84 points (−2.32 to +0.59) for 42.0 % of the rollouts. Seed 2 stops earliest (26 of 104 iterations, 61.1 % saved) and loses 3.61 points; seed 1 is +1.08; seed 0 returns the same program. (4) **LiveBench-Math and IFBench**: no difference (IFBench returns the same program in all three runs; it also saves least, 14.2 %, because two of its runs never stop). (5) The fresh scores of the returned programs of LiveBench-Math and PUPA are within 1.4 points of the logged ones, so the rebuilt programs and the rebuilt gpt-oss setting behave like the originals.
+
+These figures stay descriptive: `P` was chosen on the validation trajectories of these 18 runs. The test on unseen runs is the fresh-seed one (four runs so far, four more running, addendum of 16:20 above).
+
 ### 2.18 Extension: MIPROv2's few-shot demos on GEPA's instructions (Balázs; method written 2026-12-04 16:06, before any hybrid program was built or scored)
 
 *Why.* GEPA writes instructions and adds no examples; MIPROv2 writes instructions and picks few-shot demos. If demos add to GEPA's instructions where more proposals did not (E1/E2), the limit of GEPA on these tasks is the kind of edit, not the number of proposals.

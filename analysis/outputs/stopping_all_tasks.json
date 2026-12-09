@@ -1,0 +1,945 @@
+{
+ "unified": {
+  "verdict": "positive",
+  "macro": {
+   "mean": 0.5468485898522903,
+   "lo": -0.4924095842644293,
+   "hi": 1.7536864340347942,
+   "tasks": 6,
+   "runs": 18,
+   "rollouts_saved": 0.3419888888888889,
+   "reflections_saved": 0.3441888888888889,
+   "same_program": 11
+  },
+  "tasks": {
+   "HotpotQA": {
+    "mean": -0.6666666666666667,
+    "lo": -1.5555555555555551,
+    "hi": 0.22222222222222218,
+    "n_test": 300,
+    "n_groups": 300,
+    "rollouts_saved": 0.28776666666666667,
+    "reflections_saved": 0.29003333333333337,
+    "val_loss": 1.22,
+    "same_program": 2
+   },
+   "HoVer": {
+    "mean": -0.7777777777777778,
+    "lo": -1.7777777777777775,
+    "hi": 0.22222222222222218,
+    "n_test": 300,
+    "n_groups": 300,
+    "rollouts_saved": 0.28496666666666665,
+    "reflections_saved": 0.25786666666666663,
+    "val_loss": 1.22,
+    "same_program": 2
+   },
+   "IFBench": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_test": 294,
+    "n_groups": 294,
+    "rollouts_saved": 0.14163333333333333,
+    "reflections_saved": 0.2051333333333333,
+    "val_loss": 0.0,
+    "same_program": 3
+   },
+   "LiveBench": {
+    "mean": 0.01378971072594043,
+    "lo": -2.3783099768321443,
+    "hi": 2.4388791769554907,
+    "n_test": 126,
+    "n_groups": 126,
+    "rollouts_saved": 0.28550000000000003,
+    "reflections_saved": 0.2911,
+    "val_loss": 0.36333333333333334,
+    "same_program": 2
+   },
+   "AIME": {
+    "mean": 5.555555555555556,
+    "lo": 0.22222222222222232,
+    "hi": 12.000000000000002,
+    "n_test": 150,
+    "n_groups": 30,
+    "rollouts_saved": 0.6321666666666667,
+    "reflections_saved": 0.5797666666666667,
+    "val_loss": 2.2233333333333336,
+    "same_program": 1
+   },
+   "PUPA": {
+    "mean": -0.8438092827233099,
+    "lo": -2.3185789519122864,
+    "hi": 0.5912639096495599,
+    "n_test": 221,
+    "n_groups": 198,
+    "rollouts_saved": 0.41990000000000005,
+    "reflections_saved": 0.44123333333333337,
+    "val_loss": 0.7766666666666666,
+    "same_program": 1
+   }
+  },
+  "runs": [
+   {
+    "task": "AIME",
+    "seed": 0,
+    "p": 0.3,
+    "same": false,
+    "rollouts_saved": 0.578,
+    "reflections_saved": 0.5192,
+    "val_loss": 2.23,
+    "stop_iteration": 72,
+    "iterations": 139,
+    "logged_full": 34.67,
+    "stop": 31.33,
+    "full": 21.33,
+    "notes": {
+     "stop": {
+      "n_errors": 11,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     },
+     "full": {
+      "n_errors": 15,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     }
+    },
+    "diff": 10.0
+   },
+   {
+    "task": "HotpotQA",
+    "seed": 0,
+    "p": 0.3,
+    "same": false,
+    "rollouts_saved": 0.5064,
+    "reflections_saved": 0.5974,
+    "val_loss": 3.66,
+    "stop_iteration": 36,
+    "iterations": 93,
+    "logged_full": 62.33,
+    "stop": 61.0,
+    "full": 63.0,
+    "notes": {
+     "stop": {
+      "n_errors": 3
+     },
+     "full": {
+      "n_errors": 2
+     }
+    },
+    "diff": -2.0
+   },
+   {
+    "task": "IFBench",
+    "seed": 0,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.4249,
+    "reflections_saved": 0.6154,
+    "val_loss": 0.0,
+    "stop_iteration": 13,
+    "iterations": 37,
+    "logged_full": 33.67,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "LiveBench",
+    "seed": 0,
+    "p": 0.3,
+    "same": false,
+    "rollouts_saved": 0.5582,
+    "reflections_saved": 0.4333,
+    "val_loss": 1.09,
+    "stop_iteration": 23,
+    "iterations": 40,
+    "logged_full": 50.91,
+    "stop": 52.22,
+    "full": 52.18,
+    "notes": {
+     "stop": {
+      "n_errors": 19,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     },
+     "full": {
+      "n_errors": 24,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     }
+    },
+    "diff": 0.04136913217782126
+   },
+   {
+    "task": "HoVer",
+    "seed": 0,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.0459,
+    "reflections_saved": 0.0515,
+    "val_loss": 0.0,
+    "stop_iteration": 95,
+    "iterations": 101,
+    "logged_full": 48.67,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "AIME",
+    "seed": 1,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.6758,
+    "reflections_saved": 0.6239,
+    "val_loss": 0.0,
+    "stop_iteration": 54,
+    "iterations": 130,
+    "logged_full": 34.67,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "HotpotQA",
+    "seed": 1,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.3569,
+    "reflections_saved": 0.2727,
+    "val_loss": 0.0,
+    "stop_iteration": 80,
+    "iterations": 109,
+    "logged_full": 57.33,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "IFBench",
+    "seed": 1,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.0,
+    "reflections_saved": 0.0,
+    "val_loss": 0.0,
+    "stop_iteration": null,
+    "iterations": 40,
+    "logged_full": 31.29,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "LiveBench",
+    "seed": 1,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.154,
+    "reflections_saved": 0.28,
+    "val_loss": 0.0,
+    "stop_iteration": 29,
+    "iterations": 35,
+    "logged_full": 49.11,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "HoVer",
+    "seed": 1,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.4135,
+    "reflections_saved": 0.4608,
+    "val_loss": 0.0,
+    "stop_iteration": 63,
+    "iterations": 114,
+    "logged_full": 51.0,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "AIME",
+    "seed": 2,
+    "p": 0.3,
+    "same": false,
+    "rollouts_saved": 0.6427,
+    "reflections_saved": 0.5962,
+    "val_loss": 4.44,
+    "stop_iteration": 49,
+    "iterations": 128,
+    "logged_full": 34.67,
+    "stop": 34.0,
+    "full": 27.33,
+    "notes": {
+     "stop": {
+      "n_errors": 10,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     },
+     "full": {
+      "n_errors": 16,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     }
+    },
+    "diff": 6.666666666666667
+   },
+   {
+    "task": "HotpotQA",
+    "seed": 2,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.0,
+    "reflections_saved": 0.0,
+    "val_loss": 0.0,
+    "stop_iteration": null,
+    "iterations": 167,
+    "logged_full": 61.67,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "IFBench",
+    "seed": 2,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.0,
+    "reflections_saved": 0.0,
+    "val_loss": 0.0,
+    "stop_iteration": null,
+    "iterations": 78,
+    "logged_full": 34.01,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "LiveBench",
+    "seed": 2,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.1443,
+    "reflections_saved": 0.16,
+    "val_loss": 0.0,
+    "stop_iteration": 28,
+    "iterations": 32,
+    "logged_full": 49.73,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "HoVer",
+    "seed": 2,
+    "p": 0.3,
+    "same": false,
+    "rollouts_saved": 0.3955,
+    "reflections_saved": 0.2613,
+    "val_loss": 3.66,
+    "stop_iteration": 87,
+    "iterations": 120,
+    "logged_full": 53.33,
+    "stop": 49.0,
+    "full": 51.33,
+    "notes": {
+     "stop": {
+      "n_errors": 0
+     },
+     "full": {
+      "n_errors": 1
+     }
+    },
+    "diff": -2.3333333333333335
+   },
+   {
+    "task": "PUPA",
+    "seed": 0,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.2392,
+    "reflections_saved": 0.1522,
+    "val_loss": 0.0,
+    "stop_iteration": 61,
+    "iterations": 71,
+    "logged_full": 92.86,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "PUPA",
+    "seed": 1,
+    "p": 0.3,
+    "same": false,
+    "rollouts_saved": 0.4091,
+    "reflections_saved": 0.4792,
+    "val_loss": 0.34,
+    "stop_iteration": 50,
+    "iterations": 101,
+    "logged_full": 90.73,
+    "stop": 90.49,
+    "full": 89.41,
+    "notes": {
+     "stop": {
+      "n_errors": 0,
+      "metric_errors": 0,
+      "empty_fields": {
+       "llm_request": 1,
+       "llm_response": 1,
+       "response": 1
+      }
+     },
+     "full": {
+      "n_errors": 0,
+      "metric_errors": 0,
+      "empty_fields": {
+       "llm_request": 0,
+       "llm_response": 0,
+       "response": 0
+      }
+     }
+    },
+    "diff": 1.0821694645224058
+   },
+   {
+    "task": "PUPA",
+    "seed": 2,
+    "p": 0.3,
+    "same": false,
+    "rollouts_saved": 0.6114,
+    "reflections_saved": 0.6923,
+    "val_loss": 1.99,
+    "stop_iteration": 26,
+    "iterations": 104,
+    "logged_full": 93.53,
+    "stop": 90.51,
+    "full": 94.12,
+    "notes": {
+     "stop": {
+      "n_errors": 0,
+      "metric_errors": 0,
+      "empty_fields": {
+       "llm_request": 1,
+       "llm_response": 1,
+       "response": 1
+      }
+     },
+     "full": {
+      "n_errors": 0,
+      "metric_errors": 0,
+      "empty_fields": {
+       "llm_request": 0,
+       "llm_response": 0,
+       "response": 0
+      }
+     }
+    },
+    "diff": -3.613597312692335
+   }
+  ]
+ },
+ "held_out": {
+  "verdict": "positive",
+  "macro": {
+   "mean": 0.19499673800043849,
+   "lo": -0.8673998925532755,
+   "hi": 1.4313688269133937,
+   "tasks": 6,
+   "runs": 18,
+   "rollouts_saved": 0.3564611111111111,
+   "reflections_saved": 0.36369444444444443,
+   "same_program": 10
+  },
+  "tasks": {
+   "HotpotQA": {
+    "mean": -2.777777777777778,
+    "lo": -4.444444444444444,
+    "hi": -1.1111111111111112,
+    "n_test": 300,
+    "n_groups": 300,
+    "rollouts_saved": 0.42893333333333333,
+    "reflections_saved": 0.43753333333333333,
+    "val_loss": 1.7766666666666666,
+    "same_program": 1
+   },
+   "HoVer": {
+    "mean": -0.7777777777777778,
+    "lo": -1.7777777777777775,
+    "hi": 0.22222222222222218,
+    "n_test": 300,
+    "n_groups": 300,
+    "rollouts_saved": 0.28496666666666665,
+    "reflections_saved": 0.25786666666666663,
+    "val_loss": 1.22,
+    "same_program": 2
+   },
+   "IFBench": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_test": 294,
+    "n_groups": 294,
+    "rollouts_saved": 0.1145,
+    "reflections_saved": 0.1923,
+    "val_loss": 0.0,
+    "same_program": 3
+   },
+   "LiveBench": {
+    "mean": 0.01378971072594043,
+    "lo": -2.3783099768321443,
+    "hi": 2.4388791769554907,
+    "n_test": 126,
+    "n_groups": 126,
+    "rollouts_saved": 0.26183333333333336,
+    "reflections_saved": 0.26666666666666666,
+    "val_loss": 0.36333333333333334,
+    "same_program": 2
+   },
+   "AIME": {
+    "mean": 5.555555555555556,
+    "lo": 0.22222222222222232,
+    "hi": 12.000000000000002,
+    "n_test": 150,
+    "n_groups": 30,
+    "rollouts_saved": 0.6760333333333334,
+    "reflections_saved": 0.6144333333333333,
+    "val_loss": 2.2233333333333336,
+    "same_program": 1
+   },
+   "PUPA": {
+    "mean": -0.8438092827233099,
+    "lo": -2.3185789519122864,
+    "hi": 0.5912639096495599,
+    "n_test": 221,
+    "n_groups": 198,
+    "rollouts_saved": 0.3725,
+    "reflections_saved": 0.41336666666666666,
+    "val_loss": 0.7766666666666666,
+    "same_program": 1
+   }
+  },
+  "runs": [
+   {
+    "task": "AIME",
+    "seed": 0,
+    "p": 0.25,
+    "same": false,
+    "rollouts_saved": 0.6417,
+    "reflections_saved": 0.5673,
+    "val_loss": 2.23,
+    "stop_iteration": 64,
+    "iterations": 139,
+    "logged_full": 34.67,
+    "stop": 31.33,
+    "full": 21.33,
+    "notes": {
+     "stop": {
+      "n_errors": 11,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     },
+     "full": {
+      "n_errors": 15,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     }
+    },
+    "diff": 10.0
+   },
+   {
+    "task": "HotpotQA",
+    "seed": 0,
+    "p": 0.25,
+    "same": false,
+    "rollouts_saved": 0.5497,
+    "reflections_saved": 0.6104,
+    "val_loss": 3.66,
+    "stop_iteration": 34,
+    "iterations": 93,
+    "logged_full": 62.33,
+    "stop": 61.0,
+    "full": 63.0,
+    "notes": {
+     "stop": {
+      "n_errors": 3
+     },
+     "full": {
+      "n_errors": 2
+     }
+    },
+    "diff": -2.0
+   },
+   {
+    "task": "IFBench",
+    "seed": 0,
+    "p": 0.35,
+    "same": true,
+    "rollouts_saved": 0.3435,
+    "reflections_saved": 0.5769,
+    "val_loss": 0.0,
+    "stop_iteration": 15,
+    "iterations": 37,
+    "logged_full": 33.67,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "LiveBench",
+    "seed": 0,
+    "p": 0.35,
+    "same": false,
+    "rollouts_saved": 0.4904,
+    "reflections_saved": 0.4,
+    "val_loss": 1.09,
+    "stop_iteration": 24,
+    "iterations": 40,
+    "logged_full": 50.91,
+    "stop": 52.22,
+    "full": 52.18,
+    "notes": {
+     "stop": {
+      "n_errors": 19,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     },
+     "full": {
+      "n_errors": 24,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     }
+    },
+    "diff": 0.04136913217782126
+   },
+   {
+    "task": "HoVer",
+    "seed": 0,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.0459,
+    "reflections_saved": 0.0515,
+    "val_loss": 0.0,
+    "stop_iteration": 95,
+    "iterations": 101,
+    "logged_full": 48.67,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "AIME",
+    "seed": 1,
+    "p": 0.25,
+    "same": true,
+    "rollouts_saved": 0.7127,
+    "reflections_saved": 0.6606,
+    "val_loss": 0.0,
+    "stop_iteration": 48,
+    "iterations": 130,
+    "logged_full": 34.67,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "HotpotQA",
+    "seed": 1,
+    "p": 0.25,
+    "same": true,
+    "rollouts_saved": 0.4099,
+    "reflections_saved": 0.4205,
+    "val_loss": 0.0,
+    "stop_iteration": 62,
+    "iterations": 109,
+    "logged_full": 57.33,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "IFBench",
+    "seed": 1,
+    "p": 0.35,
+    "same": true,
+    "rollouts_saved": 0.0,
+    "reflections_saved": 0.0,
+    "val_loss": 0.0,
+    "stop_iteration": null,
+    "iterations": 40,
+    "logged_full": 31.29,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "LiveBench",
+    "seed": 1,
+    "p": 0.35,
+    "same": true,
+    "rollouts_saved": 0.1508,
+    "reflections_saved": 0.24,
+    "val_loss": 0.0,
+    "stop_iteration": 30,
+    "iterations": 35,
+    "logged_full": 49.11,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "HoVer",
+    "seed": 1,
+    "p": 0.3,
+    "same": true,
+    "rollouts_saved": 0.4135,
+    "reflections_saved": 0.4608,
+    "val_loss": 0.0,
+    "stop_iteration": 63,
+    "iterations": 114,
+    "logged_full": 51.0,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "AIME",
+    "seed": 2,
+    "p": 0.25,
+    "same": false,
+    "rollouts_saved": 0.6737,
+    "reflections_saved": 0.6154,
+    "val_loss": 4.44,
+    "stop_iteration": 47,
+    "iterations": 128,
+    "logged_full": 34.67,
+    "stop": 34.0,
+    "full": 27.33,
+    "notes": {
+     "stop": {
+      "n_errors": 10,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     },
+     "full": {
+      "n_errors": 16,
+      "metric_errors": 0,
+      "empty_fields": {
+       "answer": 0
+      }
+     }
+    },
+    "diff": 6.666666666666667
+   },
+   {
+    "task": "HotpotQA",
+    "seed": 2,
+    "p": 0.25,
+    "same": false,
+    "rollouts_saved": 0.3272,
+    "reflections_saved": 0.2817,
+    "val_loss": 1.67,
+    "stop_iteration": 120,
+    "iterations": 167,
+    "logged_full": 61.67,
+    "stop": 60.67,
+    "full": 67.0,
+    "notes": {
+     "stop": {
+      "n_errors": 3
+     },
+     "full": {
+      "n_errors": 4
+     }
+    },
+    "diff": -6.333333333333333
+   },
+   {
+    "task": "IFBench",
+    "seed": 2,
+    "p": 0.35,
+    "same": true,
+    "rollouts_saved": 0.0,
+    "reflections_saved": 0.0,
+    "val_loss": 0.0,
+    "stop_iteration": null,
+    "iterations": 78,
+    "logged_full": 34.01,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "LiveBench",
+    "seed": 2,
+    "p": 0.35,
+    "same": true,
+    "rollouts_saved": 0.1443,
+    "reflections_saved": 0.16,
+    "val_loss": 0.0,
+    "stop_iteration": 28,
+    "iterations": 32,
+    "logged_full": 49.73,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "HoVer",
+    "seed": 2,
+    "p": 0.3,
+    "same": false,
+    "rollouts_saved": 0.3955,
+    "reflections_saved": 0.2613,
+    "val_loss": 3.66,
+    "stop_iteration": 87,
+    "iterations": 120,
+    "logged_full": 53.33,
+    "stop": 49.0,
+    "full": 51.33,
+    "notes": {
+     "stop": {
+      "n_errors": 0
+     },
+     "full": {
+      "n_errors": 1
+     }
+    },
+    "diff": -2.3333333333333335
+   },
+   {
+    "task": "PUPA",
+    "seed": 0,
+    "p": 0.35,
+    "same": true,
+    "rollouts_saved": 0.1899,
+    "reflections_saved": 0.1087,
+    "val_loss": 0.0,
+    "stop_iteration": 63,
+    "iterations": 71,
+    "logged_full": 92.86,
+    "stop": null,
+    "full": null,
+    "notes": {},
+    "diff": 0.0
+   },
+   {
+    "task": "PUPA",
+    "seed": 1,
+    "p": 0.35,
+    "same": false,
+    "rollouts_saved": 0.3624,
+    "reflections_saved": 0.4583,
+    "val_loss": 0.34,
+    "stop_iteration": 52,
+    "iterations": 101,
+    "logged_full": 90.73,
+    "stop": 90.49,
+    "full": 89.41,
+    "notes": {
+     "stop": {
+      "n_errors": 0,
+      "metric_errors": 0,
+      "empty_fields": {
+       "llm_request": 1,
+       "llm_response": 1,
+       "response": 1
+      }
+     },
+     "full": {
+      "n_errors": 0,
+      "metric_errors": 0,
+      "empty_fields": {
+       "llm_request": 0,
+       "llm_response": 0,
+       "response": 0
+      }
+     }
+    },
+    "diff": 1.0821694645224058
+   },
+   {
+    "task": "PUPA",
+    "seed": 2,
+    "p": 0.35,
+    "same": false,
+    "rollouts_saved": 0.5652,
+    "reflections_saved": 0.6731,
+    "val_loss": 1.99,
+    "stop_iteration": 28,
+    "iterations": 104,
+    "logged_full": 93.53,
+    "stop": 90.51,
+    "full": 94.12,
+    "notes": {
+     "stop": {
+      "n_errors": 0,
+      "metric_errors": 0,
+      "empty_fields": {
+       "llm_request": 1,
+       "llm_response": 1,
+       "response": 1
+      }
+     },
+     "full": {
+      "n_errors": 0,
+      "metric_errors": 0,
+      "empty_fields": {
+       "llm_request": 0,
+       "llm_response": 0,
+       "response": 0
+      }
+     }
+    },
+    "diff": -3.613597312692335
+   }
+  ]
+ }
+}
