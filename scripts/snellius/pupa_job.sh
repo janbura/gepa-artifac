@@ -78,7 +78,7 @@ stop_runs() {
   local p sig
   for sig in TERM KILL; do
     for p in $(descendants $QJ); do
-      grep -qa -E "scripts.run_experiments|scripts.pupa_smoke" /proc/$p/cmdline 2>/dev/null && kill -$sig $p 2>/dev/null
+      grep -qa -E "scripts.run_experiments|scripts.pupa_smoke|analysis.stopping.score_programs" /proc/$p/cmdline 2>/dev/null && kill -$sig $p 2>/dev/null
     done
     [ $sig = TERM ] && sleep 30
   done
