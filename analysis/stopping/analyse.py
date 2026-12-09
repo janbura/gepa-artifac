@@ -40,11 +40,13 @@ def main():
     ap.add_argument("--scores", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--json", required=True)
+    ap.add_argument("--verdict-on", default="all", choices=["all", "fresh"],
+                    help="fresh: the verdict is given for the fresh-seed runs (addendum of 2026-12-09 16:20)")
     args = ap.parse_args()
     rep = json.load(open(args.replay, encoding="utf-8"))
     runs = [dict(r, group=g) for g in ("calibration", "fresh") for r in rep["runs"][g]
             if r["task"] in SHORT and r["opt"] == "GEPA"]
-    assert len([r for r in runs if r["group"] == "calibration"]) == 6 and len([r for r in runs if r["group"] == "fresh"]) == 4
+    assert len([r for r in runs if r["group"] == "calibration"]) == 6 and len([r for r in runs if r["group"] == "fresh"]) in (4, 8)
     assert all(not r["problems"] for r in runs)
 
     unified = f"{rep['choice']['all_calibration']['p']:.2f}"
@@ -82,8 +84,12 @@ def one_rule(runs, args, rule, unified):
         if r["group"] == "fresh":
             marker_path = os.path.join(r["run_dir"], "stop_marker.json")
             times = json.load(open(os.path.join(r["run_dir"], "stop_times.json")))
-            # the optimizer recorded the stop of the leave-one-task-out P; another P has no live record
-            live = abs(s["p"] - r["held_out"]["p"]) < 1e-9
+            # seeds 3 and 4: the optimizer recorded the stop of the leave-one-task-out P; from seed 5 on that of
+            # the one setting for all tasks (addendum of 2026-12-09 16:20). Another P has no live record
+            recorded = r["held_out"]["p"] if r["seed"] in (3, 4) else float(unified)
+            live = abs(s["p"] - recorded) < 1e-9
+            if live and os.path.exists(marker_path):
+                assert abs(json.load(open(marker_path))["patience"] - recorded) < 1e-9, marker_path
             if not live:
                 row["live_agrees"], row["time_saved"] = None, None
             elif os.path.exists(marker_path):
@@ -95,7 +101,8 @@ def one_rule(runs, args, rule, unified):
                 row["live_agrees"] = s["rollouts_saved"] == 0
                 row["time_saved"] = 0.0
         rows.append(row)
-        diffs[(r["task"], r["group"], r["seed"])] = d
+        diffs[(r["task"], "new" if r["group"] == "fresh" and r["seed"] >= 5 else r["group"], r["seed"])] = d
+        row["set"] = "new" if r["group"] == "fresh" and r["seed"] >= 5 else r["group"]
 
     def unit_means(keep):
         out = []
@@ -107,26 +114,34 @@ def one_rule(runs, args, rule, unified):
     def summary(keep):
         u = unit_means(keep)
         lo, hi = boot(u)
-        sel = [r for r in rows if keep(r["group"])]
+        sel = [r for r in rows if keep(r["set"])]
         return {"mean": statistics.mean(u), "lo": lo, "hi": hi, "n_units": len(u), "runs": len(sel),
                 "rollouts_saved": statistics.mean(r["rollouts_saved"] for r in sel),
                 "reflections_saved": statistics.mean(r["reflections_saved"] for r in sel),
                 "same_program": sum(r["same"] for r in sel)}
 
     res = {"all": summary(lambda g: True), "table1_held_out": summary(lambda g: g == "calibration"),
-           "fresh": summary(lambda g: g == "fresh")}
-    a = res["all"]
+           "fresh": summary(lambda g: g in ("fresh", "new"))}
+    has_new = any(r["set"] == "new" for r in rows)
+    if has_new:
+        res["fresh_new"] = summary(lambda g: g == "new")
+    a = res[args.verdict_on]
     non_inferior = a["lo"] > MARGIN
     verdict = ("positive" if a["rollouts_saved"] >= MIN_SAVING else "safe but small") if non_inferior else "negative"
     fresh_rows = [r for r in rows if r["group"] == "fresh"]
 
-    L = [f"Verdict: **{verdict}**. Stopped minus full over the 600 example-units of HotpotQA and HoVer: {a['mean']:+.2f} points "
+    which = "" if args.verdict_on == "all" else " (given for the fresh-seed runs)"
+    L = [f"Verdict{which}: **{verdict}**. Stopped minus full over the 600 example-units of HotpotQA and HoVer: {a['mean']:+.2f} points "
          f"(95 % interval {a['lo']:+.2f} to {a['hi']:+.2f}; non-inferiority margin {MARGIN:+.1f}), with {100 * a['rollouts_saved']:.1f} % "
          f"of the rollouts and {100 * a['reflections_saved']:.1f} % of the reflection calls saved (mean of {a['runs']} runs; "
          f"{a['same_program']} of them return the same program at the stop).\n",
          "| Runs | stopped - full (points) | 95 % interval | rollouts saved | reflection calls saved | same program |", "|---|---|---|---|---|---|"]
-    for name, key in [("all ten runs", "all"), ("six Table 1 runs", "table1_held_out"), ("four fresh-seed runs", "fresh")]:
+    names = [("all runs", "all"), ("Table 1 runs", "table1_held_out"), ("fresh-seed runs", "fresh")]
+    if has_new:
+        names.append(("fresh-seed runs of seeds 5 and 6 alone", "fresh_new"))
+    for name, key in names:
         r = res[key]
+        name = f"{name} ({r['runs']})"
         L.append(f"| {name} | {r['mean']:+.2f} | {r['lo']:+.2f} to {r['hi']:+.2f} | {100 * r['rollouts_saved']:.1f} % | "
                  f"{100 * r['reflections_saved']:.1f} % | {r['same_program']} of {r['runs']} |")
     L += ["", "| Task | seed | P | stop before iteration (of) | rollouts saved | validation loss | test: stop | test: full (same job) | "
