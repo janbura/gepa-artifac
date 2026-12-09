@@ -1174,6 +1174,15 @@ Findings from the code, the forks (`gepa_study` branches), the paper, the author
 - **Budget:** both draw from `gpuuva090`. Run `scripts/snellius/sbu_guard.sh` before submitting and log each job's SBU in §5.
 - **Raw data:** run directories stay in each person's home. For the final tables and figures, B packs their `experiment_runs/` into a tarball under `/scratch-shared/<user>/`, readable by group `gpuuva090_access` (everyone on the course account), and A unpacks it next to their own runs.
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat`, `fix`, `docs`, `chore`, `build`, ...). Upstream defaults stay unchanged: every addition is opt-in. Secrets live outside the repo (`~/.config/gepa/secrets.env`).
+- **Figures (2026-12-09)** copy the style of the paper's figures. The source is the authors' `scripts/generate_figures.ipynb` (cells 6–12) and the PDFs it made in `figures/`. The reference implementation for our figures is `analysis/retriever_transfer_figures.py`.
+  - **Colour per method, always the same:** Baseline `#888888`, MIPROv2 `#44b36d`, GRPO `#f5a142`, GEPA `#1976d2`, GEPA+Merge `#0d47a1`, GEPA-Abl-SBC `#bbdefb`. Orange means GRPO only. The extension figures on `feat/pilot-caps` (`analysis/extension_summary/make_report_figures.py`) still use orange for MIPROv2 and should be switched.
+  - **Names and order:** methods left to right Baseline, MIPROv2, GRPO, GEPA, GEPA+Merge. Benchmarks HotpotQA, HoVer, IFBench, PUPA, AIME2025, LiveBench Math. Model "Qwen3 8B".
+  - **Bars:** black edge (`edgecolor="k"`), the value above each bar with one decimal, and a light dashed grid on y only (`linestyle="--"`, `alpha=0.5`) behind the bars. The x tick labels name the methods.
+  - **Two conditions of one method** (the paper: test and validation; ours: BM25 and E5): the same colour, the second bar hatched `//` with `alpha=0.9`, right of the solid one. The legend shows a grey solid and a grey hatched patch, not the methods.
+  - **Curves over the budget** (cell 12): x "Number of Rollouts", validation scores as a line with `o` markers, the final program's test score as a `*`.
+  - **Text:** matplotlib's default sans-serif, all bold (ticks, axis labels, titles, legend), with a title in the figure.
+  - **Our departures, stated in the caption:** the y-axis starts at 0 (the paper cuts it). Whiskers show the spread (the range over seeds, or a 95 % CI). Figures are drawn at the report's width (7 in for two panels, text 8–10.5 pt) rather than the paper's 24 × 8 in at 18–22 pt. Each is saved as PDF (`pdf.fonttype` 42) and as PNG at 220 dpi.
+  - **Numbers:** a figure script reads results from the logs or `analysis/outputs/` and never types a number by hand. It checks every number it plots against the report table the figure illustrates, and stops on a mismatch.
 
 ---
 
