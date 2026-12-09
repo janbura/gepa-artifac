@@ -634,6 +634,26 @@ R3b to R3d are the owner's request to make the front rule easier to trigger than
 
 *Comparison, fixed now.* Per rule family and held-out task: among the grid settings whose mean validation loss on the 15 runs of the other tasks is at most 1.0 point, the one with the largest mean rollout saving (none: the rule never stops); applied to the held-out task. Reported per family over the 18 runs: rollouts saved, validation loss (mean and largest), same program, and the same for the setting chosen on all 18 runs applied to the four fresh seeds and the 24 Table 3 runs. Every setting's saving and loss on the 18 runs goes to a table. *Status.* Validation-level and exploratory: all trajectories have been seen, the families have 7 to 45 settings each, and the four fresh seeds were already used for R0. A rule that looks better here is a candidate for a test on new seeds, not a result.
 
+*Result of the rule replay (`analysis/stopping/rule_grid.py`, commit `8afa3e1`, run 2026-12-09 16:05 on the 46 logged runs; output `analysis/outputs/stopping_rule_grid.md`, `.csv` with all 208 settings, `.json`).* R0 computed by the new script equals `replay_stop.py` at every `P` in all 46 runs (0 failed checks). For each rule: the setting with the largest mean rollout saving among those with a mean validation loss of at most 1.0 point on the 18 calibration runs, and the same setting on the 28 other runs (4 fresh seeds and 24 Table 3 runs, pooled). Cells: rollouts saved / validation loss in points / runs that return the same program.
+
+| Rule | Setting | 18 calibration runs | 28 other runs |
+|---|---|---|---|
+| R0, no new best for `P·B` (the method) | `P` = 0.30 | 34.2 % / 0.97 / 11 | 21.0 % / 0.70 / 17 |
+| R1, patience in validation passes | `K` = 6 | 33.9 % / 0.97 / 11 | 22.8 % / 0.70 / 17 |
+| R2, minimum improvement | `P` = 0.40, `δ` = 3 | 33.5 % / 0.75 / 11 | 24.6 % / 0.96 / 14 |
+| R3a, front stagnation | `P` = 0.10 | 25.0 % / 0.59 / 13 | 16.1 % / 0.60 / 19 |
+| R3b, front with a minimum gain | `P` = 0.20, `δ` = 3 | 35.4 % / 0.89 / 12 | 32.4 % / 0.93 / 13 |
+| R3c, front gain in a window | `P` = 0.15, `δ` = 1.5 | 37.2 % / 0.97 / 11 | 36.6 % / 1.26 / 10 |
+| R3d, new main parent | `P` = 0.30, `k` = 1 | 34.5 % / 0.97 / 11 | 17.9 % / 0.58 / 20 |
+| R4, acceptance rate | `F` = 0.2, `K` = 40, `x` = 0.25 | 30.1 % / 0.94 / 13 | 36.3 % / 1.59 / 13 |
+| R5, remaining gain against noise | `W` = 0.40, `c` = 0.5 | 34.2 % / 0.92 / 11 | 25.4 % / 0.77 / 13 |
+
+Leave one task out (the comparison fixed above; 18 runs, rollouts saved / validation loss / same program): R0 35.6 % / 1.06 / 10, R1 28.0 % / 0.95 / 12, R2 38.8 % / 1.09 / 9, R3a 25.0 % / 0.59 / 13, R3b 27.7 % / 0.89 / 12, R3c 32.6 % / 0.97 / 11, R3d 42.4 % / 1.00 / 11, R4 28.9 % / 1.18 / 12, R5 36.2 % / 1.24 / 10. R3d's held-out figure comes from `k` = 3 with `P` = 0.10 or 0.15, whose loss on all 18 runs is 1.00 and 0.56; on the 28 other runs these two settings give 31.3 % / 1.32 and 16.8 % / 0.52.
+
+What the replay shows. (1) R1, R5 and R3d with `k` = 1 lie on R0's curve: they save more only where they lose more (R0 at `P` = 0.25: 40.6 % / 1.06 on the 18 runs, 32.1 % / 1.20 on the others; at 0.35: 28.4 % / 0.76 and 12.3 % / 0.41). (2) The plain front rule R3a seldom stops: 202 of the 333 accepted candidates of the 18 runs raise the front (61 %) against 57 that set a new best (17 %), and 72 of the 202 rises are of at most one validation example; 9 of the 18 runs save nothing at `P` = 0.10. (3) Of the three restricted front rules, R3b is the one a little ahead on both run sets: about 32 to 35 % saved at a loss near 0.9, where R0's settings give about 26 % at that loss on the other runs (linear interpolation between `P` = 0.25 and 0.30). It was picked from 35 settings, and it loses 5.84 validation points on IFBench seed 2, a run R0 never stops. R3d with `k` = 5 (the owner's "top five") restarts too often (8.6 % saved at `P` = 0.30); with `k` = 3 and `P` = 0.15 it looks better than R0 on the 18 runs and not on the others. (4) R4 is unstable: no saving in 8 of the 18 runs, and the largest loss on the other runs. (5) R2 is better than R0 on the 18 runs and not on the others. Limits: validation-level only; 18 runs chose each setting; the Table 3 runs select parents differently from plain GEPA, so the front behaves differently there.
+
+*Decision (2026-12-09 16:13, owner, after seeing this table): the rule of this section with `P` = 0.30 stays the method.* No further rule is tested on new seeds. The comparison is reported as a robustness check: the simple alternatives lie on the same curve, and the one rule that is ahead is so by a margin that a choice among 35 settings on 18 runs can produce.
+
 ### 2.18 Extension: MIPROv2's few-shot demos on GEPA's instructions (Balázs; method written 2026-12-04 16:06, before any hybrid program was built or scored)
 
 *Why.* GEPA writes instructions and adds no examples; MIPROv2 writes instructions and picks few-shot demos. If demos add to GEPA's instructions where more proposals did not (E1/E2), the limit of GEPA on these tasks is the kind of edit, not the number of proposals.
