@@ -175,7 +175,18 @@ def main():
                             break
             demo_counts[mod] = len(pred.demos)
         used = {mod: pred.signature.instructions for mod, pred in prog.named_predictors()}
-        evaluate = dspy.Evaluate(devset=test_set, metric=meta.metric, num_threads=args.num_threads,
+        metric_errors = []
+
+        def metric(example, prediction, trace=None, _errors=metric_errors):
+            # the task's metric unchanged; a metric that raises (PUPA: a failed judge call) is counted
+            try:
+                return meta.metric(example, prediction, trace)
+            except Exception as e:
+                with lock:
+                    _errors.append(type(e).__name__)
+                raise
+
+        evaluate = dspy.Evaluate(devset=test_set, metric=metric, num_threads=args.num_threads,
                                  display_progress=False, max_errors=len(test_set) * 10,
                                  provide_traceback=False, return_all_scores=True, return_outputs=True)
         t0 = time.time()
@@ -215,6 +226,7 @@ def main():
         out["programs"][name] = {
             "score": float(score), "per_example": [float(s) for s in per_example],
             "errors": {str(k): v for k, v in sorted(err.items())}, "n_errors": len(err),
+            "metric_errors": len(metric_errors), "metric_error_types": sorted(set(metric_errors)),
             "instructions": used, "n_demos": demo_counts, "demos_that_are_test_examples": demo_in_test,
             "predictions": preds, "seconds": round(time.time() - t0, 1), "tokens": tokens,
             # PAPILLON turns a failed call into empty fields without an error, so empty fields are counted
@@ -223,7 +235,7 @@ def main():
         }
         print(f"{name}: score {float(score):.2f}, demos {demo_counts}, demos that are test examples {demo_in_test}, "
               f"examples that raised {len(err)} ({', '.join(sorted(set(err.values()))) or '-'}), "
-              f"empty fields {out['programs'][name]['empty_fields']}, tokens {tokens}, {time.time() - t0:.0f} s", flush=True)
+              f"metric calls that raised {len(metric_errors)}, empty fields {out['programs'][name]['empty_fields']}, tokens {tokens}, {time.time() - t0:.0f} s", flush=True)
         with open(args.out + ".partial", "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False)
 
