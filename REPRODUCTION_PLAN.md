@@ -616,6 +616,24 @@ E1/E2 at a reduced budget: the log-only gate fails (`analysis/outputs/stopping_e
 
 *Status of these numbers.* Descriptive. The 18 runs are the ones `P` = 0.30 was chosen on (with their validation trajectories, never with a test score); the four fresh-seed runs stay the only test on runs the choice has not seen. On AIME, LiveBench-Math and IFBench no optimizer differed from the Baseline in Table 1 (§2.13), so a small loss there says little about stopping; one AIME problem is 3.33 points. PUPA is the task among the four where GEPA has a gain to lose (+6.16 over the Baseline, §2.10).
 
+*Addendum, 2026-12-09 15:51: five further stopping rules, replayed on the logs (exploratory; owner's request; written before any of these replays was computed).* No model is called and no run is made. All rules are checked at the start of an iteration, use GEPA's counter as the clock and return the best candidate on validation so far, like the rule above. `B` is the budget, `t` the counter, scores are in points. Script `analysis/stopping/rule_grid.py`.
+
+| Rule | Stop when | Grid |
+|---|---|---|
+| R0, the rule above | no strict new best validation score for `P·B` rollouts | `P` 0.10 to 0.40 in steps of 0.05 |
+| R1, patience in validation passes | the last `K` accepted candidates set no new best | `K` 2, 3, 4, 5, 6, 8, 10 |
+| R2, minimum improvement | R0, but the clock restarts only when the best score is at least `δ` above its value at the last restart | `P` as R0; `δ` 0.5, 1, 1.5, 2, 3 |
+| R3a, front stagnation | the validation Pareto front score (mean over the examples of the best score any candidate reached) has not risen for `P·B` | `P` as R0 |
+| R3b, front with a minimum gain | R3a, but the clock restarts only when the front score is at least `δ` above its value at the last restart | `P` as R0; `δ` as R2 |
+| R3c, front gain in a window | the front score rose by less than `δ` during the last `P·B` rollouts (from `P·B` after the base program's pass on) | `P` as R0; `δ` as R2 |
+| R3d, new main parent | R3a, but the clock restarts only when the new candidate is among the `k` candidates GEPA samples most often as parent (frequency on the front after its dominance filter) | `P` as R0; `k` 1, 3, 5 |
+| R4, acceptance rate | at least `F·B` spent and fewer than a share `x` of the last `K` proposals passed the minibatch check | `F` 0.2, 0.3, 0.4; `K` 20, 30, 40; `x` 0.05 to 0.25 in steps of 0.05 |
+| R5, remaining gain against noise | (gain of the best score in the last `W·B`) × (rollouts left / `W·B`) is below `c` standard errors of the best score (binomial, `n_val`) | `W` 0.15, 0.2, 0.3, 0.4; `c` 0.1, 0.25, 0.5, 1 |
+
+R3b to R3d are the owner's request to make the front rule easier to trigger than "any example improved". GEPA keeps every accepted candidate, so there is no fixed top-5; R3d is the closest reading of "a kept prompt changed". R5 with a gain of 0 in the window is R0 with `P` = `W`, so it can only stop earlier than that.
+
+*Comparison, fixed now.* Per rule family and held-out task: among the grid settings whose mean validation loss on the 15 runs of the other tasks is at most 1.0 point, the one with the largest mean rollout saving (none: the rule never stops); applied to the held-out task. Reported per family over the 18 runs: rollouts saved, validation loss (mean and largest), same program, and the same for the setting chosen on all 18 runs applied to the four fresh seeds and the 24 Table 3 runs. Every setting's saving and loss on the 18 runs goes to a table. *Status.* Validation-level and exploratory: all trajectories have been seen, the families have 7 to 45 settings each, and the four fresh seeds were already used for R0. A rule that looks better here is a candidate for a test on new seeds, not a result.
+
 ### 2.18 Extension: MIPROv2's few-shot demos on GEPA's instructions (Balázs; method written 2026-12-04 16:06, before any hybrid program was built or scored)
 
 *Why.* GEPA writes instructions and adds no examples; MIPROv2 writes instructions and picks few-shot demos. If demos add to GEPA's instructions where more proposals did not (E1/E2), the limit of GEPA on these tasks is the kind of edit, not the number of proposals.
