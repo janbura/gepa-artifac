@@ -14,7 +14,10 @@ one DSPy cache, so two programs that send the same request get the same answer.
                The first job's finished programs keep their first-job record; they are scored again
                from the cache only to count how many examples come out the same.
 
-spec file: {"task": "hotpot"|"hover", "seed": 0, "lm_config_from": RUN_DIR,
+PUPA (task "pupa") needs the external model of plan 2.10: run it inside scripts/snellius/pupa_job.sh
+with PUPA_ANSWER_REASONING_EFFORT and PUPA_JUDGE_REASONING_EFFORT set as in the PUPA runs.
+
+spec file: {"task": "hotpot"|"hover"|"aime"|"livebench"|"pupa", "seed": 0, "lm_config_from": RUN_DIR,
             "programs": {NAME: {"instructions": {module: text}, "demos": {module: [ {...}, ... ]}}}}
 
 usage (repo root, main environment):
@@ -45,6 +48,7 @@ def parse_args():
     p.add_argument("--check", action="append", default=[], help="NAME=RUN_DIR: NAME must reproduce the test log of RUN_DIR")
     p.add_argument("--num_threads", type=int, default=32)
     p.add_argument("--out", required=True)
+    p.add_argument("--limit", type=int, default=None, help="smoke test only: the first N test examples (the output is marked, it is no result)")
     return p.parse_args()
 
 
@@ -100,6 +104,9 @@ def main():
 
     benchmark = meta.benchmark()
     test_set = benchmark.test_set
+    n_test_full = len(test_set)
+    if args.limit is not None:
+        test_set = test_set[:args.limit]
     print(f"{bench_name} seed {spec['seed']}: {len(test_set)} test examples, programs {list(programs)}, mode {args.mode}, cache {cache_dir}")
 
     lm = create_lm(lm_config)
@@ -122,11 +129,23 @@ def main():
                     errors.setdefault(self.key, {})[json.dumps(kwargs, sort_keys=True, default=str)] = type(e).__name__
                 raise
 
-    index_of = {json.dumps(dict(ex.inputs()), sort_keys=True, default=str): i for i, ex in enumerate(test_set)}
-    test_keys = set(index_of)
+    # test examples with the same inputs (the five copies of an AIME problem, PUPA's repeated rows) form one group:
+    # groups[i] is the index of the first test example with the inputs of example i; an error is filed under it
+    keys = [json.dumps(dict(ex.inputs()), sort_keys=True, default=str) for ex in test_set]
+    index_of = {}
+    for i, k in enumerate(keys):
+        index_of.setdefault(k, i)
+    groups = [index_of[k] for k in keys]
 
     out = {"task": spec["task"], "seed": spec["seed"], "mode": args.mode, "n_test": len(test_set),
-           "new_cache": args.new_cache, "checks": [], "programs": {}}
+           "new_cache": args.new_cache, "groups": groups, "checks": [], "programs": {}}
+    if args.limit is not None:
+        out["smoke_test_limit"], out["n_test_full"] = args.limit, n_test_full
+    if spec["task"] == "pupa":
+        if not os.environ.get("PUPA_EXTERNAL_API_BASE"):
+            sys.exit("pupa needs the external model of plan 2.10 (PUPA_EXTERNAL_*; scripts/snellius/pupa_job.sh)")
+        out["external"] = {k: v for k, v in os.environ.items()
+                           if k.startswith("PUPA_") and "KEY" not in k}
     earlier = {}
     if args.continue_from:
         if args.new_cache:
@@ -179,7 +198,7 @@ def main():
         preds = []
         for ex, pred, sc in results:
             d = {}
-            for f in ["answer", "hop1_docs", "hop2_docs", "retrieved_docs"]:
+            for f in ["answer", "hop1_docs", "hop2_docs", "retrieved_docs", "llm_request", "llm_response", "response"]:
                 if pred is not None and f in pred:
                     d[f] = pred[f]
             preds.append(d)
@@ -198,9 +217,13 @@ def main():
             "errors": {str(k): v for k, v in sorted(err.items())}, "n_errors": len(err),
             "instructions": used, "n_demos": demo_counts, "demos_that_are_test_examples": demo_in_test,
             "predictions": preds, "seconds": round(time.time() - t0, 1), "tokens": tokens,
+            # PAPILLON turns a failed call into empty fields without an error, so empty fields are counted
+            "empty_fields": {f: sum(1 for d in preds if f in d and not str(d[f]).strip())
+                             for f in sorted({f for d in preds for f in d})},
         }
         print(f"{name}: score {float(score):.2f}, demos {demo_counts}, demos that are test examples {demo_in_test}, "
-              f"examples that raised {len(err)} ({', '.join(sorted(set(err.values()))) or '-'}), tokens {tokens}, {time.time() - t0:.0f} s", flush=True)
+              f"examples that raised {len(err)} ({', '.join(sorted(set(err.values()))) or '-'}), "
+              f"empty fields {out['programs'][name]['empty_fields']}, tokens {tokens}, {time.time() - t0:.0f} s", flush=True)
         with open(args.out + ".partial", "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False)
 

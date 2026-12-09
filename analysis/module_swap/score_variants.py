@@ -31,6 +31,10 @@ import time
 TASKS = {
     "hotpot": ("HotpotQABench", "HotpotMultiHop", "HotpotQABench_HotpotMultiHop"),
     "hover": ("hoverBench", "HoverMultiHop", "hoverBench_HoverMultiHop"),
+    # used by analysis/stopping/score_programs.py only (plan 2.17, addendum of 2026-12-09)
+    "aime": ("AIMEBench", "CoT", "AIMEBench_CoT"),
+    "livebench": ("LiveBenchMathBench", "CoT", "LiveBenchMathBench_CoT"),
+    "pupa": ("Papillon", "PAPILLON", "Papillon_PAPILLON"),
 }
 
 

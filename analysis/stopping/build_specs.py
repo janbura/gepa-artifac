@@ -4,7 +4,7 @@ stop-point program differs from the returned one, the two programs ("stop" and "
 rebuilt from the run log.
 
 usage (repo root): python -I analysis/stopping/build_specs.py --replay analysis/outputs/stopping_replay.json \
-           --group calibration --outdir analysis/outputs/stopping_specs
+           --group calibration --outdir analysis/outputs/stopping_specs [--tasks AIME,LiveBench,PUPA,IFBench]
 """
 
 import argparse
@@ -16,7 +16,17 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from analysis.module_swap.rebuild_programs import read_log, read_records, rebuild  # noqa: E402
 
-SHORT = {"HotpotQA": "hotpot", "HoVer": "hover"}
+SHORT = {"HotpotQA": "hotpot", "HoVer": "hover", "AIME": "aime", "LiveBench": "livebench", "PUPA": "pupa", "IFBench": "ifbench"}
+
+
+def in_saved_program(run_dir, instructions):
+    """True if every instruction text occurs in the bytes of the run's saved program (the pickle is
+    searched as bytes, never loaded). None if the run folder has no saved program."""
+    path = os.path.join(run_dir, "evaluation_results", "optimized_program", "program.pkl")
+    if not os.path.exists(path):
+        return None
+    blob = open(path, "rb").read()
+    return all(text.encode("utf-8") in blob for text in instructions.values())
 
 
 def all_candidates(run_dir):
@@ -55,13 +65,15 @@ def main():
     ap.add_argument("--replay", required=True)
     ap.add_argument("--group", required=True, choices=["calibration", "fresh"])
     ap.add_argument("--outdir", required=True)
+    ap.add_argument("--tasks", default="HotpotQA,HoVer", help="comma list of task names of the replay file")
     args = ap.parse_args()
+    tasks = args.tasks.split(",")
     replay = json.load(open(args.replay, encoding="utf-8"))
     runs = replay["runs"][args.group]
     unified = f"{replay['choice']['all_calibration']['p']:.2f}"   # one setting for all tasks (addendum to plan 2.17)
     os.makedirs(args.outdir, exist_ok=True)
     for r in runs:
-        if r["task"] not in SHORT or r["opt"] != "GEPA":
+        if r["task"] not in tasks or r["opt"] != "GEPA":
             continue
         s = r["held_out"]
         ref = rebuild(r["run_dir"])
@@ -70,8 +82,11 @@ def main():
         assert cands[r["returned"]] == ref["gepa_instructions"], r["run_dir"]
         tag = f"{SHORT[r['task']]}_s{r['seed']}"
         u = r["by_p"][unified]
+        saved = in_saved_program(r["run_dir"], cands[r["returned"]])
+        assert saved is not False, f"{r['run_dir']}: a rebuilt instruction is not in the saved program"
+        saved = {True: "instructions found in the saved program", None: "no saved program in the folder"}[saved]
         if s["same_program"] and u["same_program"]:
-            print(f"{tag}: same program at the stop (candidate {r['returned']}), nothing to score")
+            print(f"{tag}: same program at the stop (candidate {r['returned']}; {saved}), nothing to score")
             continue
         spec = {"task": SHORT[r["task"]], "seed": r["seed"], "lm_config_from": r["run_dir"],
                 "p": s["p"], "stop_candidate": s["returned"], "full_candidate": r["returned"],
@@ -84,7 +99,7 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=1, ensure_ascii=False)
         print(f"{tag}: stop = candidate {s['returned']} ({sorted(cands[s['returned']])}), "
-              f"full = candidate {r['returned']} ({sorted(cands[r['returned']])}) -> {path}")
+              f"full = candidate {r['returned']} ({sorted(cands[r['returned']])}; {saved}) -> {path}")
 
 
 if __name__ == "__main__":
