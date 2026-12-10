@@ -31,7 +31,7 @@ b { font-weight: 600; }
 <h2>2. Where the gain comes from (swapping one step at a time)</h2>
 <p>The HotpotQA and HoVer programs have four steps (summaries, search queries, answer); GEPA rewrites their instructions. We scored the <b>plain program with GEPA's instruction in one step</b> and <b>GEPA's program with the plain one back in one step</b> (36 programs, 300 test questions, 3 seeds), after checking that the rebuilt programs give our Table 1 scores, question by question.</p>
 <img src="fig_module_swap.png" alt="effect of each step">
-<p class="cap">Figure 1. Test points of each step's GEPA instruction: added to the plain program (blue), taken out of GEPA's program (orange); dashed: whole gain.</p>
+<p class="cap">Figure 1. Test points of each step's GEPA instruction: added to the plain program (solid), taken out of GEPA's program (hatched); dashed: whole gain.</p>
 <ul>
 <li><b>HotpotQA: about three quarters of the gain is the answer step.</b> GEPA gains 21.7 points. Its answer instruction alone adds 16.0 to the plain program, and taking it out of GEPA costs 16.8 (both pre-set tests pass). It does not change what is retrieved (recall 73 % with and without it). Most of the rest is the 1st summary (+4.1) and the 2nd query (+2.6).</li>
 <li><b>HoVer: the gain is in the search queries.</b> HoVer's score is retrieval itself. GEPA's 3rd-query instruction alone adds 10.4 of the 13.9 points, the 2nd query 7.4; the summaries add almost nothing.</li>
@@ -47,7 +47,7 @@ b { font-weight: 600; }
 <li><b>A short instruction of our own does the same.</b> Three sentences asking for a short answer give the plain program 56.3 % exact match, against 54.8 % with GEPA's answer instruction (−1.6, 95 % interval −3.8 to +0.8; one H100 job). MIPROv2's HotpotQA gain is mostly answer form too (145 of its 221 wrong → right changes), but GEPA's program improves the content more: the gold answer is inside 69 % of its answers, 65 % for MIPROv2 (Figure 2, right).</li>
 </ul>
 <img src="fig_tokens_format.png" alt="where GEPA's tokens go, and exact match against gold answer inside the answer on HotpotQA">
-<p class="cap">Figure 2. Left: GEPA's tokens per phase. Right: HotpotQA exact match and gold answer inside the answer; rows 2 and 3: plain program with our or GEPA's answer instruction.</p>
+<p class="cap">Figure 2. Left: GEPA's tokens per phase. Right: HotpotQA exact match (solid) and gold answer inside the answer (hatched); pairs 2 and 3: plain program with our or GEPA's answer instruction.</p>
 
 <h2>4. What this tells us</h2>
 <ul>

@@ -18,5 +18,7 @@ They come from `make_report_figures.py`: `python -I analysis/extension_summary/m
 - the cost in tokens and what the gain is made of (plan §2.17, report §5d).
 
 Its plots come from `make_plots.py`: `python -I analysis/extension_summary/make_plots.py`. It reads the same files.
+Like the report figures, they are drawn in the style of the original paper's figures (10 December). They keep their
+old sizes, so the page still fits on one A4 page.
 
 `fig_retrieval_vs_answer.png` was Figure 2 of the version of 2 December. It is still made, but it is no longer on the page.
