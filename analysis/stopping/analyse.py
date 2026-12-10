@@ -30,7 +30,12 @@ N, MARGIN, MIN_SAVING = 300, -2.0, 0.25
 
 
 def reported(run_dir):
-    with open(os.path.join(run_dir, "evaluation_results", "evaluation_result.txt")) as f:
+    """Test score the run logged for its returned program; None for a run whose final test pass did not
+    finish (HotpotQA seed 6, plan 2.17, addendum of 2026-12-10)."""
+    path = os.path.join(run_dir, "evaluation_results", "evaluation_result.txt")
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
         return float(f.read().splitlines()[1].split(",")[0])
 
 
@@ -153,7 +158,7 @@ def one_rule(runs, args, rule, unified):
         else:
             live = f"{100 * r['time_saved']:.1f} % | {'yes' if r['live_agrees'] else 'NO'} |"
         L.append(f"| {r['task']} | {r['seed']} | {r['p']} | {r['stop_iteration']} ({r['iterations']}) | {100 * r['rollouts_saved']:.1f} % | "
-                 f"{r['val_loss']:.2f} | {f(r['stop'])} | {f(r['full'])} | {r['logged_full']:.2f} | {r['diff']:+.2f} | " + live)
+                 f"{r['val_loss']:.2f} | {f(r['stop'])} | {f(r['full'])} | {'not logged' if r['logged_full'] is None else format(r['logged_full'], '.2f')} | {r['diff']:+.2f} | " + live)
     timed = [r for r in fresh_rows if r["time_saved"] is not None]
     if timed:
         L += ["", f"Fresh seeds with a live record of this P ({len(timed)} runs): mean wall-clock saving of the optimization loop "
