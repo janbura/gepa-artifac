@@ -9,8 +9,8 @@ rebuilt from the plain-text run log (gepa_artifact/gepa/gepa.py, track_scores_on
   every accepted candidate scored on the validation set           + n_val
 A candidate is placed at the counter after its own validation pass, so at the moment its score is known.
 y = best validation score so far, which is the score of the program GEPA would return if it stopped there.
-One marker per accepted candidate, drawn at the best score so far (as in the paper's Figure 1).
-No pickle is opened.
+Drawn in the format of the paper's Figures 12 to 15 (line = best score so far, a dot at every accepted
+candidate). No pickle is opened.
 
 Budgets come from get_max_invocations in the artifact's scripts/experiment_configs.py.
 
@@ -30,8 +30,8 @@ import re
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FuncFormatter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -62,15 +62,19 @@ RE_NOFEED = re.compile(r"^Iteration \d+: No feedback samples, skipping")
 RE_EXC_PROPOSAL = re.compile(r"^Iteration \d+: Exception during instruction proposal")
 RE_EXC = re.compile(r"^Iteration \d+: Exception during optimization")
 
-# drawn like the paper's rollout-vs-score figures (Figure 1, Figures 12 to 15; the authors' notebook
-# scripts/generate_figures.ipynb): best score so far as a line with a dot per candidate, bold DejaVu Sans,
-# the paper's GEPA blues (one shade per seed) and a marker shape per seed
-SEED_COLOURS = ["#0d47a1", "#1976d2", "#64b5f6"]
-SEED_MARKERS = ["o", "s", "^"]
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "font.weight": "bold",
-                     "axes.labelweight": "bold", "axes.titleweight": "bold", "axes.titlesize": 8.5,
-                     "axes.labelsize": 7.8, "xtick.labelsize": 7, "ytick.labelsize": 7.2,
-                     "legend.fontsize": 7, "legend.framealpha": 1.0, "axes.linewidth": 0.8, "pdf.fonttype": 42})
+# drawn in the format of the paper's rollout-vs-score figures (Figures 12 to 15, also Figure 1), copied from
+# the authors' notebook scripts/generate_figures.ipynb: 11 x 7 inches per panel, their font sizes, the best
+# score so far (cummax) as a line of width 3 with a dot (size 6) at every candidate, no grid. As in the paper
+# the colour is the optimizer (GEPA blue, GEPA+Merge dark blue); our three seeds differ by line style.
+OPT_COLOURS = {"GEPA": "#1976d2", "GEPA-MERGE": "#0d47a1"}
+SEED_STYLES = ["-", "--", "-."]
+XTICK_FONT = {"fontsize": 21, "fontweight": "bold"}
+YTICK_FONT = {"fontsize": 21, "fontweight": "bold"}
+TITLE_FONT = {"fontsize": 26, "fontweight": "bold"}
+YLABEL_FONT = {"fontsize": 22, "fontweight": "bold"}
+ANNOT_FONT = {"fontsize": 17.5, "fontweight": "bold"}
+LEGEND_FONT = FontProperties(family="sans-serif", size=17, weight="bold")
+plt.rcParams["pdf.fonttype"] = 42  # fonts embedded as TrueType: looks the same, text stays selectable
 
 
 def read_run(path):
@@ -175,10 +179,6 @@ def summarise(run, budget):
             "gain_after_half": final - half, "n_cand": len(run["points"]) - 1, "n_new_best": len(steps) - 1}
 
 
-def kfmt(v, _):
-    return f"{v / 1000:g}k" if v >= 1000 else f"{v:.0f}"
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--logs", required=True, help="folder that holds results/table1_h100 and results/pupa_gptoss")
@@ -210,42 +210,49 @@ def main():
                                 f"({r['n_logged_best']} lines for {r['n_full']} candidates)")
             checks.append((name, seed, r, problems))
 
-    # figure
-    fig, axes = plt.subplots(2, 3, figsize=(6.5, 4.6))
+    # figure: one panel per task, each the size of one of the paper's rollout-vs-score figures
+    colour = OPT_COLOURS[a.opt]
+    fig, axes = plt.subplots(2, 3, figsize=(33, 14))
     for ax, (prefix, name, group, budget) in zip(axes.flat, TASKS):
         lost = []
         for seed in SEEDS:
             r = runs[(name, seed)]
-            col, mk = SEED_COLOURS[seed], SEED_MARKERS[seed]
             steps = best_so_far(r["points"])
-            # a dot for every candidate at the best score so far, as in the paper (cummax of the scores)
+            # as in the notebook: the cummax of the candidates' validation scores against the rollouts,
+            # a dot at every candidate
             xs = [x for x, _ in r["points"]]
             ys = [best_at(steps, x) for x in xs]
-            ax.plot(xs + [r["final"]], ys + [ys[-1]], color=col, lw=1.5, drawstyle="steps-post", zorder=3)
-            ax.plot(xs, ys, ls="", marker=mk, ms=2.8, color=col, zorder=4)
+            ax.plot(xs, ys, marker="o", color=colour, linewidth=3, markersize=6, linestyle=SEED_STYLES[seed])
             if (a.opt, name, seed) in LOST_IN_SEARCH:
                 lost.append(f"s{seed}")
-        ax.axvline(budget, color="k", lw=0.9, ls="--", alpha=0.6, zorder=1)
-        ax.set_title(f"{name}, Qwen3 8B")
+        ax.axvline(budget, color="k", linewidth=2, linestyle=":", alpha=0.6)
+        ax.set_title(f"{name}, Qwen3 8B", fontdict=TITLE_FONT)
+        ax.set_xlabel("Number of Rollouts", fontdict=XTICK_FONT)
+        ax.set_ylabel("Validation Score", fontdict=YLABEL_FONT)
+        ax.set_xlim(0, max(runs[(name, s)]["final"] for s in SEEDS) * 1.03)
+        ax.tick_params(axis="x", labelsize=XTICK_FONT["fontsize"], width=1)
+        ax.tick_params(axis="y", labelsize=YTICK_FONT["fontsize"], width=1)
+        for tick in ax.get_xticklabels():
+            tick.set_fontweight(XTICK_FONT["fontweight"])
+        for tick in ax.get_yticklabels():
+            tick.set_fontweight(YTICK_FONT["fontweight"])
         if lost:
             ax.text(0.97, 0.04, "† " + ", ".join(lost), transform=ax.transAxes, ha="right", va="bottom",
-                    fontsize=6.8, zorder=5, bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none"))
-        ax.xaxis.set_major_formatter(FuncFormatter(kfmt))
-        ax.set_xlim(0, max(runs[(name, s)]["final"] for s in SEEDS) * 1.03)
-    for ax in axes[1]:
-        ax.set_xlabel("Number of Rollouts")
-    for ax in axes[:, 0]:
-        ax.set_ylabel("Validation Score")
+                    zorder=5, bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none"), **ANNOT_FONT)
     label = "GEPA" if a.opt == "GEPA" else "GEPA+Merge"
-    handles = [Line2D([], [], color=SEED_COLOURS[s], marker=SEED_MARKERS[s], ms=4, lw=1.5, label=f"{label} seed {s}")
-               for s in SEEDS]
-    handles.append(Line2D([], [], color="k", lw=0.9, ls="--", alpha=0.6, label="Rollout budget"))
-    fig.legend(handles=handles, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.0),
-               title="Best Validation Score So Far", title_fontproperties={"weight": "bold", "size": 7})
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    # the paper's legend: lines without markers, then a black dot for the validation points
+    handles = [Line2D([], [], color=colour, linewidth=3, linestyle=SEED_STYLES[s]) for s in SEEDS]
+    labels = [f"{label}, seed {s}" for s in SEEDS]
+    handles.append(Line2D([], [], marker="o", color="w", markerfacecolor="k", markersize=9, linestyle="None"))
+    labels.append("Validation Performance")
+    handles.append(Line2D([], [], color="k", linewidth=2, linestyle=":", alpha=0.6))
+    labels.append("Rollout Budget")
+    fig.legend(handles, labels, title="Optimization Method", prop=LEGEND_FONT, title_fontproperties=LEGEND_FONT,
+               framealpha=1.0, loc="upper center", ncol=5, handlelength=3, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0, 0, 1, 0.91))
     out = os.path.join(HERE, f"learning_curves_{a.opt.lower()}")
-    fig.savefig(out + ".pdf")
-    fig.savefig(out + ".png", dpi=220)
+    fig.savefig(out + ".pdf", dpi=300)
+    fig.savefig(out + ".png", dpi=80)
     plt.close(fig)
 
     # table
