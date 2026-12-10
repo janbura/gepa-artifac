@@ -29,6 +29,18 @@ def in_saved_program(run_dir, instructions):
     return all(text.encode("utf-8") in blob for text in instructions.values())
 
 
+def in_saved_candidate(run_dir, idx, instructions):
+    """The same byte search in the search's own saved candidate (prog_candidates.tgz, candidate idx), for a
+    run whose final program was not saved (plan 2.17, addendum of 2026-12-10). None if there is no archive."""
+    path = os.path.join(run_dir, "prog_candidates.tgz")
+    if not os.path.exists(path):
+        return None
+    import tarfile
+    with tarfile.open(path) as t:
+        blob = t.extractfile(f"prog_candidates/{idx}/program.pkl").read()
+    return all(text.encode("utf-8") in blob for text in instructions.values())
+
+
 def all_candidates(run_dir):
     """Instructions of every candidate, base first, following the run log as rebuild_programs does."""
     recs = read_records(run_dir)
@@ -84,7 +96,13 @@ def main():
         u = r["by_p"][unified]
         saved = in_saved_program(r["run_dir"], cands[r["returned"]])
         assert saved is not False, f"{r['run_dir']}: a rebuilt instruction is not in the saved program"
-        saved = {True: "instructions found in the saved program", None: "no saved program in the folder"}[saved]
+        if saved is None and in_saved_candidate(r["run_dir"], r["returned"], cands[r["returned"]]) is not None:
+            both = (in_saved_candidate(r["run_dir"], r["returned"], cands[r["returned"]])
+                    and in_saved_candidate(r["run_dir"], s["returned"], cands[s["returned"]]))
+            assert both, f"{r['run_dir']}: a rebuilt instruction is not in the saved candidate"
+            saved = "no saved final program; instructions of stop and full found in the saved candidates"
+        else:
+            saved = {True: "instructions found in the saved program", None: "no saved program in the folder"}[saved]
         if s["same_program"] and u["same_program"]:
             print(f"{tag}: same program at the stop (candidate {r['returned']}; {saved}), nothing to score")
             continue
