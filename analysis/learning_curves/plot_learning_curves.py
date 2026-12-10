@@ -9,7 +9,8 @@ rebuilt from the plain-text run log (gepa_artifact/gepa/gepa.py, track_scores_on
   every accepted candidate scored on the validation set           + n_val
 A candidate is placed at the counter after its own validation pass, so at the moment its score is known.
 y = best validation score so far, which is the score of the program GEPA would return if it stopped there.
-Dots are the validation scores of all candidates. No pickle is opened.
+One marker per accepted candidate, drawn at the best score so far (as in the paper's Figure 1).
+No pickle is opened.
 
 Budgets come from get_max_invocations in the artifact's scripts/experiment_configs.py.
 
@@ -61,13 +62,15 @@ RE_NOFEED = re.compile(r"^Iteration \d+: No feedback samples, skipping")
 RE_EXC_PROPOSAL = re.compile(r"^Iteration \d+: Exception during instruction proposal")
 RE_EXC = re.compile(r"^Iteration \d+: Exception during optimization")
 
-# colours of our report figures; seeds also differ in line style (the aqua is light on white)
-SEED_COLOURS = ["#2a78d6", "#eb6834", "#00b894"]
-SEED_STYLES = ["-", "--", "-."]
-INK, INK2, GRID = "#191919", "#52514e", "#e4e3df"
-plt.rcParams.update({"font.family": "Segoe UI", "font.size": 8, "text.color": INK, "axes.labelcolor": INK2,
-                     "xtick.color": INK2, "ytick.color": INK2, "axes.edgecolor": "#c2c2c2",
-                     "axes.titlesize": 8.5, "axes.titleweight": "bold", "pdf.fonttype": 42})
+# drawn like the paper's rollout-vs-score figures (Figure 1, Figures 12 to 15; the authors' notebook
+# scripts/generate_figures.ipynb): best score so far as a line with a dot per candidate, bold DejaVu Sans,
+# the paper's GEPA blues (one shade per seed) and a marker shape per seed
+SEED_COLOURS = ["#0d47a1", "#1976d2", "#64b5f6"]
+SEED_MARKERS = ["o", "s", "^"]
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "font.weight": "bold",
+                     "axes.labelweight": "bold", "axes.titleweight": "bold", "axes.titlesize": 8.5,
+                     "axes.labelsize": 7.8, "xtick.labelsize": 7, "ytick.labelsize": 7.2,
+                     "legend.fontsize": 7, "legend.framealpha": 1.0, "axes.linewidth": 0.8, "pdf.fonttype": 42})
 
 
 def read_run(path):
@@ -213,43 +216,33 @@ def main():
         lost = []
         for seed in SEEDS:
             r = runs[(name, seed)]
-            col, ls = SEED_COLOURS[seed], SEED_STYLES[seed]
+            col, mk = SEED_COLOURS[seed], SEED_MARKERS[seed]
             steps = best_so_far(r["points"])
-            xs = [x for x, _ in steps] + [r["final"]]
-            ys = [s for _, s in steps] + [steps[-1][1]]
-            ax.step(xs, ys, where="post", color=col, lw=1.4, ls=ls, zorder=3)
-            ax.scatter([x for x, _ in r["points"][1:]], [s for _, s in r["points"][1:]], s=7, color=col,
-                       alpha=0.35, lw=0, zorder=2)
-            ax.plot([steps[-1][0]], [steps[-1][1]], marker="o", ms=4.5, mfc=col, mec="white", mew=0.8, zorder=4)
+            # a dot for every candidate at the best score so far, as in the paper (cummax of the scores)
+            xs = [x for x, _ in r["points"]]
+            ys = [best_at(steps, x) for x in xs]
+            ax.plot(xs + [r["final"]], ys + [ys[-1]], color=col, lw=1.5, drawstyle="steps-post", zorder=3)
+            ax.plot(xs, ys, ls="", marker=mk, ms=2.8, color=col, zorder=4)
             if (a.opt, name, seed) in LOST_IN_SEARCH:
                 lost.append(f"s{seed}")
-        ax.axvline(budget, color=INK2, lw=0.8, ls=":", zorder=1)
-        ax.set_title(name, loc="left")
-        ax.text(1.0, 1.02, f"budget {budget:,}", transform=ax.transAxes, ha="right", va="bottom",
-                fontsize=7, color=INK2)
+        ax.axvline(budget, color="k", lw=0.9, ls="--", alpha=0.6, zorder=1)
+        ax.set_title(f"{name}, Qwen3 8B")
         if lost:
             ax.text(0.97, 0.04, "† " + ", ".join(lost), transform=ax.transAxes, ha="right", va="bottom",
-                    fontsize=7, color=INK2, zorder=5,
-                    bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none"))
+                    fontsize=6.8, zorder=5, bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none"))
         ax.xaxis.set_major_formatter(FuncFormatter(kfmt))
-        ax.set_xlim(0, max(runs[(name, s)]["final"] for s in SEEDS) * 1.02)
-        for s in ["top", "right"]:
-            ax.spines[s].set_visible(False)
-        ax.grid(axis="y", color=GRID, lw=0.6, zorder=0)
-        ax.set_axisbelow(True)
+        ax.set_xlim(0, max(runs[(name, s)]["final"] for s in SEEDS) * 1.03)
     for ax in axes[1]:
-        ax.set_xlabel("rollouts (GEPA's counter)")
+        ax.set_xlabel("Number of Rollouts")
     for ax in axes[:, 0]:
-        ax.set_ylabel("validation score (%)")
-    handles = [Line2D([], [], color=SEED_COLOURS[s], ls=SEED_STYLES[s], lw=1.4, label=f"seed {s}: best so far")
-               for s in SEEDS]
-    handles += [Line2D([], [], ls="", marker="o", ms=3, color=INK2, alpha=0.5, label="one candidate"),
-                Line2D([], [], ls="", marker="o", ms=4.5, mfc=INK2, mec="white", label="last new best"),
-                Line2D([], [], color=INK2, lw=0.8, ls=":", label="budget")]
-    fig.legend(handles=handles, loc="upper center", ncol=6, frameon=False, fontsize=7, handlelength=1.8,
-               columnspacing=1.0, bbox_to_anchor=(0.5, 1.0))
+        ax.set_ylabel("Validation Score")
     label = "GEPA" if a.opt == "GEPA" else "GEPA+Merge"
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    handles = [Line2D([], [], color=SEED_COLOURS[s], marker=SEED_MARKERS[s], ms=4, lw=1.5, label=f"{label} seed {s}")
+               for s in SEEDS]
+    handles.append(Line2D([], [], color="k", lw=0.9, ls="--", alpha=0.6, label="Rollout budget"))
+    fig.legend(handles=handles, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.0),
+               title="Best Validation Score So Far", title_fontproperties={"weight": "bold", "size": 7})
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     out = os.path.join(HERE, f"learning_curves_{a.opt.lower()}")
     fig.savefig(out + ".pdf")
     fig.savefig(out + ".png", dpi=220)
