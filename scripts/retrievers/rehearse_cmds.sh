@@ -107,7 +107,9 @@ check() {
       grep -q '"retriever": "e5"' "$a/config.json" 2>/dev/null || bad "$a/config.json lacks the retriever provenance"
       grep -qF "\"search_log\": \"$c\"" "$a/config.json" 2>/dev/null || bad "$a/config.json does not name the search log $c"
       grep -q 'GEPA_RETRIEVER=e5: search\[e5|' "$a/run_log.txt" 2>/dev/null || bad "$a/run_log.txt lacks the eager-load line"
-      grep -q 'Waiting for' "$a/run_log.txt" 2>/dev/null && bad "$a waited for a cache source"
+      # run_experiments prints 'Waiting for' to stdout (the job log), and writes cache_from_source_run.txt when it copies a cache
+      grep -q 'Waiting for' "$fake/log.txt" 2>/dev/null && bad "a run waited for a cache source (log.txt)"
+      [ -e "${a/\/experiment_runs\//\/experiment_cache_dirs\/}/cache_from_source_run.txt" ] && bad "$a: its cache was copied from a source run"
       t=$(wc -l < "$c" 2>/dev/null || echo 0); k=$(grep -c '"retriever": "e5"' "$c" 2>/dev/null)
       [ "$t" -gt 0 ] && [ "$t" -eq "${k:-0}" ] || bad "$c: ${k:-0} of $t searches are e5"
       echo "ok   run $(basename "$a"): provenance, eager load, state, program; $t searches, all e5"

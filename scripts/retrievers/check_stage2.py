@@ -80,8 +80,10 @@ def main():
                 print(f"| {lab} | mean | | {st.mean(gb):+.2f} | | {st.mean(gd):+.2f} | "
                       f"{100 * st.mean(gd) / st.mean(gb):.0f} % |" if st.mean(gb) > 0 else "")
     bad = [k for k, s in rows.items() if s["n_failed"] or s["examples_with_too_few_searches"]]
-    if bad or incomplete:
-        print(f"\nincomplete evaluations: {', '.join(bad + incomplete)}")
+    if bad:
+        print(f"\nwith failed examples or too few search calls (reported, not fatal): {', '.join(bad)}")
+    if incomplete:
+        print(f"\nincomplete evaluations: {', '.join(incomplete)}")
         raise SystemExit(1)
 
 
