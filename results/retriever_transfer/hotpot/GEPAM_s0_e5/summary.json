@@ -1,0 +1,79 @@
+{
+ "bench": "hotpot",
+ "program": "results/table1_h100/seed_0/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 66.33,
+ "n_examples": 300,
+ "n_failed": 4,
+ "n_correct": 199.0,
+ "examples_with_too_few_searches": 3,
+ "search_log_lines": 600,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "1c6b2572a63330c9",
+   "instruction_chars": 1911,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question` and `summary_1`, your task is to generate a query for the **second hop** of a multi-hop retrieval system. The goal is to help the system retrieve additional relevant docume"
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "78fd2d73bfa63896",
+   "instruction_chars": 1713,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, and `summary_2`, produce the field `answer` by extracting the **most precise and concise answer** that directly addresses the question.  \n\n### Key Requirement"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "78ac972188b7c539",
+   "instruction_chars": 70,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `passages`, produce the fields `summary`."
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "c7952f694c55e734",
+   "instruction_chars": 2536,
+   "n_demos": 0,
+   "instruction_start": "You are the summary generation module in a multi-hop QA system, responsible for producing a high-quality, informative summary from the input question, an intermediate summary (context), and newly retr"
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:21713/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot/GEPAM_s0_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30401713/retriever_cache",
+ "eval_s": 1230,
+ "total_s": 1315,
+ "limit": null,
+ "job": "30401713",
+ "host": "gcn79.local.snellius.surf.nl",
+ "commit": "385adb5 + uncommitted changes",
+ "finished": "2026-12-10 12:20:02"
+}

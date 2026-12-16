@@ -1,0 +1,70 @@
+{
+ "bench": "hover",
+ "program": "/home/scur0907/e5_runs/experiment_runs/seed_0/hoverBench_HoverMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "bm25",
+ "index": {},
+ "score": 49.0,
+ "n_examples": 300,
+ "n_failed": 0,
+ "n_correct": 147,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 901,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "227c44338e91ac93",
+   "instruction_chars": 1188,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim` and `summary_1`, produce the field `query` by:  \n1. **Identifying gaps in evidence**: Explicitly address the \"Missing Evidence\" sections in the summary, ensuring your query ta"
+  },
+  {
+   "name": "create_query_hop3.predict",
+   "instruction_sha256": "92e058cbf429c77b",
+   "instruction_chars": 2159,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `summary_1`, and `summary_2`, your task is to generate a precise and actionable `query` that identifies missing evidence or gaps in the provided summaries.  \n\n### **Task Step"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "b557a73ee6f18fc4",
+   "instruction_chars": 4507,
+   "n_demos": 0,
+   "instruction_start": "### **New Instruction for the Assistant**  \n**Task:** Given the fields `claim` and `passages`, produce the field `summary` by analyzing the claim and provided passages to identify support, contradicti"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "ee3c55ba7646d0e5",
+   "instruction_chars": 78,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `context`, `passages`, produce the fields `summary`."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:21689/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover/GEPAe5_s0_bm25",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30401689/retriever_cache",
+ "eval_s": 1476,
+ "total_s": 1554,
+ "limit": null,
+ "job": "30401689",
+ "host": "gcn134.local.snellius.surf.nl",
+ "commit": "385adb5 + uncommitted changes",
+ "finished": "2026-12-10 13:19:04"
+}

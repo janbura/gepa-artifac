@@ -1,0 +1,70 @@
+{
+ "bench": "hotpot",
+ "program": "/home/scur0907/e5_runs/experiment_runs/seed_2/HotpotQABench_HotpotMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "bm25",
+ "index": {},
+ "score": 59.33,
+ "n_examples": 300,
+ "n_failed": 10,
+ "n_correct": 178.0,
+ "examples_with_too_few_searches": 7,
+ "search_log_lines": 594,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "9e0e487ec744eca8",
+   "instruction_chars": 4431,
+   "n_demos": 0,
+   "instruction_start": "### New Instruction for Multi-Hop Retrieval System Query Generation\n\nGiven the fields `question` and `summary_1`, produce the field `query` for the **second hop** of a multi-hop retrieval system. Your"
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "5a605abf92894850",
+   "instruction_chars": 1636,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, and `summary_2`, produce the field `answer` by extracting the most accurate, concise, and directly relevant information from the summaries to answer the quest"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "aa56c9fba7fe3fa9",
+   "instruction_chars": 2273,
+   "n_demos": 0,
+   "instruction_start": "You are the first-hop **summarization module** in a multi-hop QA system, responsible for distilling the most critical information from the top retrieved passages in response to an initial question. Yo"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "ac6fb07fafe40d23",
+   "instruction_chars": 81,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `context`, `passages`, produce the fields `summary`."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:21733/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot/GEPAe5_s2_bm25",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30401733/retriever_cache",
+ "eval_s": 1644,
+ "total_s": 1781,
+ "limit": null,
+ "job": "30401733",
+ "host": "gcn144.local.snellius.surf.nl",
+ "commit": "385adb5 + uncommitted changes",
+ "finished": "2026-12-10 12:29:33"
+}

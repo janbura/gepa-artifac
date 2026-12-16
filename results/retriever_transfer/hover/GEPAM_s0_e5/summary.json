@@ -1,0 +1,79 @@
+{
+ "bench": "hover",
+ "program": "results/table1_h100/seed_0/hoverBench_HoverMultiHop_GEPA-MERGE_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "e5",
+ "index": {
+  "model": "intfloat/e5-base-v2",
+  "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+  "index_type": "IVF8192,Flat",
+  "nprobe": 512,
+  "index_sha256": "5d5d4a5f76739bd2adf017f50693b1f219b7b67a8cdd6e552c5ff5d5120384ae",
+  "n_passages": 5233330,
+  "smoke": null,
+  "nprobe_used": 512
+ },
+ "score": 51.0,
+ "n_examples": 300,
+ "n_failed": 0,
+ "n_correct": 153,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 901,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "e5"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "3becaabdd4c1a481",
+   "instruction_chars": 2148,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim` and `summary_1`, produce the field `query` by identifying gaps in the summary's verification of the claim and formulating a specific, evidence-focused question to address thos"
+  },
+  {
+   "name": "create_query_hop3.predict",
+   "instruction_sha256": "6337a7129fe04338",
+   "instruction_chars": 3823,
+   "n_demos": 0,
+   "instruction_start": "### New Instruction for the Assistant\n\nGiven the fields `claim`, `summary_1`, and `summary_2`, generate the field `query` that identifies evidence relevant to the claim.  \n\n#### **Task Description**  "
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "e1497363061ebbf6",
+   "instruction_chars": 1936,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim` and `passages`, produce the field `summary` by:  \n1. **Analyzing the claim** to identify key assertions (e.g., relationships between people, works, events, or factual claims)."
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "ee3c55ba7646d0e5",
+   "instruction_chars": 78,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `context`, `passages`, produce the fields `summary`."
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:21689/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover/GEPAM_s0_e5",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30401689/retriever_cache",
+ "eval_s": 1209,
+ "total_s": 1367,
+ "limit": null,
+ "job": "30401689",
+ "host": "gcn134.local.snellius.surf.nl",
+ "commit": "385adb5 + uncommitted changes",
+ "finished": "2026-12-10 13:44:00"
+}

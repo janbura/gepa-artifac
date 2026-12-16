@@ -1,0 +1,70 @@
+{
+ "bench": "hotpot",
+ "program": "/home/scur0907/e5_runs/experiment_runs/seed_1/HotpotQABench_HotpotMultiHop_GEPA-MERGE_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "bm25",
+ "index": {},
+ "score": 61.0,
+ "n_examples": 300,
+ "n_failed": 2,
+ "n_correct": 183.0,
+ "examples_with_too_few_searches": 1,
+ "search_log_lines": 599,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "2d3ef994a3a4a500",
+   "instruction_chars": 2256,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question` and `summary_1`, produce the field `query` optimized for the **second hop** of a multi-hop retrieval system. Your goal is to help the system find **additional relevant docu"
+  },
+  {
+   "name": "final_answer.predict",
+   "instruction_sha256": "0592cba7f3fa9032",
+   "instruction_chars": 1224,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `question`, `summary_1`, and `summary_2`, produce the field `answer` by:  \n1. **Extracting the core factual claim** from the summaries that directly addresses the question.  \n2. **Cro"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "6b1a3bae2f24cc92",
+   "instruction_chars": 2275,
+   "n_demos": 0,
+   "instruction_start": "You are the first-hop **summarization module** in a multi-hop QA system. Your task is to generate a **summary** field based on the `question` and `passages` inputs. This summary must serve two critica"
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "65b4e946a2c71d7d",
+   "instruction_chars": 1990,
+   "n_demos": 0,
+   "instruction_start": "You are the summary generation module in a multi-hop QA system, responsible for producing a high-quality, informative summary from the input question, an intermediate summary (context), and newly retr"
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:21719/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hotpot/GEPAMe5_s1_bm25",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30401719/retriever_cache",
+ "eval_s": 1296,
+ "total_s": 1468,
+ "limit": null,
+ "job": "30401719",
+ "host": "gcn119.local.snellius.surf.nl",
+ "commit": "385adb5 + uncommitted changes",
+ "finished": "2026-12-10 11:48:16"
+}

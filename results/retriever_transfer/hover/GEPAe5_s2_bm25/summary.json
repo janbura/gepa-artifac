@@ -1,0 +1,70 @@
+{
+ "bench": "hover",
+ "program": "/home/scur0907/e5_runs/experiment_runs/seed_2/hoverBench_HoverMultiHop_GEPA_qwen3-8b/evaluation_results/optimized_program",
+ "program_kind": "saved",
+ "retriever": "bm25",
+ "index": {},
+ "score": 49.67,
+ "n_examples": 300,
+ "n_failed": 0,
+ "n_correct": 149,
+ "examples_with_too_few_searches": 0,
+ "search_log_lines": 900,
+ "untagged_search_lines": 0,
+ "retrievers_in_log": [
+  "bm25"
+ ],
+ "predictors": [
+  {
+   "name": "create_query_hop2.predict",
+   "instruction_sha256": "277ce9739081733d",
+   "instruction_chars": 1280,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim` and `summary_1`, produce the field `query` by:  \n1. **Identifying unverified or contested elements** in the claim (e.g., specific names, dates, roles, or events).  \n2. **Incor"
+  },
+  {
+   "name": "create_query_hop3.predict",
+   "instruction_sha256": "a30bd918efe55315",
+   "instruction_chars": 1446,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `summary_1`, and `summary_2`, produce the field `query` that:  \n1. **Explicitly addresses the claim** by directly referencing its core assertion (e.g., specific names, dates,"
+  },
+  {
+   "name": "summarize1.predict",
+   "instruction_sha256": "8eb2b0b9e8068f8b",
+   "instruction_chars": 67,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `passages`, produce the fields `summary`."
+  },
+  {
+   "name": "summarize2.predict",
+   "instruction_sha256": "096056e801fdb4e5",
+   "instruction_chars": 1344,
+   "n_demos": 0,
+   "instruction_start": "Given the fields `claim`, `context`, and `passages`, produce the field `summary` by:  \n1. **Verifying the claim's accuracy** against the context and passages.  \n2. **Explicitly connecting evidence** f"
+  }
+ ],
+ "predictor_lm_reset": 0,
+ "lm_config": {
+  "name": "qwen3-8b",
+  "model": "openai/arbor:qwen/qwen3-8b",
+  "api_base": "http://localhost:21702/v1/",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "launch_kwargs": {
+   "max_context_length": 8192
+  }
+ },
+ "num_threads": 32,
+ "dspy_cache": "/scratch-shared/scur0907/retriever_transfer/dspy_cache/hover/GEPAe5_s2_bm25",
+ "replay_cache": null,
+ "retriever_cache": "/scratch-shared/scur0907/arbor_30401702/retriever_cache",
+ "eval_s": 1297,
+ "total_s": 1445,
+ "limit": null,
+ "job": "30401702",
+ "host": "gcn127.local.snellius.surf.nl",
+ "commit": "385adb5 + uncommitted changes",
+ "finished": "2026-12-10 13:04:42"
+}
