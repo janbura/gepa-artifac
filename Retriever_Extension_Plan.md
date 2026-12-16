@@ -1,10 +1,12 @@
 # Retriever extension: are GEPA's retrieval gains BM25-specific?
 
+**Closed 2026-12-16. This plan is removed in the next commit; `Retriever_Extension_Report.md` is the record.** Stage 5 is analysed with `analysis/retriever_transfer_2x2.py` (outputs `analysis/outputs/retriever_transfer/<bench>_2x2.md`; the pre-registered tests of §1.2 are their section 3). Stage 7M was chosen at G1 (§3) but never coded or submitted, and stages 6 and 7R did not run: the last GPU submission date (12-15) passed and the account expires 12-18. SBU: 915.3 (stages 1–4) + 9,372.3 (stage 5: 9,368.7 GPU, 3.6 CPU) = 10,287.6 of the 15,000 cap. Decided 2026-12-16 (user): all runs count, † runs also shown without seed 0; every gain is taken against its own job's Baseline, the pooled Baselines as a check.
+
 Branch `feat/retriever-transfer` (from `feat/pilot-caps` at `6a97b21`). Jobs run on scur0907, account `gpuuva090`: shared course budget, 233k SBU left on 2026-12-08, **expires 2026-12-18**.
-Stages 0–4 are done and used 915.3 SBU (§9). **Budget for everything from 2026-12-08 on: 13,000 SBU ideal, 15,000 hard cap**, counted from the job ledger `~/e5_runs/ledger.txt` (the 915 are not in it).
+Stages 0–4 are done and used 915.3 SBU (§9). **Budget for everything from 2026-12-08 on: 14,000 SBU ideal (proposed 2026-12-10 for MIPROv2 on E5, was 13,000; to be confirmed, §3), 15,000 hard cap**, counted from the job ledger `~/e5_runs/ledger.txt` (the 915 are not in it). Stage 5 used 9,372.
 After every job: fill in the ledger (§9) and the checks (§8), then commit with `docs(retrievers): ...`.
 
-Contents: 0 Question and results so far · 1 Plan to finish · 2 Stage 5 (submit 2026-12-08) · 3 Gate G1 · 4 Stages 6–7 · 5 RRF · 6 Pitfalls and guards · 7 Code · 8 Checks · 9 SBU ledger · 10 Data · 11 Decisions · A Stages 1–4 in detail · B begyed (fallback)
+Contents: 0 Question and results so far · 1 Plan to finish · 2 Stage 5 (done 2026-12-10) · 3 Gate G1 and stage 7M (MIPROv2 on E5) · 4 Stages 6–7 · 5 RRF · 6 Pitfalls and guards · 7 Code · 8 Checks · 9 SBU ledger · 10 Data · 11 Decisions · A Stages 1–4 in detail · B begyed (fallback)
 
 ## 0. Question and results so far
 
@@ -23,31 +25,49 @@ HotpotQA and HoVer retrieve with a fixed BM25 `search()` (bm25s, k1 0.9, b 0.4, 
 - Details: Appendix A, `Retriever_Extension_Report.md`, `analysis/outputs/retriever_transfer/{hover,hotpot}_report.md`.
 
 **What is still missing** (a reproducibility-track reviewer will ask):
-1. GEPA was never *optimized* on E5, so we cannot say whether it would adapt its prompts to E5 (the 2×2: optimized on BM25 or E5 × tested on BM25 or E5).
-2. "Not significant" is not "no effect": an equivalence test needs more test examples.
-3. GEPA+Merge was never tested on E5.
+1. ~~GEPA was never *optimized* on E5~~: done in stage 5 (below). The same 2×2 for MIPROv2 (the control) is stage 7M (§3).
+2. "Not significant" is not "no effect": an equivalence test needs more test examples. Stage 7X, which would have paid for it, is dropped for MIPROv2 (G1, 2026-12-10), so the wording stays "most of the gain transfers".
+3. ~~GEPA+Merge was never tested on E5~~: done in stage 5.
+
+**Stage 5 (2026-12-10), first look: GEPA optimized on E5 does no better on E5 than GEPA optimized on BM25.** Test score (%), mean ± SD over seeds 0–2, 300 test examples. Descriptive only: the tests of §1.2 are still to run (`analysis/retriever_transfer.py`).
+
+| Program | HoVer on BM25 | HoVer on E5 | HotpotQA on BM25 | HotpotQA on E5 |
+|---|---|---|---|---|
+| Baseline | 37.11 ± 1.58 | 38.67 ± 1.20 (r1–r3), 40.78 ± 2.27 (r4–r6) | 38.78 ± 0.69 | 44.33 ± 1.45 (r1–r3), 42.11 ± 1.17 (r4–r6) |
+| GEPA optimized on BM25 | 51.00 ± 2.33 | 51.67 ± 3.18 | 60.44 ± 2.71 | 63.44 ± 3.66 |
+| GEPA optimized on E5 | 48.11 ± 2.14 | 52.22 ± 1.07 | 59.67 ± 1.20 | 60.22 ± 1.02 |
+| GEPA+Merge optimized on BM25 | 50.33 ± 1.45 | 52.67 ± 2.33 | 57.56 ± 2.87 | 64.89 ± 1.71 |
+| GEPA+Merge optimized on E5 | 49.33 ± 3.51 | 51.56 ± 2.04 | 59.22 ± 2.80 | 62.22 ± 6.35 (s0 †, see below) |
+| MIPROv2 optimized on BM25 | 45.78 ± 3.20 | 49.22 ± 1.90 | 58.33 ± 2.00 | 62.11 ± 0.38 |
+
+- On E5, optimized on E5 minus optimized on BM25: HoVer GEPA +0.56, GEPA+Merge −1.11; HotpotQA GEPA −3.22, GEPA+Merge −2.67. No sign that GEPA adapts its prompts to the retriever it is optimized on. On HotpotQA the E5-optimized programs are even a little lower.
+- Every run lost requests to client connection errors (§2.7), all 12 marked †. HotpotQA GEPA+Merge s0 lost 19 test examples (they count as wrong), so its 55.67 can be up to 6.33 points too low. Without it, HotpotQA GEPA+Merge optimized on E5 is 65.50 (seeds 1–2): +0.61 against all three BM25-optimized seeds, +1.33 against their seeds 1–2 (the paired check in the report), so the sign of that cell depends on the † run.
+- The calibration Baselines moved by about 2 points between jobs (HoVer +2.11, HotpotQA −2.22 from stage 2 to stage 5; HoVer r5 outside the C19 range). Job effects are as large as the differences above, so only the paired per-example analysis of §1.2 can say more; with 3 seeds per arm it gives an estimate, not a decisive test.
+- E5-optimized programs tested on BM25 keep their gain: HoVer +11.00, HotpotQA +20.89 over the BM25 Baseline.
 
 ## 1. Plan to finish
 
 | Stage | What | When | Partition | Expected SBU | Worst case (limits) |
 |---|---|---|---|---|---|
-| 5 | GEPA + GEPA+Merge optimized on E5, 3 seeds × 2 benchmarks (6 jobs). Each job then tests its two E5-optimized programs on BM25, Table 1's GEPA+Merge program of that seed on E5, and an E5 Baseline | submit 2026-12-08 | `gpu_h100`, HoVer 12 h, HotpotQA 11 h | ~8,800 (range 8.3–11k) | 13,248 |
-| 5m | GEPA monitors and job checks | with stage 5 | `rome` | ~20 | 60 |
-| 6 | CPU: exact-search check, open-loop RRF, rank metrics (§4) | 2026-12-09 | `genoa` / login | ~10 | 24 |
-| G1 | **Gate**: MIPROv2 on E5, or the larger test set (§3) | when stage 5 is done | – | – | – |
-| 7X | Larger held-out test set (HoVer +700, HotpotQA +300), optional RRF closed loop and the authors' programs | after G1 | `gpu_h100` | ~2,200 (+920 optional) | 2,976 (+1,300) |
-| 7M | or: MIPROv2-Heavy optimized on E5, HoVer, 2 seeds (3 only if stage 5 is cheap) | after G1 | `gpu_h100`, 12 h each | ~3,900 | 4,608 |
-| | **Total with 7X** | | | **~12,000** (reserve ~1,000) | |
-| | **Total with 7M** | | | **~12,700** (reserve ~300) | |
+| 5 | GEPA + GEPA+Merge optimized on E5, 3 seeds × 2 benchmarks (6 jobs). Each job then tests its two E5-optimized programs on BM25, Table 1's GEPA+Merge program of that seed on E5, and an E5 Baseline | **done 2026-12-10** (§2.7) | `gpu_h100`, HoVer 12 h, HotpotQA 11 h | ~8,800 (range 8.3–11k); **actual 9,368** | 13,248 |
+| 5m | GEPA monitors and job checks | with stage 5 | `rome` | ~20; **actual ~4** | 60 |
+| 6 | CPU: exact-search check, open-loop RRF, rank metrics (§4) | 2026-12-11 (was 12-09) | `genoa` / login | ~10 | 24 |
+| G1 | **Gate: decided 2026-12-10 for MIPROv2 on E5 (7M)**, ideal budget raised to 14,000 (§3) | done | – | – | – |
+| 7M | MIPROv2-Heavy optimized on E5, HoVer, seeds 0–1, each alone on a server, then its program on BM25 and an E5 Baseline in the same job (§3.1) | submit Fri 12-11 (last: Sat 12-12 12:00) | `gpu_h100`, 14 h each | ~4,300 | 5,376 (+ ~6 for checks) |
+| 7R | Optional (§2.7, user decides): re-score the 28 test examples lost in 4 stage 5 runs, inside the 7M jobs after their evaluations | with 7M | – | ~30 | in 7M's limit |
+| 7X | ~~Larger held-out test set~~: dropped at G1, does not fit next to 7M under the 15,000 cap | – | – | – | – |
+| | **Total (stage 5 + 6 + 7M)** | | | **~13,700** (reserve ~300 to the ideal) | **14,778** (cap 15,000) |
 
 **Calendar.**
 
 | Date | What |
 |---|---|
 | Tue 12-08 | Code and 0-SBU checks (done), copy the index to home, commit and push, submit stage 5. Pre-registration (§1.2) committed before any stage 5 result exists |
-| Wed 12-09 | Canary check of the first stage 5 job to start (§2.4). Stage 6 on `genoa`. Write the gate code in the worktree `~/gepa-dev` (§4), and `check_stage5.py` before the first job ends |
-| Thu 12-10 – Fri 12-11 | Stage 5 jobs end (queue permitting); checks (§2.5); **gate G1**; submit stage 7 |
-| Sat 12-12 12:00 | Last submission of a 12 h job (MIPROv2), so it ends by 12-15 even after a 2-day queue |
+| Wed 12-09 | `check_stage5.py` fixed in the worktree `~/gepa-dev` (§8). The canary and stage 6 did not happen: the jobs started on 12-10 at 04:38, earlier than expected |
+| Thu 12-10 | Stage 5 jobs ended 12:14–13:44 (§2.7); checks; `check_stage5.py` fixed again (job-log parsing, lost requests); **gate G1: MIPROv2 (7M)**, ideal budget 14,000; 7M pre-registered (§3.2) |
+| Fri 12-11 | 7M code and its 0-SBU checks (§3.3–3.6) in `~/gepa-dev`; commit, push, **submit 7M** (target 18:00); stage 6 on `genoa`; §1.2 analysis of stage 5 |
+| Sat 12-12 12:00 | Last submission of a 7M job (14 h), so it ends by 12-15 even after a 2-day queue (stage 5 waited 32.5 h) |
+| Mon 12-14 12:00 | Last resubmission of a failed 7M job |
 | Tue 12-15 12:00 | Last submission of any GPU job (≤ 4 h limits) |
 | Wed 12-16 – Thu 12-17 | Analysis, report; copy everything needed off scratch (Arbor logs) into home or git |
 | Fri 12-18 | Account expires: pending jobs never start, files stay |
@@ -64,6 +84,8 @@ HotpotQA and HoVer retrieve with a fixed BM25 `search()` (bm25s, k1 0.9, b 0.4, 
 | GEPA+Merge optimized on BM25 | Table 1, in-job test pass (3) | stage 5 evaluation after the pair (3) |
 | GEPA+Merge optimized on E5 | stage 5 evaluation after the pair (3) | stage 5 in-job test pass (3) |
 | MIPROv2 optimized on BM25 | Table 1 (3) | stage 2 (3) |
+| MIPROv2 optimized on E5 (HoVer only) | stage 7M evaluation after the run (2) | stage 7M in-job test pass (2) |
+| Baseline, calibration | – | stage 7M (2, r7–r8) |
 
 Each "home" cell (optimized and tested on the same retriever) is the optimization job's own test pass, as in Table 1. Each "away" cell is an evaluation job with 2 evaluations at a time. Cells from different jobs can differ by up to about 2.6 points for reasons of the job (C11), so every job has a calibration Baseline, and stage 7X puts all cells of the larger test set into the same jobs.
 
@@ -140,7 +162,7 @@ The script refuses if any tracked file is uncommitted. For each job it lints the
 ### 2.5 After each job
 
 1. `~/repro_checks/<job>.md` from the check job: requests = responses, 0 worker or forwarder timeouts, 0 HTTP 500/504, the runs' scores, proposals and failed proposals. CHECK from single connection errors (F104) is expected in about half of the runs and does not void them (†).
-2. E5-specific checks, C15–C19 in §8 (`check_stage5.py`; its fixes from the 12-08 review are due on 12-09, before the first job ends, see §8): provenance in `config.json`, search logs all e5, `total_num_evals` ≥ the budget (from `gepa_state.bin`), failed test examples, the 4 evaluations' `summary.json` (300 examples, search log retrievers).
+2. E5-specific checks, C15–C19 in §8: `cd ~/gepa-dev && .venv/bin/python -m scripts.retrievers.check_stage5 --bench <hover|hotpot>` (PASS, INCOMPLETE or FAILED): provenance in `config.json`, search logs all e5, `total_num_evals` ≥ the budget (from `gepa_state.bin`), failed test examples, the 4 evaluations' `summary.json` (300 examples, search log retrievers).
 3. Ledger (§9), §8, commit `docs(retrievers): stage 5 <bench> seed <s> (job <id>)`.
 4. Copy the job's Arbor logs off scratch within a week (`/scratch-shared/$USER/arbor_<job>/storage/logs`, over 1 GB, left there by `qwen_job.sh`), e.g. `tar czf ~/e5_runs/arbor_logs_<job>.tgz -C /scratch-shared/$USER/arbor_<job> storage/logs`.
 
@@ -156,7 +178,44 @@ The script refuses if any tracked file is uncommitted. For each job it lints the
 | Any worker timeout in the Arbor log (F72) | void |
 | Any rerun | also move the evaluation caches of the voided job aside (row above); regenerate commands files only with `make_cmds_stage5.sh`, then lint; a queued or running job is unaffected (it has its own copy) |
 
+### 2.7 Outcome (2026-12-10)
+
+**All six jobs completed; nothing is voided, nothing is rerun.** Queued 32.4–32.6 h (submitted 12-08 20:15, started 12-10 04:38–04:51), ran 7 h 25 – 9 h 06 (63–76 % of their limits), 9,368 SBU. All 48 command lines (preflight, smoke, 2 runs, 4 evaluations per job) exited 0; smoke passed in all six; no watchdog line; server ready after 188–292 s; MaxRSS 44–46 GB.
+
+| Job | Pair (GEPA / GEPA+Merge) | Evaluations | Elapsed | SBU |
+|---|---|---|---|---|
+| HoVer s0 30401689 | 8.12 / 6.02 h | 20–28 min | 9 h 06 | 1,748 |
+| HoVer s1 30401695 | 6.99 / 6.01 h | 20–24 min | 7 h 56 | 1,523 |
+| HoVer s2 30401702 | 7.80 / 5.48 h | 21–24 min | 8 h 43 | 1,673 |
+| HotpotQA s0 30401713 | 6.58 / 4.19 h | 18–29 min | 7 h 35 | 1,456 |
+| HotpotQA s1 30401719 | 6.41 / 5.74 h | 21–28 min | 7 h 25 | 1,423 |
+| HotpotQA s2 30401733 | 7.02 / 6.36 h | 23–30 min | 8 h 03 | 1,545 |
+
+The pairs took HoVer 7.0–8.1 h (Table 1: 6 h 27 – 7 h 09) and HotpotQA 6.4–7.0 h (Table 1: 5 h 23 – 7 h 12), the own base val passes (D1) included: E5 adds about 10 % on HoVer.
+
+**Check results.** `~/repro_checks/<job>.md`: requests = responses in all six (37,179–45,717), 0 worker, forwarder or chunk-call timeouts, 0 HTTP 500/504, 0 failed proposals, 0 requests rejected for length. All six are CHECK (not OK) because of client connection errors (below). `check_stage5.py` (fixed 12-10, §8) with `--dirty_ok` for the six jobs: HotpotQA PASS; HoVer FAILED on C19 only (Baseline r5 43.33 outside 34.87–42.80). Budget counters (C17): HoVer 7,054–7,356 (+0.0 to +4.3 % over 7,051), HotpotQA 6,875–7,175 (+0.1 to +4.4 % over 6,871). Every search-log line of the 12 runs is e5 (14,395–23,349 per run); every BM25 evaluation only bm25.
+
+**T6 ("+ uncommitted changes" in every job log) is docs only.** The checkout's only uncommitted change was `Retriever_Extension_Plan.md` (edited 12-09 12:02, before the jobs started); `git diff` shows nothing else and no code file is newer than `385adb5`. Cause: plan edits in the checkout the queued jobs ran from. For stage 7M the jobs run from `~/gepa-dev`, and plan edits stay in the main checkout.
+
+**Lost requests (F104 type): every run lost some, far more than in Table 1** (10 in 6 of 12 runs, none in a test evaluation). Search / test, counted by `check_stage5.py` from `run_log_stderr.txt`, split at the last write of the train and val metric logs:
+
+| | GEPA s0 | GEPA s1 | GEPA s2 | GEPA+Merge s0 | GEPA+Merge s1 | GEPA+Merge s2 |
+|---|---|---|---|---|---|---|
+| HoVer | 3 / 2 | 4 / 0 | 1 / 3 | 1 / 0 | 6 / 0 | 3 / 0 |
+| HotpotQA | **105** / 0 | 5 / 0 | 7 / 0 | 5 / **19** | 3 / 4 | 4 / 0 |
+
+- 147 search and 28 test requests in all. The error is `openai.APIConnectionError` caused by `Connection reset by peer`; Arbor logged every request it received as answered, so the connection was reset before the server read the request. The cause is still not verified (F104's hypothesis: an HTTP keep-alive race under 2 × 32 parallel requests; why it is about 17 times as frequent with E5 (175 against 10 losses in 12 runs) is open). The losses cluster in time (HotpotQA s0: 08:40–10:20).
+- A lost test request leaves one test example unanswered and counted as wrong: the test score can be too low by up to n/300 (HotpotQA GEPA+Merge s0 6.33 points, s1 1.33; HoVer GEPA s0 0.67, s2 1.00).
+- A lost search request leaves one minibatch or val example of a candidate unscored (F105 kind). HotpotQA GEPA s0 lost 105, 1.5 % of its budget.
+- **Proposed (user decides):** all 12 count, marked † (§1.2 item 4 says *single* errors; 105 is not single, so HotpotQA GEPA s0 and GEPA+Merge s0 are reported with and without, as Table 1's † runs). Optionally re-score the 28 lost test examples inside the 7M jobs (7R, ~30 SBU): `eval_program --replay_cache` with the run's own DSPy cache answers the other examples from the cache and sends only the lost ones to the server. The re-scored value is reported next to the original, as for IFBench (§2.12 of the reproduction plan); the table keeps the original with †.
+
+**C19 failed on HoVer.** Stage 5's E5 Baselines (r4–r6) are HoVer 40.00 / 43.33 / 39.00 (mean 40.78, stage 2: 38.67) and HotpotQA 42.00 / 41.00 / 43.33 (42.11, stage 2: 44.33). The shifts are equal and opposite (+2.11, −2.22), within one evaluation's standard error (2.8). Report the job effect: each away cell against its own job's Baseline as well as against the pooled r1–r6.
+
+**Failed test examples other than lost requests** are mostly format failures by the check job's error counts (scored 0, as in Table 1), seeds 0 / 1 / 2: HotpotQA GEPA 3 / 17 / 6, GEPA+Merge 2 / 3 / 4; HoVer GEPA 0 / 0 / 1, GEPA+Merge 0. With the lost ones, the E5-optimized HotpotQA programs miss 26 (GEPA) and 32 (GEPA+Merge) of 900 test answers, against 7 and 8 for the BM25-optimized programs on E5. The evaluations have 0–10 failed examples per 300.
+
 ## 3. Gate G1: MIPROv2 on E5, or the larger test set
+
+**Decided 2026-12-10 (user): 7M, MIPROv2-Heavy optimized on E5, and the budget may rise slightly. Proposed figure, to be confirmed: ideal 14,000 (from 13,000), cap 15,000 unchanged.** S5 = 9,372 (ledger 9,369 + 3 for the monitors' later passes). By the rule below, 7M would have needed S5 ≤ 9,100 for the old ideal. With 14 h limits (§3.1) it costs ~4,300 expected and 5,376 at its limits: 13,700 expected and 14,778 worst with stage 6, under the cap. 7X no longer fits beside it and is dropped, so the equivalence test of §1.2 item 3 is not run, and stage 5's cells stay in different jobs (job effect about ±2 points, §2.7). The table and bullets below are the reasoning of 12-08, kept as written.
 
 Decided when all six stage 5 jobs have ended and passed §2.5. Let S5 = stage 5's SBU (ledger, reruns included). An option is allowed if S5 + its expected cost ≤ 13,000 (ideal) and S5 + its worst case ≤ 15,000 (the guard counts limits). The two options do not both fit.
 
@@ -171,6 +230,74 @@ Decided when all six stage 5 jobs have ended and passed §2.5. Let S5 = stage 5'
 - 7M runs MIPROv2 without `--use_cache_from_opt` (no Baseline run on E5; Baseline's cache gives MIPROv2 almost nothing, F79). The marker folder `~/e5_runs` applies; budgets are MIPROv2's own (66 trials).
 - Check for MIPROv2 (F77): `Default program score` against `Returning best identified program`, and `optimizer_logs/evaluated_programs` with 81 entries.
 
+### 3.1 Stage 7M: MIPROv2-Heavy optimized on E5 (HoVer, seeds 0–1)
+
+**Jobs.** Two `gpu_h100` jobs, `e5m-hover-s0` and `e5m-hover-s1`, one GPU each, **14 h limit** (2,688 SBU each), Arbor environment `~/arbor-envs/vllm091`, submitted from `~/gepa-dev` (frozen while they are queued; plan edits stay in the main checkout, §2.7 T6). No dependencies, as in stage 5. Commands file `scripts/retrievers/cmds_stage7m_hover_s<s>.txt`, written by `make_cmds_stage7m.sh hover <s>`:
+
+1. Preflight, as stage 5 (corpus, BM25 index, E5 index, the marker of `~/e5_runs`).
+2. In-job smoke test, as stage 5: 5 test examples of the Baseline on E5 with `--strict`, output folder with `$SLURM_JOB_ID`, `|| exit 1`.
+3. **MIPROv2-Heavy on E5, alone on the server (F82), in the foreground**: `--bm_idx 0 --opt_idx 1 --optim_name MIPROv2-Heavy`, Table 1's LM config, `--num_threads 32` and seed (same splits), `GEPA_EXPERIMENT_DIR=$HOME/e5_runs GEPA_RETRIEVER=e5 GEPA_DENSE_INDEX_DIR=$HOME/retrievers/e5-base-v2`, own search log `$HOME/e5_runs/search_logs/seed_<s>/hoverBench_HoverMultiHop_MIPROv2-Heavy.jsonl`, **no `--use_cache_from_opt`** (D1-M, §3.2).
+4. Two test evaluations at a time: its program on BM25 (`MIPROv2e5_s<s>_bm25`, the reverse transfer) and an E5 Baseline (`Baseline_r<7+s>_e5`, calibration).
+5. Only if 7R is approved (§2.7): the re-scores, one at a time, after step 4. Job s0: HotpotQA GEPA+Merge s0 and s1; job s1: HoVer GEPA s0 and s2. Each is `eval_program --bench <b> --retriever e5 --index_dir … --program <run>/evaluation_results/optimized_program --replay_cache ~/e5_runs/experiment_cache_dirs/seed_<s>/<run>/.dspy_cache --port {portnum} --out results/retriever_transfer/<b>/rescore_<label>_e5`, ~5–10 min (only the lost examples reach the server).
+
+**Time and limit.** Table 1's HoVer MIPROv2 jobs took 9 h 32 – 9 h 56 on H100 (seed 0: bootstrapping and proposals 31 min, default program 23 min, 81 trials until 9 h 38 after the start, then the test pass). E5 added about 10 % to the HoVer pairs (§2.7), so the run should take ~10.5–11 h and the job 11.3–11.9 h with smoke, evaluations and re-scores. A 12 h limit would be 94–99 % (the pitfall of §6), and a MIPROv2 run that hits its limit loses everything, because it writes its result only at the end. At 14 h the job uses 81–85 %, and a limit hit during steps 4–5 costs only those steps. 15 h would break the cap.
+
+**Budget.** 2 × 2,688 = 5,376 at the limits, + ~6 for the two check jobs; expected ~2 × 2,200. Guard total at submission ≈ 9,369 + 5,382 = 14,751 ≤ 15,000. A third seed (+2,688) does not fit.
+
+**While it runs.** Canary about 1.5 h after the start (Table 1 seed 0 reached its first trial after 31 min and its default score after 54 min):
+- job log: `server ready`, `STRICT CHECK PASSED`, no `watchdog`;
+- `run_log.txt`: `GEPA_RETRIEVER=e5: search[e5|intfloat/e5-base-v2@f52bf8ec|5d5d4a5f7673|nprobe=512]`;
+- `run_log_stderr.txt`: `Default program score` plausible. It is the 300-example val set of the seed, the same as stage 5's base val passes on E5: seed 0 37.00 / 38.33, seed 1 44.00 / 45.67; Table 1 on BM25: 36.0 / 40.67;
+- the search log all e5; pace from `grep '== Trial' run_log_stderr.txt` (Table 1 seed 0: the other 80 trials took 8 h 44 after the default program, ~6.5 min each).
+
+There is no GEPA monitor: MIPROv2 has no reflection loop, so F91 does not apply. `qwen_job.sh`'s watchdog stops the job if Arbor dies or is silent for 20 min. A failed proposal call aborts MIPROv2 with exit 1 (F77); the job then runs its evaluations, and the BM25 evaluation fails for the missing program.
+
+### 3.2 Pre-registration of 7M (written 2026-12-10, before any 7M job is submitted)
+
+1. **Primary, MIPROv2's 2×2 on HoVer:** on E5, MIPROv2 optimized on E5 (7M, seeds 0–1) against MIPROv2 optimized on BM25 (Table 1's seeds 0–1, tested on E5 in stage 2), per test example (mean over the 2 seeds), 95 % percentile-bootstrap CI (10,000 resamples, seed 0), two-sided sign-flip p (seed 1). Secondary: against all 3 BM25-optimized seeds. With 2 seeds this is an estimate, not a test (as §1.2 item 1).
+2. **Reverse transfer:** the E5-optimized programs' gain on BM25 (against Table 1's BM25 Baseline) against their gain on E5 (against the E5 Baselines r1–r8), share kept, as in stage 3.
+3. **MIPROv2 against GEPA (secondary, descriptive):** (MIPROv2 optimized on E5 − optimized on BM25, on E5) minus the same for GEPA, seeds 0–1. MIPROv2 also picks few-shot demos, which carry retrieved passages, so it may be more retriever-specific than GEPA, which changes only instructions.
+4. **F77:** if the returned program is the default (no full evaluation beat it), the run still counts and is reported as such.
+5. **Lost requests:** as §1.2 item 4 (counted, marked †, test losses bound the score). Any worker timeout (F72) voids the run.
+6. **Deviations from Table 1, recorded:** D1-M, no `--use_cache_from_opt`. Table 1's MIPROv2 copied the Baseline's cache, which holds only test prompts and gives MIPROv2 almost nothing (F79), so the runs are comparable. D2 as in §1.2.
+
+### 3.3 Checks before submitting 7M (0 SBU, login node)
+
+| ID | Check | Catches |
+|---|---|---|
+| T1m | lint of `cmds_stage7m_*.txt`: exactly one run line, MIPROv2-Heavy at opt index 1, in the foreground, e5 in `$HOME/e5_runs` with its own search log and the file's seed; no `--use_cache_from_opt`, `GEPA_MAX_METRIC_CALLS` or `--dry_run`; each evaluation reads a program that exists or that the run line makes; no target folder exists; only `$HOME`, `$USER`, `$SLURM_JOB_ID` | silent BM25 run, endless cache wait, wrong optimizer index, reruns over old folders |
+| T2m | rehearsal under a fake `$HOME` (smoke index, closed port, `--dry_run`): the run line loads the index eagerly, writes the provenance into `config.json` and an all-e5 search log (hop 1 searches before any LM call), then aborts at the first instruction proposal with exit 1 (F77, expected with a closed port); the Baseline evaluation runs; the BM25 evaluation fails for the missing program (expected). The rehearsal accepts exactly these failures | variables not reaching the process, marker, provenance, search-log placement |
+| T3 | `run_experiments` refusals (done 12-08 for any optimizer) | – |
+| T5 | guard with the ledger: 2 jobs at 2,688 + checks ≤ 15,000 | budget |
+| T6 | `~/gepa-dev` clean and pushed at submission; the job logs must not say "+ uncommitted changes" | unrecorded code |
+| T7 | `submit_stage7m.sh` with `DRY=1`, and with stub `sbatch`/`squeue`/`sacct` as T7: 2 jobs, a third refused by the guard, a second job for a queued one refused | a submit script that lets too much through |
+| T9 | (only with 7R) each re-score line without a server on the login node (`--replay_cache`, no `--port`): every example except the lost ones must come from the cache with the run's own per-example score (`metric_logs/test.jsonl`); the lost ones fail. Proves that the cache keys of `eval_program` match the in-run test pass on E5 (as C14 did for BM25) | a re-score that re-answers everything instead of only the lost examples |
+
+### 3.4 After each 7M job
+
+1. `~/repro_checks/<job>.md` (`check_job.sh`, `NO_GATE=1`): requests = responses, 0 timeouts, 0 HTTP 500/504.
+2. `check_stage5.py --stage 7m` (to write, §3.6): C15–C16 for the run; C20: `Default program score` and `Returning best identified program with score`, best > default or reported as F77; C21: 81 trials, the full evaluations, `optimizer_logs/evaluated_programs`; the run's test score and failed test examples; lost requests (search / test); the two evaluations (C16, C18); C22: r7–r8 inside r1–r6's range ± 2.8; with 7R, C23: every re-score's replayed examples equal to the run's (T9 again, on the job's output).
+3. Ledger (§9), §8, commit `docs(retrievers): stage 7M hover seed <s> (job <id>)`; Arbor logs off scratch within a week.
+
+### 3.5 Failures and reruns of 7M
+
+| What | Then |
+|---|---|
+| Server never ready, node failure, Slurm cancel at start, smoke test failed | find the cause, resubmit once, by Mon 12-14 12:00 |
+| MIPROv2 crashed (F77) or hit the limit | resubmit once by Mon 12-14 12:00. `run_experiments` moves the incomplete run folder aside itself; **keep the DSPy cache**: MIPROv2's work is a fixed number of trials, not a budget counter, so the replay only makes the rerun faster (unlike GEPA, F80). The search log is appended: move it aside with the run folder |
+| Worker timeout (F72) | void; rerun as above, with the cache moved aside too |
+| Limit hit during the evaluations or re-scores | the MIPROv2 result stands; rerun the missing evaluations in a small job (≤ 1 h) if the budget allows |
+
+### 3.6 Code for 7M (in `~/gepa-dev`, branch `feat/retriever-gate`)
+
+| File | What |
+|---|---|
+| `scripts/retrievers/make_cmds_stage7m.sh`, `cmds_stage7m_hover_s{0,1}.txt` | the commands of §3.1; 7R lines behind a flag (`RESCORE=1`) |
+| `scripts/retrievers/rehearse_cmds.sh` | 7M mode for lint (T1m) and run (T2m), chosen by the file name |
+| `scripts/retrievers/submit_stage7m.sh` | as `submit_stage5.sh`: lint, guard, 14 h, job + check (no GEPA monitor), ledger, `DRY=1` |
+| `scripts/retrievers/check_stage5.py` | `--stage 7m`: MIPROv2 run checks (C20, C21), r7–r8 calibration, re-score fidelity |
+| `analysis/retriever_transfer.py` | the 2×2 of §1.2 (GEPA, GEPA+Merge) and §3.2 (MIPROv2), with the † runs with and without |
+
 ## 4. Stages 6–7: the remaining work
 
 Code for stages 6 and 7 is written in a worktree, so the checkout the queued stage 5 jobs run from stays frozen. Each process in a job imports the code on disk when it starts, and the stage 5 evaluations start hours after the job:
@@ -181,14 +308,14 @@ cd ~/gepa-dev && ln -s ~/gepa-artifac/.venv .venv && ln -s ~/gepa-artifac/logs l
 for p in utils/dspy utils/arbor benchmarks/hover/wiki.abstracts.2017.jsonl benchmarks/hover/bm25s_retriever; do ln -s ~/gepa-artifac/gepa_artifact/$p gepa_artifact/$p; done
 ```
 
-Stage 7 jobs are then submitted from `~/gepa-dev`; `qwen_job.sh` runs the checkout it was submitted from. Merge into `feat/retriever-transfer` when nothing runs.
+Stage 7 jobs are then submitted from `~/gepa-dev`; `qwen_job.sh` runs the checkout it was submitted from. Merge into `feat/retriever-transfer` when nothing runs. Created 2026-12-09 from `385adb5`; `.git/info/exclude` lists the symlinked `gepa_artifact/utils/{dspy,arbor}` and `logs` (the `.gitignore` patterns match only directories). **Plan and ledger edits stay on `feat/retriever-transfer` (main checkout, docs only), code on `feat/retriever-gate`**, so the merge has no conflicts.
 
 **Stage 6 (12-09, one `genoa` job, 24 cores, 1 h, ≤ 24 SBU; rank metrics on the login node, 0 SBU)**
 - **Exact search (D2):** `GEPA_DENSE_NPROBE=8192 replay_queries --bench <b> --index_dir ~/retrievers/e5-base-v2 --out results/retriever_transfer/replay_exact --retriever_cache $TMPDIR/rc`. nprobe = nlist scans every list, i.e. exact search; its own memoize name (C3). First fix `replay_queries.py` printing the manifest's nprobe instead of the one used, and make `--out` required (the default overwrites stage 1b). Report "all found" per program with exact vs IVF, and the gain difference.
 - **Open-loop RRF** (§5): new `rrf_replay.py`. The logged queries (`results/retriever_transfer/replay/<b>_queries.jsonl.gz`), BM25 and E5 ranks at depth 100, fused with k = 60 (fixed in advance; sensitivity k ∈ {20, 60} × depth ∈ {k, 100, 1000}). Set `OPENBLAS_CORETYPE` (batched search, §11 2026-12-01).
 - **Rank metrics** in `analysis/retriever_transfer.py`: recall@{1,3,5,k}, MRR@k and nDCG@k per hop for every cell, from the search logs.
 
-**Stage 7X (after G1)**
+**Stage 7X: dropped at G1 (2026-12-10) for MIPROv2 (§3); kept for the record**
 - `make_extra_split.py` (login node): new test examples from the test partition (pool positions 0–40 %), not in any seed's train/val/test, texts unique in the pool. Shuffle with a fixed seed and take a prefix. Write `analysis/outputs/replay_splits/<b>_extra.json` with the pool's digests; commit it before any evaluation. Free examples: HoVer 2,109, HotpotQA 35,877.
 - `eval_program.py`: `--split_file`, `--range A:B` (chunks keep their global example index), `--skip_done`, the alias of the authors' module paths (tested on all 8 of their programs). The analysis then gets `--split test|extra|test+extra`, the equivalence section of §1.2 and the 2×2 rows.
 - Jobs: every cell of a chunk in the same job, 2 evaluations at a time, 18 evaluations per example: Baseline ×3, GEPA optimized on BM25 s0–2, GEPA optimized on E5 s0–2, each on BM25 and E5. HoVer 3 jobs of ~233 examples (~500 SBU, limit 3 h 30), HotpotQA 2 jobs of 150 (~320 SBU, limit 2 h 30). Smoke line and preflight as in stage 5.
@@ -227,6 +354,9 @@ Stage 7 jobs are then submitted from `~/gepa-dev`; `qwen_job.sh` runs the checko
 | Tokenizer race at 64 threads (`Already borrowed`) | warm-up encode under the load lock (T4: 0 errors) |
 | Server load changes scores (F94) | one pair per server; evaluations 2 at a time; MIPROv2 alone |
 | Job effect between jobs (C11, up to 2.6 points) | a calibration Baseline in every job; cell sources fixed in §1.1 |
+| A check that parses job logs by line start: `qwen_job.sh` cuts commands to 120 characters in its exit lines, and a line printed after a tqdm bar is glued to it. `check_stage5.py` reported "0/2 runs ended" for six complete jobs (found 2026-12-10) | exit lines matched anywhere in a line, against the job's own commands file (§8) |
+| Plan edits in the checkout queued jobs run from: every stage 5 job log says "+ uncommitted changes", and T6 cannot tell docs from code (2026-12-10) | 7M runs from `~/gepa-dev`; plan edits only in the main checkout; `--dirty_ok` only after a check by hand, recorded here |
+| Client connection resets lose requests in every E5 run (§2.7: 175 in 12 runs, 28 in test evaluations) | counted per run (search / test) by `check_stage5.py`; † rule; re-score with the run's own cache (7R) |
 
 ## 7. Code
 
@@ -241,7 +371,8 @@ Everything is opt-in. With `GEPA_RETRIEVER` unset and no `RETRIEVER` file in the
 | `scripts/retrievers/make_cmds_stage5.sh`, `cmds_stage5_*.txt` | stage 5 commands files | T1 pass |
 | `scripts/retrievers/rehearse_cmds.sh` | lint (T1) and login-node rehearsal (T2) of stage 5 commands files | written |
 | `scripts/retrievers/submit_stage5.sh` | lint, guard, submit job + monitor + check, ledger; `DRY=1` | written |
-| `scripts/retrievers/check_stage5.py` | C15–C18 after each stage 5 job | to write 12-09 |
+| `scripts/retrievers/check_stage5.py` | C15–C19 after each stage 5 job; 12-10: job-log parsing against the commands file, lost requests, `--dirty_ok` | written 12-09, fixed 12-10 (`feat/retriever-gate`) |
+| `scripts/retrievers/{make_cmds_stage7m.sh, submit_stage7m.sh}`, `cmds_stage7m_hover_s{0,1}.txt`, 7M modes of `rehearse_cmds.sh` and `check_stage5.py` | stage 7M (§3.6) | to write 12-11 |
 | `scripts/retrievers/{build_dense_index,check_switch,eval_program,check_stage2,replay_queries}.py`, `index_job.sh`, `replay_job.sh`, `cmds_stage2_*.txt` | stages 1–4 | done |
 | `analysis/retriever_transfer.py` | stage 3 analysis. To add: 2×2, equivalence, extra split, rank metrics | to extend 12-09/10 |
 | `pyproject.toml`, `uv.lock` | extra `retrieval = ["faiss-cpu==1.11.0.post1"]` | C2 pass |
@@ -272,14 +403,20 @@ Stage 5 onward (Date, Result filled in as they pass):
 
 | ID | Check | Pass if | Status |
 |---|---|---|---|
-| T1–T8 | §2.2 | as stated | T1–T5, T7, T8 pass 2026-12-08; T6 at submission |
-| C15 | Provenance: each stage 5 run's `config.json` | `retriever` e5, `dense_index_sha256` 5d5d4a5f…, `dense_nprobe` 512, no `metric_call_cap`; run log has the `GEPA_RETRIEVER=e5:` line and no `Waiting for` | open |
-| C16 | Search logs | every line `"retriever": "e5"`; the smoke and E5 evaluations' `search_log.jsonl` too; BM25 evaluations only bm25 | open (rehearsal T2: pass) |
-| C17 | Budget spent as in Table 1 | `total_num_evals` ≥ 7,051 (HoVer) / 6,871 (HotpotQA); overshoot reported (Table 1: 2–23 %) | open |
-| C18 | Server and evaluations | `check_job`: requests = responses, 0 timeouts, 0 HTTP 500/504; failed test examples listed; each evaluation 300/300 or its failures listed | open |
-| C19 | Calibration | E5 Baselines r4–r6 inside stage 2's r1–r3 range ± 2.8 | open |
+| T1–T8 | §2.2 | as stated | T1–T5, T7, T8 pass 2026-12-08; T6 clean at submission, but the job logs say "+ uncommitted changes": docs only, checked by hand 2026-12-10 (§2.7) |
+| C15 | Provenance: each stage 5 run's `config.json` | `retriever` e5, `dense_index_sha256` 5d5d4a5f…, `dense_nprobe` 512, no `metric_call_cap`; run log has the `GEPA_RETRIEVER=e5:` line and no `Waiting for` | pass 2026-12-10, 12 of 12 runs |
+| C16 | Search logs | every line `"retriever": "e5"`; the smoke and E5 evaluations' `search_log.jsonl` too; BM25 evaluations only bm25 | pass 2026-12-10 |
+| C17 | Budget spent as in Table 1 | `total_num_evals` ≥ 7,051 (HoVer) / 6,871 (HotpotQA); overshoot reported (Table 1: 2–23 %) | pass 2026-12-10: +0.0 to +4.4 % |
+| C18 | Server and evaluations | `check_job`: requests = responses, 0 timeouts, 0 HTTP 500/504; failed test examples listed; each evaluation 300/300 or its failures listed | pass 2026-12-10, with 175 lost requests listed (§2.7; all 12 runs †) |
+| C19 | Calibration | E5 Baselines r4–r6 inside stage 2's r1–r3 range ± 2.8 | HotpotQA pass; **HoVer fail** (r5 43.33 > 42.80): job effect reported (§2.7) |
+| C20 | 7M: MIPROv2 found something | `Returning best identified program with score` > `Default program score`, else reported as F77 | open |
+| C21 | 7M: MIPROv2 ran in full | 81 trials, `optimizer_logs/evaluated_programs`; test pass 300 or failures listed | open |
+| C22 | 7M: calibration | E5 Baselines r7–r8 inside r1–r6's range ± 2.8 | open |
+| C23 | 7R: re-score fidelity | every replayed example equals the run's own score; only the lost examples reach the server | open (T9 before submission) |
 
-**Pre-submission review, 2026-12-08** (4 independent reviewers; nothing found that stops a job or corrupts a result). Fixed before submission: a second job for a queued one, a commands file regenerated under a running job, a doc-only change passing the clean-tree check (`submit_stage5.sh`); evaluation caches in the rerun rules (§2.6). **Due 12-09, before the first job ends** (`check_stage5.py`, post-hoc only): C17 from `gepa_state.bin`'s `total_num_evals`, not metric-log lines (they differ by −65…+81 in Table 1); C19 outside the range must fail; missing items print INCOMPLETE, not PASS; read `run_log.txt.gz` through gzip; C15 "Waiting for" from `cache_from_source_run.txt` or the job log (the run log never has it); C18 lists failed examples and too-few-search examples without failing on them. Known, accepted: `monitor_gepa.sh` stops for good after one `squeue` error (the job then runs unmonitored to its limit; check `~/repro_checks/mon-<job>.log` at the canary); its later passes are not in the ledger (rome, billed by elapsed time: a few SBU per job; count them with `sacct -u $USER --name=mon-<job>`).
+**Fix of 2026-12-10** (`check_stage5.py` on `feat/retriever-gate`, after the 12-09 version reported "0/2 runs, 3–5/5 evaluations ended" for all six complete jobs). Two causes: `qwen_job.sh` prints only the first 120 characters of a command in its exit line, so the run lines (which start with the `GEPA_*` variables) never showed `run_experiments`; and a line printed after a tqdm bar without a newline is glued to it, so `^===` missed it. Now every exit line is found anywhere in a line and matched against the job's own commands file (its read-only copy named in the start line, port 20000 + job id % 20000); a command without an exit line is missing, and an exit line without a command fails. Watchdog lines are found the same way. Added: lost requests per run (search / test), and `--dirty_ok JOB…` for jobs whose dirty tree was checked by hand to be docs only. Tested 2026-12-10 on the six real job logs (2/2 runs and 5/5 evaluations each; 48 of 48 commands) and on copies with planted errors: a missing glued exit line (INCOMPLETE), a glued exit 1, a glued watchdog line, an unknown command (FAILED each); without `--dirty_ok` the T6 failures come back (5 per job). `ruff check` clean.
+
+**Pre-submission review, 2026-12-08** (4 independent reviewers; nothing found that stops a job or corrupts a result). Fixed before submission: a second job for a queued one, a commands file regenerated under a running job, a doc-only change passing the clean-tree check (`submit_stage5.sh`); evaluation caches in the rerun rules (§2.6). **Done 12-09 on `feat/retriever-gate` (worktree `~/gepa-dev`)**: `check_stage5.py` now reads C17 from `gepa_state.bin`'s `total_num_evals` (metric-log lines differ by −65…+81 in Table 1; our Table 1 GEPA runs overshot by +0.4 to +4.1 %), fails C19 outside the range, prints INCOMPLETE (exit 2) when items are missing, reads gzipped logs, checks C15 through `cache_from_source_run.txt` and the job log, lists C18 failures without failing on them, and adds per-job checks (clean commit, smoke passed, no watchdog stop, every commands line exit 0) and the program each evaluation used. It reads `~/e5_runs`, `~/gepa-artifac/results` and `~/gepa-artifac/logs` from either checkout. Tested on a stage-5-shaped copy of Table 1's HoVer seed 0 runs: PASS clean, 11 of 11 planted errors found, INCOMPLETE when an output is missing. `rehearse_cmds.sh` got the same C15 fix. Known, accepted: `monitor_gepa.sh` stops for good after one `squeue` error (the job then runs unmonitored to its limit; check `~/repro_checks/mon-<job>.log` at the canary); its later passes are not in the ledger (rome, billed by elapsed time: a few SBU per job; count them with `sacct -u $USER --name=mon-<job>`).
 
 ## 9. SBU ledger
 
@@ -287,16 +424,25 @@ Stages 1–4 (scur0907, cap 1,000): **915.3 SBU**. Jobs 29955516 (encoding, `gpu
 
 From 2026-12-08: ids in `~/e5_runs/ledger.txt`. Check the actual total with `SBU_LEDGER=~/e5_runs/ledger.txt SBU_CAP=15000 bash scripts/snellius/sbu_guard.sh 0`.
 
-Submitted 2026-12-08 20:15–20:17 from commit `37c6d8e`; commands copies in `~/e5_runs/cmds/`. Guard total at submission: 13,280 (13,248 GPU + 32 for monitors and checks at their limits).
+Submitted 2026-12-08 20:15–20:17 from commit `37c6d8e`; the jobs started at `385adb5` (a docs-only commit on top); commands copies in `~/e5_runs/cmds/`. Guard total at submission: 13,280 (13,248 GPU + 32 for monitors and checks at their limits).
 
 | Job | Stage | Partition, limit | Max SBU | Actual SBU (elapsed, queue wait, MaxRSS) | Running total |
 |---|---|---|---|---|---|
-| 30401689 | 5, HoVer s0 (monitor 30401690, check 30401691) | `gpu_h100`, 12 h | 2,304 | | |
-| 30401695 | 5, HoVer s1 (monitor 30401696, check 30401697) | `gpu_h100`, 12 h | 2,304 | | |
-| 30401702 | 5, HoVer s2 (monitor 30401703, check 30401704) | `gpu_h100`, 12 h | 2,304 | | |
-| 30401713 | 5, HotpotQA s0 (monitor 30401714, check 30401715) | `gpu_h100`, 11 h | 2,112 | | |
-| 30401719 | 5, HotpotQA s1 (monitor 30401720, check 30401721) | `gpu_h100`, 11 h | 2,112 | | |
-| 30401733 | 5, HotpotQA s2 (monitor 30401734, check 30401735) | `gpu_h100`, 11 h | 2,112 | | |
+| 30401689 | 5, HoVer s0 (monitor 30401690, check 30401691) | `gpu_h100`, 12 h | 2,304 | 1,748 (9 h 06, queued 32.4 h, 44.4 GiB) | 1,748 |
+| 30401695 | 5, HoVer s1 (monitor 30401696, check 30401697) | `gpu_h100`, 12 h | 2,304 | 1,523 (7 h 56, 32.5 h, 44.4 GiB) | 3,271 |
+| 30401702 | 5, HoVer s2 (monitor 30401703, check 30401704) | `gpu_h100`, 12 h | 2,304 | 1,673 (8 h 43, 32.5 h, 44.2 GiB) | 4,944 |
+| 30401713 | 5, HotpotQA s0 (monitor 30401714, check 30401715) | `gpu_h100`, 11 h | 2,112 | 1,456 (7 h 35, 32.5 h, 45.6 GiB) | 6,400 |
+| 30401719 | 5, HotpotQA s1 (monitor 30401720, check 30401721) | `gpu_h100`, 11 h | 2,112 | 1,423 (7 h 25, 32.6 h, 46.0 GiB) | 7,823 |
+| 30401733 | 5, HotpotQA s2 (monitor 30401734, check 30401735) | `gpu_h100`, 11 h | 2,112 | 1,545 (8 h 03, 32.6 h, 45.8 GiB) | 9,368 |
+| monitors and checks | 5m: 12 ledger jobs (`rome`) + 104 later monitor passes (not in the ledger, `sacct --name=mon-<job>`, 745 s) | `rome` | 32 | ~1 + 3.3 | **9,372** |
+
+Guard after stage 5 (2026-12-10): `used 9369, running/pending max 0` (ledger, 18 jobs).
+
+| Job | Stage | Partition, limit | Max SBU | Actual SBU | Running total |
+|---|---|---|---|---|---|
+| (to submit) | 7M, HoVer s0 (+ check) | `gpu_h100`, 14 h | 2,688 (+3) | | |
+| (to submit) | 7M, HoVer s1 (+ check) | `gpu_h100`, 14 h | 2,688 (+3) | | |
+| (to submit) | 6, CPU (`genoa`, 24 cores, 1 h) | `genoa` | 24 | | |
 
 ## 10. Data and access
 
@@ -327,6 +473,10 @@ Submitted 2026-12-08 20:15–20:17 from commit `37c6d8e`; commands copies in `~/
 | 2026-12-08 | The index is copied to home: scratch deletes files after ~14–16 days (no file older than 11-22 is left on `/scratch-shared/scur0907`). |
 | 2026-12-08 | RRF enters as a fused retriever (open loop in stage 6, closed loop on HoVer as a G1 option), not as a metric; k = 60 and depth 100 fixed in advance. Rank metrics (MRR, recall@k, nDCG) are added to the analysis. |
 | 2026-12-08 | Pre-registration §1.2 (margins HoVer ±3.47, HotpotQA ±5.42 points). |
+| 2026-12-10 | Stage 5 complete (§2.7): 9,368 SBU, nothing voided or rerun. T6's "+ uncommitted changes" accepted as docs only after a check by hand (`--dirty_ok`). |
+| 2026-12-10 | **G1 (user): MIPROv2 on E5 (7M), budget may rise slightly; proposed ideal 14,000, cap 15,000 unchanged (figure to be confirmed).** 7X dropped. 7M: HoVer, seeds 0–1, 14 h limits (12 h would be 94–99 % of the expected time), submitted from `~/gepa-dev`; pre-registration §3.2. |
+| 2026-12-10 | Open (user): the † rule for stage 5's lost requests, and whether to re-score the 28 lost test examples inside the 7M jobs (7R, ~30 SBU). Proposed in §2.7. |
+| 2026-12-16 | **Closed (user): no more runs.** 7M was never coded or submitted; stage 6 and 7R not run (7R stays in the report as an idea). † rule as proposed in §2.7: all runs count, also shown without seed 0. Gains against each job's own Baseline, the pooled Baselines as a check. The plan is removed after this version; the report is the record. |
 
 ## Appendix A: stages 1–4 in detail
 
@@ -337,7 +487,7 @@ Submitted 2026-12-08 20:15–20:17 from commit `37c6d8e`; commands copies in `~/
 | HoVer (score = all gold found) | BM25 | E5, same queries | gain BM25 → E5 | recall after hop 3, BM25 / E5 |
 |---|---|---|---|---|
 | Baseline | 37.11 ± 1.58 | 37.89 ± 0.96 | – | 0.703 / 0.725 |
-| MIPROv2 | 45.78 ± 3.21 | 46.89 ± 2.83 | +8.67 → +9.00 (104 %) | 0.747 / 0.777 |
+| MIPROv2 | 45.78 ± 3.20 | 46.89 ± 2.83 | +8.67 → +9.00 (104 %) | 0.747 / 0.777 |
 | GEPA | 51.00 ± 2.33 | 52.67 ± 3.93 | +13.89 → +14.78 (106 %) | 0.767 / 0.795 |
 | GEPA+Merge | 50.39 ± 1.51 | 49.72 ± 2.86 | +13.28 → +11.84 (89 %) | 0.771 / 0.790 |
 
@@ -345,8 +495,8 @@ Submitted 2026-12-08 20:15–20:17 from commit `37c6d8e`; commands copies in `~/
 |---|---|---|---|---|
 | Baseline | 55.25 ± 0.95 | 68.53 ± 1.85 | – | 38.78 ± 0.69 |
 | MIPROv2 | 59.02 ± 1.36 | 68.93 ± 0.93 | +3.77 → +0.40 (11 %) | 58.33 ± 2.00 |
-| GEPA | 67.66 ± 2.32 | 73.83 ± 2.89 | +12.41 → +5.30 (43 %) | 60.44 ± 2.72 |
-| GEPA+Merge | 62.64 ± 3.55 | 75.29 ± 0.82 | +7.39 → +6.75 (91 %) | 57.56 ± 2.88 |
+| GEPA | 67.66 ± 2.32 | 73.83 ± 2.89 | +12.41 → +5.30 (43 %) | 60.44 ± 2.71 |
+| GEPA+Merge | 62.64 ± 3.55 | 75.29 ± 0.82 | +7.39 → +6.75 (91 %) | 57.56 ± 2.87 |
 
 E5 retrieves much better than BM25 on HotpotQA (hop-1 recall 0.73 vs 0.63), unlike HoVer. GEPA's queries are about twice as long as the Baseline's on HoVer and lose nothing on E5.
 
